@@ -8,6 +8,8 @@ create table if not exists invites (
   theme       text not null,
   data        jsonb not null,
   plan        text not null default '', -- '', 'feest', 'groot' or 'bruiloft'; set only by the payment webhook
+  owner_email text not null default '', -- optional; gets the owner link and a note on every reply. Never shown to guests
+  emails_sent integer not null default 0, -- invitations emailed from the site, capped by the plan
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
@@ -31,6 +33,10 @@ create table if not exists payments (
   status      text not null,
   created_at  timestamptz not null default now()
 );
+
+-- for databases created before email was added
+alter table invites add column if not exists owner_email text not null default '';
+alter table invites add column if not exists emails_sent integer not null default 0;
 
 alter table invites  enable row level security;
 alter table rsvps    enable row level security;

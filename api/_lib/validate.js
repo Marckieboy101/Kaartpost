@@ -21,6 +21,13 @@ export function cleanInvite(data) {
   return out;
 }
 
+/** Optional email address of the maker: "" clears it, anything else must look like an address. */
+export function cleanOwnerEmail(v) {
+  const s = String(v ?? "").trim().toLowerCase();
+  if (s && (s.length > 200 || !/^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/.test(s))) throw bad("ownerEmail");
+  return s;
+}
+
 export function cleanRsvp(body) {
   const name = String(body?.name ?? "").trim();
   if (name.length < 1 || name.length > 100) throw bad("name");

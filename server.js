@@ -17,7 +17,7 @@ const ROUTES = [
   [/^\/api\/mollie-webhook$/, "api/mollie-webhook.js", []],
   [/^\/api\/invites$/, "api/invites/index.js", []],
   [/^\/api\/invites\/([^/]+)$/, "api/invites/[id].js", ["id"]],
-  [/^\/api\/invites\/([^/]+)\/(rsvp|rsvps|checkout)$/, null, ["id"]],
+  [/^\/api\/invites\/([^/]+)\/(rsvp|rsvps|checkout|send)$/, null, ["id"]],
 ];
 
 export function createApp() {

@@ -20,6 +20,6 @@ export default handle({
       notComing: all.filter((r) => !r.coming).length,
       people: all.reduce((n, r) => n + (r.coming ? r.count : 0), 0),
     };
-    send(res, 200, { invite: publicInvite(row), rsvps: visible, hidden: all.length - visible.length, totals });
+    send(res, 200, { invite: publicInvite(row), ownerEmail: row.owner_email || "", emailsSent: row.emails_sent || 0, rsvps: visible, hidden: all.length - visible.length, totals });
   },
 });

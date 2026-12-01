@@ -341,6 +341,9 @@ footer{border-top:1px solid var(--sh-line);padding-block:22px 36px;color:var(--s
 .mine-row small{color:var(--sh-muted)}
 .mine-row em{font-style:normal;color:var(--sh-gold);font-size:.88rem}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
+.sent-tag{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#9FD3A8;border:1px solid #9FD3A8;border-radius:999px;padding:1px 8px}
+.sent-tag.bad{color:#E8A0A0;border-color:#E8A0A0}
+[data-notify] input{padding:7px 10px;font-size:.9rem}
 @media (max-width:720px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr))} .top{flex-wrap:wrap;row-gap:10px} .topnav{gap:16px;flex-wrap:wrap} .topnav a{font-size:.68rem;letter-spacing:.12em} .mine-row em{display:none} }
 </style>
 </head>
@@ -934,6 +937,7 @@ function renderEditor(){
           <fieldset><legend>Aanmelden</legend>
             ${f("r","Reageren vóór")}
             <p class="hint" style="margin:0">Antwoorden komen binnen op je beheerpagina. Die link krijg je als je op Versturen drukt.</p>
+            <label for="f-mail" data-mail-only hidden>Jouw e-mailadres <span class="hint">optioneel; je krijgt dan je beheerlink en een mail bij elk antwoord. Gasten zien het niet.</span><input id="f-mail" type="email" autocomplete="email" value="${esc(data._mail)}"></label>
           </fieldset>
           <fieldset><legend>Wat laat je zien?</legend><div class="checks">${SECTIONS.map(([k,l])=>`<label><input type="checkbox" id="s-${k}" ${String(data.s??"LCTPDWR").includes(k)?"checked":""}> ${l}</label>`).join("")}</div></fieldset>
         </form>
@@ -990,7 +994,8 @@ function renderEditor(){
   $("[data-home2]",app).addEventListener("click",()=>{ renderGallery(); scrollTo(0,0); });
   app.querySelectorAll("[data-sw]").forEach(b=>b.addEventListener("click",()=>{ current.tid=b.dataset.sw; renderEditor(); }));
   const read=()=>{ const d={}; FIELDS.forEach(k=>{ const el=$("#f-"+k); if(el) d[k]=el.value; });
-    d.k=[0,1,2,3].map(i=>$("#f-k"+i).value).join(","); d.s=SECTIONS.map(([k])=>$("#s-"+k).checked?k:"").join(""); d.pl=(drafts[t.id]||{}).pl||""; d._id=(drafts[t.id]||{})._id||""; return d; };
+    d.k=[0,1,2,3].map(i=>$("#f-k"+i).value).join(","); d.s=SECTIONS.map(([k])=>$("#s-"+k).checked?k:"").join(""); d.pl=(drafts[t.id]||{}).pl||""; d._id=(drafts[t.id]||{})._id||""; d._mail=($("#f-mail")?.value||"").trim(); return d; };
+  config().then(c=>{ if(c.mail==="gmail") app.querySelectorAll("[data-mail-only]").forEach(x=>x.hidden=false); });
   let tmr=0;
   $("#form").addEventListener("input",()=>{ clearTimeout(tmr); tmr=setTimeout(()=>{
     const d=read(); drafts[t.id]=d; saveDrafts();
@@ -998,10 +1003,11 @@ function renderEditor(){
   $("#form").addEventListener("submit",e=>e.preventDefault());
   $("[data-reset]",app).addEventListener("click",()=>{ const {pl,_id}=drafts[t.id]||{}; delete drafts[t.id]; if(pl||_id) drafts[t.id]={pl,_id}; saveDrafts(); renderEditor(); });
   // Save to the server: a new invitation the first time, an update after that.
-  const save=async()=>{ const d=read(); const own=d._id&&mine[d._id];
-    if(own){ const r=await api(`/api/invites/${d._id}`,{method:"PUT",token:own.token,body:{theme:t.id,data:toServer(d)}}); remember(r.invite.id,own.token,r.invite); drafts[t.id]={...d,pl:r.invite.plan}; }
-    else { const r=await api("/api/invites",{method:"POST",body:{theme:t.id,data:toServer(d)}}); remember(r.invite.id,r.editToken,r.invite); drafts[t.id]={...d,_id:r.invite.id,pl:r.invite.plan}; }
-    saveDrafts(); const id=drafts[t.id]._id; return {id,token:mine[id].token}; };
+  let lastMailed=false;
+  const save=async()=>{ const d=read(); const own=d._id&&mine[d._id]; let r;
+    if(own){ r=await api(`/api/invites/${d._id}`,{method:"PUT",token:own.token,body:{theme:t.id,data:toServer(d),ownerEmail:d._mail}}); remember(r.invite.id,own.token,r.invite); drafts[t.id]={...d,pl:r.invite.plan}; }
+    else { r=await api("/api/invites",{method:"POST",body:{theme:t.id,data:toServer(d),ownerEmail:d._mail}}); remember(r.invite.id,r.editToken,r.invite); drafts[t.id]={...d,_id:r.invite.id,pl:r.invite.plan}; }
+    lastMailed=!!r.mailed; saveDrafts(); const id=drafts[t.id]._id; return {id,token:mine[id].token}; };
   $("[data-plan]",app)?.addEventListener("click",()=>openCheckout(nextPlan(data.pl),save,data.pl));
   if(data._id&&mine[data._id]) api(`/api/invites/${data._id}`).then(r=>{ if(r.invite.plan!==(data.pl||"")&&$("#form")){ drafts[t.id]={...read(),pl:r.invite.plan}; saveDrafts(); renderEditor(); } }).catch(()=>{});
   $("[data-play]",app).addEventListener("click",()=>openPreview(t,read()));
@@ -1020,7 +1026,7 @@ function renderEditor(){
   $("[data-share]",app).addEventListener("click",async e=>{ const btn=e.currentTarget; btn.disabled=true; $("#export").hidden=true; $("#share").hidden=false; $("#save-note").textContent="Je uitnodiging wordt bewaard…";
     try{ const {id,token}=await save(); const d=read(); guestUrl=linkFor(d); $("#share-link").value=guestUrl; refreshSend();
       const owner=`${location.origin}/beheer/${id}#sleutel=${token}`; $("#owner-link").value=owner; $("#owner-open").href=owner; $("#owner-box").hidden=false;
-      $("#save-note").textContent="Bewaard. Wijzig je later nog iets, druk dan opnieuw op Versturen: de link blijft hetzelfde."; }
+      $("#save-note").textContent="Bewaard. Wijzig je later nog iets, druk dan opnieuw op Versturen: de link blijft hetzelfde."+(lastMailed?` Je beheerlink is ook gemaild naar ${read()._mail}.`:""); }
     catch(err){ $("#save-note").textContent=(err.message||"Bewaren lukte niet.")+" Probeer het zo nog eens."; }
     finally{ btn.disabled=false; $("#share").scrollIntoView({block:"nearest",behavior:"smooth"}); } });
   $("#mail-to").addEventListener("input",refreshSend);
@@ -1040,7 +1046,25 @@ function renderEditor(){
       row.querySelector("b").textContent = name + (to? ` · ${to}`:"");
       const [wa,gm,ol]=row.querySelectorAll("a"); wa.href=L.wa; gm.href=L.gmail; ol.href=L.outlook;
       row.querySelector("button").addEventListener("click",e=>copy(link,e.target));
+      if(to) row.dataset.mail=JSON.stringify({name,email:to});
       out.appendChild(row); }
+    const withMail=[...out.querySelectorAll("[data-mail]")];
+    if(withMail.length && (await config()).mail==="gmail"){
+      const box=document.createElement("div"); box.className="limit";
+      box.innerHTML=`<p>Kaartpost kan de uitnodiging ook zelf mailen naar ${withMail.length===1?"de gast":`de ${withMail.length} gasten`} met een e-mailadres.${base._mail?` Antwoorden op die mail komen bij ${esc(base._mail)} binnen.`:""}</p><button class="btn small" type="button">Mail ${withMail.length===1?"de uitnodiging":`${withMail.length} uitnodigingen`}</button><p class="muted-s" aria-live="polite"></p>`;
+      out.prepend(box);
+      const b=box.querySelector("button"), note=box.querySelector(".muted-s");
+      b.addEventListener("click",async()=>{ b.disabled=true; note.textContent="Versturen…";
+        try{ const {id,token}=await save();
+          const r=await api(`/api/invites/${id}/send`,{method:"POST",token,body:{guests:withMail.map(x=>JSON.parse(x.dataset.mail))}});
+          const ok=new Map(r.results.map(x=>[x.email,x.ok]));
+          withMail.forEach(x=>{ const e=JSON.parse(x.dataset.mail).email.toLowerCase(); if(!ok.has(e)) return; const tag=document.createElement("span"); tag.className="sent-tag"+(ok.get(e)?"":" bad"); tag.textContent=ok.get(e)?"Gemaild":"Niet gelukt"; x.querySelector("b").after(tag); });
+          note.textContent=`${r.sent} ${r.sent===1?"mail":"mails"} verstuurd.`+(r.sent<r.results.length?" Controleer de adressen die niet lukten.":"")+(Number.isFinite(r.remaining)&&r.remaining<1e6?` Je kunt er met je pakket nog ${Math.max(0,r.remaining)} versturen.`:"");
+          b.textContent="Opnieuw mailen"; }
+        catch(err){ note.textContent=err.message||"Mailen lukte niet.";
+          if(err.code==="plan_limit"){ const up=document.createElement("button"); up.className="btn small"; up.type="button"; up.textContent="Kies een groter pakket"; up.addEventListener("click",()=>openCheckout(nextPlan(base.pl),save,base.pl)); note.after(up); } }
+        finally{ b.disabled=false; } });
+    }
   });
   $("[data-export]",app).addEventListener("click",()=>{ $("#share").hidden=true; $("#export").hidden=false; $("#export").scrollIntoView({block:"nearest",behavior:"smooth"}); });
   app.querySelectorAll("[data-exp]").forEach(b=>b.addEventListener("click",async()=>{
@@ -1100,7 +1124,7 @@ async function renderOwner(id){
   app.innerHTML=shell(`<section class="wrap dash"><p class="muted-s">Antwoorden ophalen…</p></section>`); bindShell();
   let tries=0;
   const load=async()=>{
-    let r; try{ r=await api(`/api/invites/${encodeURIComponent(id)}/rsvps`,{token}); }
+    const cfg=await config(); let r; try{ r=await api(`/api/invites/${encodeURIComponent(id)}/rsvps`,{token}); }
     catch(e){ $(".dash",app).innerHTML= e.status===403? `<p>Deze beheerlink klopt niet. Gebruik de link die je kreeg bij het versturen.</p>` : e.status===404? `<p>Deze uitnodiging bestaat niet (meer).</p>` : `<p>${esc(e.message)}</p>`; return; }
     const {invite,rsvps,hidden,totals}=r, t=byId(invite.theme), P=planOf(invite.plan), d={...t.d,...invite.data};
     remember(invite.id,token,invite);
@@ -1121,13 +1145,17 @@ async function renderOwner(id){
         ${rsvps.map(x=>`<tr><td>${esc(x.name)}</td><td><span class="yn ${x.coming?"y":"n"}">${x.coming?"ja":"nee"}</span></td><td>${x.coming?x.count:"–"}</td><td>${esc(x.note)}</td><td>${fmtWhen(x.created_at)}</td></tr>`).join("")}</tbody></table>`
         :`<p class="muted-s" style="padding:18px">Nog geen antwoorden. Zodra een gast reageert, staat het hier.</p>`}</div>
       ${hidden?`<div class="limit"><p>Er ${hidden===1?"is nog 1 antwoord":`zijn nog ${hidden} antwoorden`} die je met de gratis proef niet ziet. Ze tellen wel mee in de getallen hierboven.</p><button class="btn small" type="button" data-plan>Zie alle antwoorden</button></div>`:""}
+      ${cfg.mail==="gmail"?`<form class="planbar" data-notify><span>${r.ownerEmail?`Je krijgt een mail bij elk nieuw antwoord op <b>${esc(r.ownerEmail)}</b>.`:"Wil je een mail bij elk nieuw antwoord?"}${r.emailsSent?` Er ${r.emailsSent===1?"is 1 uitnodiging":`zijn ${r.emailsSent} uitnodigingen`} gemaild vanaf Kaartpost.`:""}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><input type="email" name="mail" required placeholder="jij@voorbeeld.nl" value="${esc(r.ownerEmail)}" aria-label="Jouw e-mailadres" style="min-width:0;width:220px"><button class="btn small ghost" type="submit">${r.ownerEmail?"Wijzig":"Zet aan"}</button></span></form>`:""}
       <div class="row"><button class="btn small ghost" type="button" data-refresh>Verversen</button>${rsvps.length?`<button class="btn small ghost" type="button" data-csv>Download als Excel-bestand (CSV)</button>`:""}</div>`;
     const ensure=async()=>({id:invite.id,token});
+    $("[data-notify]",app)?.addEventListener("submit",async e=>{ e.preventDefault(); const f=e.currentTarget, b=$("button",f); b.disabled=true;
+      try{ const x=await api(`/api/invites/${invite.id}`,{method:"PUT",token,body:{theme:invite.theme,data:invite.data,ownerEmail:f.mail.value.trim()}}); if(drafts[t.id]?._id===invite.id){ drafts[t.id]._mail=x.ownerEmail; saveDrafts(); } load(); }
+      catch(err){ b.disabled=false; $("span",f).textContent=err.status===400?"Dat lijkt geen geldig e-mailadres.":err.message; } });
     app.querySelectorAll("[data-plan]").forEach(b=>b.addEventListener("click",()=>openCheckout(nextPlan(invite.plan),ensure,invite.plan)));
     $("[data-refresh]",app).addEventListener("click",load);
     $("[data-copy-guest]",app).addEventListener("click",e=>navigator.clipboard.writeText(guestUrl).then(()=>e.target.textContent="Gekopieerd").catch(()=>prompt("Kopieer de link",guestUrl)));
     $("[data-csv]",app)?.addEventListener("click",()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csvOf(rsvps)],{type:"text/csv;charset=utf-8"})); a.download=`antwoorden-${String(d.h).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"kaartpost"}.csv`; document.body.appendChild(a); a.click(); a.remove(); });
-    $("[data-edit]",app).addEventListener("click",()=>{ drafts[t.id]={...invite.data,pl:invite.plan,_id:invite.id}; saveDrafts(); current.tid=t.id; history.pushState(null,"","/#bewerken"); renderEditor(); scrollTo(0,0); });
+    $("[data-edit]",app).addEventListener("click",()=>{ drafts[t.id]={...invite.data,pl:invite.plan,_id:invite.id,_mail:r.ownerEmail}; saveDrafts(); current.tid=t.id; history.pushState(null,"","/#bewerken"); renderEditor(); scrollTo(0,0); });
     if(waiting){ tries++; setTimeout(()=>{ if(location.pathname==="/beheer/"+id) load(); },2500); }
   };
   load();

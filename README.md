@@ -8,6 +8,7 @@ Digitale uitnodigingen met een lakzegel dat je gasten zelf openbreken. Kies een 
 - **Editor** met live voorbeeld in een telefoon.
 - **Versturen**: één gastlink, persoonlijke links per gast (de naam staat op de envelop en in het antwoordformulier), en knoppen voor WhatsApp, Gmail, Outlook en gewone mail.
 - **Antwoorden**: gasten reageren zonder account. De organisator ziet een lijst met totalen en kan die downloaden voor Excel.
+- **Mailen via Gmail**: de site kan de uitnodigingen zelf mailen naar je gasten (antwoorden op die mail komen bij jou binnen), mailt jou je beheerlink zodat je die nooit kwijtraakt, en stuurt je een mail bij elk nieuw antwoord.
 - **Exporteren**: de uitnodiging of alleen het lakzegel als afbeelding.
 - **Betalen via Mollie** (iDEAL, creditcard, Bancontact, Apple Pay). Eenmalig per uitnodiging: Proef (gratis), Feestje €7,95, Groot feest €14,95, Bruiloft €29,95.
 
@@ -32,6 +33,7 @@ api/                     serverfuncties (Vercel)
   invites/[id]/rsvp.js   POST   antwoord van een gast
   invites/[id]/rsvps.js  GET    antwoordenlijst (eigenaar)
   invites/[id]/checkout.js POST betaling starten (eigenaar)
+  invites/[id]/send.js   POST   uitnodigingen mailen naar gasten (eigenaar)
   mollie-webhook.js      melding van Mollie na betalen
   config.js              staat betalen aan, welke opslag
   _lib/                  gedeelde code (geen routes)
@@ -49,7 +51,7 @@ npm run dev      # http://localhost:3000
 npm test
 ```
 
-Zonder instellingen bewaart de lokale server alles in `.data/db.json` en staat betalen uit. Dat is genoeg om alles behalve betalen uit te proberen.
+Zonder instellingen bewaart de lokale server alles in `.data/db.json` en staan betalen en mailen uit. Dat is genoeg om alles behalve betalen uit te proberen.
 
 ## Online zetten
 
@@ -57,7 +59,7 @@ Dit kost niets zolang het klein blijft: Vercel en Supabase hebben allebei een gr
 
 1. **Supabase** (database)
    1. Maak een project op [supabase.com](https://supabase.com), regio Frankfurt of Amsterdam.
-   2. Open de SQL-editor, plak de inhoud van `supabase/schema.sql` en voer hem uit.
+   2. Open de SQL-editor, plak de inhoud van `supabase/schema.sql` en voer hem uit. Dat kan ook later nog eens: het bestand werkt bestaande tabellen bij.
    3. Kopieer onder *Project settings → API* de **Project URL** en de **service_role**-sleutel. Die sleutel is geheim: hij hoort alleen in Vercel, nooit in de site of in Git.
 2. **Mollie** (betalen)
    1. Maak een account op [mollie.com](https://www.mollie.com). Voor echte betalingen vraagt Mollie om je KvK-nummer en bankrekening.
@@ -73,9 +75,18 @@ Dit kost niets zolang het klein blijft: Vercel en Supabase hebben allebei een gr
       | `SUPABASE_SERVICE_ROLE_KEY` | service_role-sleutel uit stap 1 |
       | `MOLLIE_API_KEY` | test- of live-sleutel uit stap 2 |
       | `PUBLIC_BASE_URL` | het adres van de site, bijvoorbeeld `https://kaartpost.vercel.app` |
+      | `GMAIL_USER` | Gmail-adres waar de mails vandaan komen (stap 4) |
+      | `GMAIL_APP_PASSWORD` | app-wachtwoord van dat account (stap 4) |
 
    3. Deploy opnieuw. Op `/api/config` zie je dan `"storage":"supabase"` en `"payments":"test"`.
-4. **Eigen domein** (optioneel): koppel het onder *Settings → Domains* en pas `PUBLIC_BASE_URL` aan.
+4. **Gmail** (mailen)
+   1. Gebruik een Google-account voor de site, bijvoorbeeld een nieuw adres als `kaartpost.uitnodigingen@gmail.com`. Mails komen van dat adres.
+   2. Zet in dat account [verificatie in twee stappen](https://myaccount.google.com/signinoptions/twosv) aan.
+   3. Maak een [app-wachtwoord](https://myaccount.google.com/apppasswords) met de naam "Kaartpost". Je krijgt 16 letters.
+   4. Zet in Vercel `GMAIL_USER` (het Gmail-adres) en `GMAIL_APP_PASSWORD` (de 16 letters). Op `/api/config` staat dan `"mail":"gmail"`.
+
+   Gmail verstuurt zo'n 500 mails per dag. Wordt Kaartpost groter, stap dan over op een mailbezorger als Resend of Postmark; alleen `api/_lib/mail.js` hoeft dan te veranderen.
+5. **Eigen domein** (optioneel): koppel het onder *Settings → Domains* en pas `PUBLIC_BASE_URL` aan.
 
 Mollie stuurt na een betaling een melding naar `/api/mollie-webhook`. Dat werkt alleen op een adres dat vanaf internet bereikbaar is, dus test betalen op Vercel en niet op localhost.
 

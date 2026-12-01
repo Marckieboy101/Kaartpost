@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kaartpost</title>
+<meta name="description" content="Digitale uitnodigingen met een lakzegel dat je gasten zelf openbreken. Voor bruiloften, verjaardagen, kinderfeestjes en meer.">
+<meta name="theme-color" content="#1B201D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect x='2' y='7' width='26' height='17' rx='1.5' fill='%231B201D' stroke='%23CBAE72' stroke-width='1.2'/%3E%3Cpath d='M2.5 8 15 17 27.5 8' fill='none' stroke='%23CBAE72' stroke-width='1.2'/%3E%3Ccircle cx='15' cy='17' r='4.2' fill='%238E1F35'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&family=Great+Vibes&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Marcellus&family=Jost:wght@300;400;500&family=Fredoka:wght@400;500;600&display=swap">
+<style>
+/* Layout: a dark velvet counter (the app shell) on which invitations are shown as phones.
+   Each invitation is a tall, mobile-first page: envelope intro, arch hero, paper panels on a rich ground. */
+:root{
+  --sh-bg:#1B201D; --sh-surface:#242A26; --sh-raise:#2C332E; --sh-fg:#EFE9DD; --sh-muted:#A8A392; --sh-line:#3A423C; --sh-gold:#CBAE72;
+  --f-display:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --f-ui:"Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 -.06'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--sh-bg);color:var(--sh-fg);font-family:var(--f-ui);font-size:16px;line-height:1.55;font-weight:400}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sh-gold);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+
+/* ---------- shell ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px;border-bottom:1px solid var(--sh-line)}
+.logo{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;cursor:pointer;font-family:var(--f-display);font-style:italic;font-size:1.7rem;font-weight:500;letter-spacing:.01em}
+.logo svg{width:30px;height:30px}
+.top small{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--sh-muted)}
+.lead{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-block:48px 56px}
+.lead h1{font-family:var(--f-display);font-weight:400;font-size:clamp(2.6rem,6vw,4.6rem);line-height:1;letter-spacing:-.01em;margin:0 0 20px;text-wrap:balance}
+.lead h1 em{color:var(--sh-gold)}
+.lead p{color:var(--sh-muted);max-width:50ch;margin:0 0 28px;font-size:1.05rem;font-weight:300}
+.kicker{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--sh-gold);margin:0 0 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:12px 24px;border:1px solid var(--sh-gold);background:var(--sh-gold);color:#1B201D;font-weight:500;letter-spacing:.04em;cursor:pointer;text-decoration:none;transition:transform .15s, background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--sh-fg)}
+.btn.small{padding:8px 16px;font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.lead-phone{justify-self:center}
+
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 22px;padding-top:40px;border-top:1px solid var(--sh-line)}
+.sec-head h2{font-family:var(--f-display);font-weight:400;font-size:2.2rem;margin:0}
+.sec-head span{color:var(--sh-muted);font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding-bottom:64px}
+.tile{background:var(--sh-surface);border:1px solid var(--sh-line);border-radius:18px;padding:0 0 20px;display:flex;flex-direction:column;cursor:pointer;text-align:left;overflow:hidden;transition:transform .25s, border-color .25s}
+.tile:hover{transform:translateY(-4px);border-color:var(--sh-gold)}
+.tile-stage{display:grid;place-items:center;padding:26px 0 22px}
+.tile-body{padding:0 20px;display:grid;gap:4px}
+.tile h3{font-family:var(--f-display);font-weight:500;font-size:1.55rem;margin:0;line-height:1.1}
+.tile .occ{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sh-gold)}
+.tile p{margin:4px 0 0;color:var(--sh-muted);font-size:.93rem;font-weight:300}
+.tile-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding:0 20px}
+.chip{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--sh-line);border-radius:999px;padding:4px 10px;color:var(--sh-muted)}
+.tile-cta{font-size:.9rem;color:var(--sh-gold)}
+
+/* phone mockup */
+.phone{--s:1;width:calc(390px * var(--s) + 2 * var(--bz));height:calc(780px * var(--s) + 2 * var(--bz));--bz:calc(12px * max(var(--s), .6));border-radius:calc(54px * var(--s) + var(--bz));background:#0D0F0E;padding:var(--bz);box-shadow:0 0 0 1px #3c443e, 0 40px 80px -30px rgba(0,0,0,.8);position:relative;flex:none;max-width:100%}
+.phone-screen{width:100%;height:100%;border-radius:calc(54px * var(--s));overflow:hidden;position:relative;background:#000}
+.phone-inner{width:390px;height:780px;transform:scale(var(--s));transform-origin:0 0;overflow:hidden;--vh:780px}
+.phone.live{--s:1}
+.phone.live .phone-inner{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.phone.live .phone-inner::-webkit-scrollbar{display:none}
+.phone::after{content:"";position:absolute;top:calc(var(--bz) + 10px * var(--s));left:50%;width:calc(110px * var(--s));height:calc(30px * var(--s));transform:translateX(-50%);background:#0D0F0E;border-radius:99px;z-index:3}
+
+/* editor */
+.editor{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;padding-block:28px 64px;align-items:start}
+.back{background:none;border:0;color:var(--sh-gold);cursor:pointer;padding:0;font-size:.95rem}
+.ed-title{font-family:var(--f-display);font-weight:400;font-size:2.4rem;margin:10px 0 6px;line-height:1.05}
+.ed-sub{color:var(--sh-muted);margin:0 0 20px;font-weight:300}
+.switch{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.switch button{border:1px solid var(--sh-line);background:var(--sh-surface);border-radius:999px;padding:6px 14px;font-size:.88rem;cursor:pointer;display:flex;align-items:center;gap:8px}
+.switch button i{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.switch button[aria-pressed="true"]{border-color:var(--sh-gold);color:var(--sh-gold)}
+.form{display:grid;gap:18px}
+fieldset{border:1px solid var(--sh-line);border-radius:14px;padding:18px 18px 20px;margin:0;display:grid;gap:14px;background:var(--sh-surface);min-width:0}
+legend{font-family:var(--f-display);font-size:1.35rem;padding:0 8px;font-style:italic}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:grid;gap:6px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--sh-muted)}
+label .hint{text-transform:none;letter-spacing:0;font-size:.8rem;opacity:.8}
+input,textarea{width:100%;border:1px solid var(--sh-line);background:var(--sh-bg);border-radius:10px;padding:10px 12px;color:var(--sh-fg);font-size:1rem;text-transform:none;letter-spacing:0}
+textarea{min-height:96px;resize:vertical;line-height:1.45}
+.swatch-row{display:flex;gap:10px}
+.swatch-row input{width:48px;height:40px;padding:3px;border-radius:10px;cursor:pointer}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px}
+.checks label{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--sh-fg)}
+.checks input{width:18px;height:18px;accent-color:var(--sh-gold)}
+.ed-actions{display:flex;flex-wrap:wrap;gap:12px;position:sticky;bottom:0;padding-block:16px;background:linear-gradient(transparent,var(--sh-bg) 30%);z-index:5}
+.share{border:1px solid var(--sh-gold);border-radius:14px;padding:16px;display:grid;gap:10px;background:var(--sh-surface)}
+.share-row{display:flex;gap:8px}
+.share-row input{font-size:.85rem;min-width:0}
+.share p{margin:0;font-size:.88rem;color:var(--sh-muted)}
+.share{margin-top:4px}
+.panel-h{font-family:var(--f-display);font-weight:500;font-size:1.4rem;margin:0}
+.guests{display:grid;gap:10px;border-top:1px solid var(--sh-line);padding-top:14px;margin-top:4px}
+.guest-out{display:grid;gap:8px}
+.guest-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;background:var(--sh-bg);border:1px solid var(--sh-line);border-radius:10px;padding:8px 10px}
+.guest-row b{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.guest-row div{display:flex;gap:6px;flex-wrap:wrap}
+.mini{border:1px solid var(--sh-line);background:transparent;color:var(--sh-fg);border-radius:999px;padding:4px 11px;font-size:.82rem;cursor:pointer;text-decoration:none}
+.mini:hover{border-color:var(--sh-gold);color:var(--sh-gold)}
+#exp-img{max-width:240px;border-radius:12px;border:1px solid var(--sh-line)}
+.preview-col{position:sticky;top:20px;display:grid;justify-items:center;gap:12px}
+.preview-col p{margin:0;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--sh-muted)}
+.topnav{display:flex;gap:22px}
+.topnav a{color:var(--sh-muted);text-decoration:none;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase}
+.topnav a:hover{color:var(--sh-gold)}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.plan{border:1px solid var(--sh-line);border-radius:16px;padding:22px;background:var(--sh-surface);display:grid;align-content:start;gap:8px}
+.plan.featured{border-color:var(--sh-gold)}
+.plan .occ{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sh-gold);margin:0}
+.plan .price{font-family:var(--f-display);font-size:2.4rem;line-height:1;margin:4px 0 6px}
+.plan .price small{font-family:var(--f-ui);font-size:.8rem;color:var(--sh-muted)}
+.plan ul{margin:0;padding-left:18px;color:var(--sh-muted);font-size:.93rem;display:grid;gap:4px}
+.fine{color:var(--sh-muted);font-size:.85rem;margin:16px 0 64px}
+.planbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding:12px 16px;border:1px dashed var(--sh-gold);border-radius:14px;font-size:.95rem}
+.planbar b{font-weight:500}
+.tag{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--sh-gold);color:var(--sh-gold);border-radius:999px;padding:2px 8px;margin-left:6px}
+.limit{display:grid;gap:8px;justify-items:start;border:1px dashed var(--sh-gold);border-radius:10px;padding:10px 12px}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(10,12,11,.7);display:grid;place-items:center;padding:20px max(16px, env(safe-area-inset-right, 0px)) 20px max(16px, env(safe-area-inset-left, 0px));overflow:auto}
+.modal-card{width:min(100%,460px);background:var(--sh-surface);border:1px solid var(--sh-line);border-radius:18px;padding:22px;display:grid;gap:14px}
+.test-banner{background:repeating-linear-gradient(135deg,rgba(203,174,114,.18) 0 10px,transparent 10px 20px);border:1px solid var(--sh-gold);color:var(--sh-gold);border-radius:10px;padding:8px 12px;font-size:.85rem}
+.pick{display:grid;gap:8px}
+.pick-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;border:1px solid var(--sh-line);border-radius:12px;padding:10px 12px;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--sh-fg);font-size:.95rem}
+.pick-row:has(input:checked){border-color:var(--sh-gold)}
+.pick-row input{accent-color:var(--sh-gold);width:18px;height:18px}
+.pick-row span{display:grid}
+.pick-row small{color:var(--sh-muted);font-size:.8rem}
+.pick-row em{font-style:normal;font-family:var(--f-display);font-size:1.3rem}
+.methods{display:flex;flex-wrap:wrap;gap:8px}
+.mini.on{border-color:var(--sh-gold);color:var(--sh-gold)}
+select{width:100%;border:1px solid var(--sh-line);background:var(--sh-bg);border-radius:10px;padding:10px 12px;color:var(--sh-fg);font-size:1rem;text-transform:none;letter-spacing:0}
+.muted-s{color:var(--sh-muted);font-size:.9rem;margin:0}
+.pay-wait{margin:10px 0;color:var(--sh-muted)}
+.site .wm{font-family:var(--f-caps);text-transform:uppercase;letter-spacing:.2em;font-size:.6rem;opacity:.6;margin:0;padding:0 0 26px}
+@media (max-width:980px){ .plans{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:620px){ .plans{grid-template-columns:minmax(0,1fr)} .topnav{gap:14px} }
+footer{border-top:1px solid var(--sh-line);padding-block:22px 36px;color:var(--sh-muted);font-size:.85rem;font-weight:300}
+
+/* ---------- invitation site ---------- */
+.site{--vh:100svh;background:var(--noise),radial-gradient(130% 70% at 15% 0%,rgba(255,255,255,.09),transparent 55%),radial-gradient(90% 60% at 100% 100%,rgba(0,0,0,.25),transparent 60%),var(--bg);
+  color:var(--onbg);font-family:var(--f-serif);font-size:17px;line-height:1.6;text-align:center;overflow:hidden;position:relative;container-type:inline-size}
+.site *{box-sizing:border-box}
+.site .caps{font-family:var(--f-caps);text-transform:uppercase;letter-spacing:.22em;font-size:.72rem;margin:0}
+.site .script{font-family:var(--f-script);font-weight:400;line-height:1.05;margin:0;font-size:calc(2.6rem * var(--sc))}
+.site p{margin:0}
+.sec{position:relative;padding:64px 30px}
+.paper{--accent:var(--accp);background:var(--noise),var(--panel);color:var(--ink);margin:0 14px;position:relative}
+.paper .muted,.paper .caps{color:var(--ink2)}
+.arch-top{border-radius:200px 200px 0 0 / 170px 170px 0 0;padding-top:90px}
+.pill{border-radius:200px / 170px;padding-block:100px}
+.card-p{border-radius:18px}
+.stack{display:grid;gap:14px;justify-items:center}
+.accent{color:var(--accent)}
+.divider{display:block;margin:6px auto;width:150px;height:14px;color:var(--accent)}
+.onbg-muted{opacity:.78}
+
+/* hero */
+.hero{min-height:var(--vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:70px 26px 40px}
+.arch{position:relative;width:100%;max-width:320px;padding:84px 22px 44px;border:1px solid var(--accent);border-bottom:0;border-radius:160px 160px 0 0;display:grid;gap:14px;justify-items:center}
+.arch::before{content:"";position:absolute;inset:7px 7px 0;border:1px solid var(--accent);border-bottom:0;border-radius:153px 153px 0 0;opacity:.55}
+.arch::after{content:"";position:absolute;left:-24px;right:-24px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.names{font-size:calc(4rem * var(--sc))!important;line-height:.95!important}
+.names .amp{display:block;font-size:.55em;margin:.1em 0;color:var(--accent)}
+.big-caps{font-family:var(--f-big);font-weight:400;font-size:3.6rem;line-height:.95;letter-spacing:.06em;text-transform:uppercase;margin:0;overflow-wrap:break-word}
+.hero .date{font-size:1rem;letter-spacing:.32em}
+.scroll-hint{display:grid;gap:6px;justify-items:center;opacity:.8}
+.scroll-hint svg{width:16px;height:16px;animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(5px)}}
+
+/* message + calendar */
+.greet{font-size:calc(2.5rem * var(--sc))}
+.msg{max-width:30ch;margin-inline:auto!important;white-space:pre-line;overflow-wrap:anywhere;font-size:1.08rem}
+.cal{width:100%;max-width:290px;margin-top:6px}
+.cal-month{font-size:calc(2.2rem * var(--sc))}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;margin-top:12px;font-variant-numeric:tabular-nums}
+.cal-grid span{font-size:.95rem;height:34px;display:grid;place-items:center;position:relative}
+.cal-grid .wd{font-family:var(--f-caps);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);height:24px}
+.cal-grid .on{color:var(--accent);font-weight:600}
+.cal-grid .on svg{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);color:var(--accent)}
+
+/* countdown */
+.cd{display:flex;justify-content:center;gap:0;margin-top:8px;font-variant-numeric:tabular-nums}
+.cd div{padding:0 14px;display:grid;gap:2px}
+.cd div+div{border-left:1px solid color-mix(in srgb,var(--onbg) 30%,transparent)}
+.cd b{font-weight:400;font-size:2.3rem;line-height:1}
+.cd small{font-family:var(--f-caps);font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
+
+/* buttons inside invite */
+.ibtn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:11px 24px;font-family:var(--f-caps);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;border:1px solid currentColor;color:inherit;background:transparent;cursor:pointer}
+.ibtn.solid{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.paper .ibtn.solid{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+
+/* program */
+.tl{display:grid;gap:22px;width:100%;max-width:300px;margin-top:10px;position:relative}
+.tl::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:var(--accent);opacity:.6;transform:translateX(-.5px)}
+.tl-item{display:grid;grid-template-columns:1fr 26px 1fr;align-items:center;position:relative}
+.tl-time{text-align:right;font-size:1.65rem;line-height:1;font-variant-numeric:tabular-nums}
+.tl-dot{width:9px;height:9px;border-radius:50%;background:var(--panel);border:1px solid var(--accent);justify-self:center;position:relative;z-index:1}
+.tl-label{text-align:left;font-size:.98rem;line-height:1.3;overflow-wrap:anywhere}
+
+/* dress code */
+.swatches{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.swatches span{width:48px;height:48px;border-radius:50%;box-shadow:0 0 0 1px color-mix(in srgb,var(--onbg) 35%,transparent), inset 0 -6px 12px rgba(0,0,0,.18), inset 0 6px 10px rgba(255,255,255,.12);border:3px solid var(--bg)}
+
+/* rsvp */
+.rsvp-card{width:100%;max-width:340px;padding:30px 22px;text-align:left;display:grid;gap:14px}
+.rsvp-card .script{text-align:center}
+.rsvp-card label{color:var(--ink2);font-family:var(--f-caps);font-size:.62rem;letter-spacing:.18em}
+.rsvp-card input,.rsvp-card textarea,.rsvp-card select{background:transparent;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:0;padding:8px 2px;color:var(--ink);font-family:var(--f-serif);font-size:1.05rem;width:100%}
+.rsvp-card textarea{min-height:60px}
+.radio{display:grid;gap:8px}
+.radio label{display:flex;align-items:center;gap:10px;font-family:var(--f-serif);font-size:1rem;letter-spacing:0;text-transform:none;color:var(--ink)}
+.radio input{width:16px;height:16px;accent-color:var(--accent)}
+.rsvp-out{display:grid;gap:10px;text-align:center}
+.rsvp-out pre{white-space:pre-wrap;font-family:var(--f-serif);font-size:.95rem;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:12px;border-radius:10px;margin:0;text-align:left;color:var(--ink)}
+
+/* ornaments */
+.sprigs{position:absolute;inset:0;pointer-events:none;color:var(--accent)}
+.sprigs svg{position:absolute;width:150px;height:110px;opacity:.85}
+.sprigs .tl0{top:8px;left:-8px}
+.sprigs .tr0{top:8px;right:-8px;transform:scaleX(-1)}
+.sprigs .bl0{bottom:8px;left:-8px;transform:scaleY(-1)}
+.sprigs .br0{bottom:8px;right:-8px;transform:scale(-1,-1)}
+.wreath{width:220px;height:70px;color:var(--accent);margin:0 auto 6px;display:block}
+.paper .wreath{color:var(--ink2)}
+.sparkles{position:absolute;inset:0;pointer-events:none}
+.sparkles svg{position:absolute;color:var(--accent);animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.25;transform:scale(.7)}}
+.pearls-h{height:14px;width:220px;margin:6px auto;background:radial-gradient(circle at 7px 7px,#FFFFFF 0 1.5px,#F1ECE4 2.8px,#CFC6BA 5.2px,#A99F92 6.2px,transparent 6.6px) 0 0/14px 14px repeat-x;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.lace-edge{position:absolute;left:0;right:0;height:16px;pointer-events:none}
+.lace-edge.top{top:-15px;background:radial-gradient(circle at 10px 9px,var(--bg) 0 1.6px,transparent 2.2px) 0 0/20px 16px repeat-x,radial-gradient(circle at 10px 16px,var(--panel) 0 9.6px,transparent 10.2px) 0 0/20px 16px repeat-x}
+.lace-edge.bottom{bottom:-15px;transform:scaleY(-1);background:radial-gradient(circle at 10px 9px,var(--bg) 0 1.6px,transparent 2.2px) 0 0/20px 16px repeat-x,radial-gradient(circle at 10px 16px,var(--panel) 0 9.6px,transparent 10.2px) 0 0/20px 16px repeat-x}
+.lace-band{width:100%;height:10px;background:radial-gradient(circle,var(--ink2) 0 1.4px,transparent 1.8px) 0 0/10px 10px repeat-x;opacity:.35;margin:2px 0}
+.bunting{position:absolute;top:0;left:0;width:100%;height:80px;pointer-events:none}
+.dots-bg{position:absolute;inset:0;pointer-events:none;opacity:.5;background:
+  radial-gradient(circle at 12% 18%,#FFD36E 0 5px,transparent 6px),radial-gradient(circle at 86% 12%,#FF8FA3 0 7px,transparent 8px),
+  radial-gradient(circle at 78% 70%,#FFFFFF 0 4px,transparent 5px),radial-gradient(circle at 18% 82%,#9EE6C8 0 6px,transparent 7px),
+  radial-gradient(circle at 50% 40%,#FFFFFF 0 3px,transparent 4px)}
+
+/* theme-specific details */
+.site[data-orn="pearls"] .tl::before{width:12px;left:calc(50% - 6px);opacity:1;background:radial-gradient(circle at 6px 6px,#FFFFFF 0 1.3px,#F1ECE4 2.4px,#CFC6BA 4.5px,#A99F92 5.4px,transparent 5.8px) 0 0/12px 12px repeat-y}
+.site[data-orn="pearls"] .tl-dot{opacity:0}
+.site[data-orn="lace"] .arch-top,.site[data-orn="lace"] .pill{border-radius:10px}
+.site[data-orn="confetti"] .tl-dot{background:var(--accent);width:14px;height:14px}
+.site[data-orn="confetti"] .tl::before{border-left:2px dashed var(--accent);background:none;width:0;opacity:.8}
+
+/* scroll reveal: only where supported; content is always visible otherwise */
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion: no-preference){
+    .site .rv{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+    @keyframes rise{from{opacity:.15;transform:translateY(26px)}to{opacity:1;transform:none}}
+  }
+}
+
+/* ---------- envelope intro ---------- */
+.intro{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+  padding:calc(24px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background:var(--noise),radial-gradient(100% 70% at 50% 20%,rgba(255,255,255,.1),transparent 60%),var(--bg);color:var(--onbg);font-family:var(--f-serif);text-align:center;transition:opacity .9s ease, visibility .9s}
+.intro.gone{opacity:0;visibility:hidden}
+.intro .script{font-family:var(--f-script);font-size:calc(3rem * var(--sc));line-height:1;margin:0}
+.intro .caps{font-family:var(--f-caps);text-transform:uppercase;letter-spacing:.28em;font-size:.72rem;margin:0;opacity:.85}
+.intro .tap{font-family:var(--f-caps);text-transform:uppercase;letter-spacing:.22em;font-size:.66rem;opacity:.7;margin:0;transition:opacity .3s}
+.env{position:relative;width:min(84vw,440px);aspect-ratio:7/5;perspective:1400px}
+.env > div{position:absolute}
+.env-back{inset:0;border-radius:4px;background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent) 22%,var(--e1)) 0 6px,var(--e1) 6px 14px);box-shadow:0 30px 60px -25px rgba(0,0,0,.7)}
+.letter{left:6%;right:6%;top:6%;height:86%;z-index:2;border-radius:3px;background:var(--noise),var(--panel);color:var(--ink);display:grid;align-content:center;gap:4px;padding:8%;transition:transform 1s cubic-bezier(.2,.8,.2,1) .6s;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.letter .script{font-size:calc(2.1rem * var(--sc));color:var(--ink)}
+.letter .caps{font-size:.55rem;color:var(--ink2)}
+.pocket{inset:0;z-index:3;border-radius:4px;background:var(--noise),var(--e2);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);box-shadow:inset 0 -1px 0 rgba(0,0,0,.05)}
+.pocket::before{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 49.6%,rgba(0,0,0,.07) 50%,transparent 50.6%),linear-gradient(to top left,transparent 49.6%,rgba(0,0,0,.07) 50%,transparent 50.6%)}
+.flap{left:0;right:0;top:0;height:60%;z-index:4;transform-origin:50% 0;background:var(--noise),var(--e3);clip-path:polygon(0 0,100% 0,50% 100%);transition:transform .8s cubic-bezier(.5,0,.3,1), z-index 0s linear .4s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+.seal{position:absolute;left:50%;top:60%;z-index:5;width:clamp(64px,22%,92px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;background:none;cursor:pointer;border-radius:50%;filter:drop-shadow(0 4px 5px rgba(0,0,0,.35))}
+.seal > span{position:absolute;inset:0;transition:transform .7s cubic-bezier(.3,.6,.4,1), opacity .7s}
+.seal > span svg{width:100%;height:100%;display:block}
+.seal > span:first-child{clip-path:polygon(0 0,53% 0,45% 38%,57% 60%,47% 100%,0 100%)}
+.seal > span:last-child{clip-path:polygon(53% 0,100% 0,100% 100%,47% 100%,57% 60%,45% 38%)}
+.intro .seal{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:translate(-50%,-50%) scale(1.06)}}
+.env.broken .seal{animation:none}
+.env.broken .seal > span:first-child{transform:translate(-30%,40%) rotate(-28deg);opacity:0}
+.env.broken .seal > span:last-child{transform:translate(30%,50%) rotate(24deg);opacity:0}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .letter{transform:translateY(-62%)}
+.env.rise{transition:transform .9s ease-in, opacity .9s;transform:translateY(-30px) scale(1.04);opacity:0}
+
+/* full-page invite + editor overlay */
+.invite-page{min-height:100svh;background:var(--noise),var(--bg-deep)}
+.invite-page .site{max-width:480px;margin:0 auto;box-shadow:0 0 120px rgba(0,0,0,.5);min-height:100svh}
+.overlay{position:fixed;inset:0;z-index:50;overflow:auto}
+.close{position:fixed;top:calc(14px + env(safe-area-inset-top, 0px));right:calc(14px + env(safe-area-inset-right, 0px));z-index:70}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
+
+@media (max-width:980px){
+  .lead{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .editor{grid-template-columns:minmax(0,1fr)}
+  .preview-col{position:static}
+}
+@media (max-width:620px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .two{grid-template-columns:1fr}
+  .top small{display:none} .topnav a{letter-spacing:.12em}
+  .phone.live{--s:.86}
+  .phone.live .phone-inner{overflow-y:auto}
+}
+@media (max-width:400px){ .phone.live{--s:.76} }
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.2s!important;transition-delay:0s!important}
+}
+/* server-backed pages */
+.owner-box{display:grid;gap:8px;border-top:1px solid var(--sh-line);padding-top:12px}
+.dash{display:grid;gap:20px;padding-block:32px 64px}
+.dash-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
+.dash-head h1{font-family:var(--f-display);font-weight:400;font-size:clamp(2rem,6vw,3rem);margin:4px 0 0;line-height:1.05;overflow-wrap:anywhere}
+.dash .kicker{margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stats div{border:1px solid var(--sh-line);background:var(--sh-surface);border-radius:14px;padding:16px;display:grid;gap:2px}
+.stats b{font-family:var(--f-display);font-variant-numeric:lining-nums tabular-nums;font-weight:400;font-size:2.4rem;line-height:1;color:var(--sh-gold)}
+.stats span{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--sh-muted)}
+.table-wrap{border:1px solid var(--sh-line);border-radius:14px;background:var(--sh-surface);overflow-x:auto}
+.rsvps{width:100%;border-collapse:collapse;font-size:.95rem}
+.rsvps th{text-align:left;font-weight:400;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--sh-muted);padding:12px 14px;border-bottom:1px solid var(--sh-line)}
+.rsvps td{padding:11px 14px;border-bottom:1px solid var(--sh-line);vertical-align:top}
+.rsvps tr:last-child td{border-bottom:0}
+.rsvps td:nth-child(4){color:var(--sh-muted);min-width:160px}
+.rsvps td:nth-child(5){white-space:nowrap;color:var(--sh-muted);font-size:.85rem}
+.yn{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:2px 9px;border:1px solid}
+.yn.y{color:#9FD3A8;border-color:#9FD3A8}
+.yn.n{color:var(--sh-muted);border-color:var(--sh-line)}
+.mine{display:grid;gap:10px}
+.mine-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;border:1px solid var(--sh-line);background:var(--sh-surface);border-radius:14px;padding:14px 16px;color:var(--sh-fg);text-decoration:none}
+.mine-row:hover{border-color:var(--sh-gold)}
+.mine-row i{width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+.mine-row span{display:grid;min-width:0}
+.mine-row b{font-weight:500;overflow-wrap:anywhere}
+.mine-row small{color:var(--sh-muted)}
+.mine-row em{font-style:normal;color:var(--sh-gold);font-size:.88rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.sent-tag{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#9FD3A8;border:1px solid #9FD3A8;border-radius:999px;padding:1px 8px}
+.sent-tag.bad{color:#E8A0A0;border-color:#E8A0A0}
+[data-notify] input{padding:7px 10px;font-size:.9rem}
+@media (max-width:720px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr))} .top{flex-wrap:wrap;row-gap:10px} .topnav{gap:16px;flex-wrap:wrap} .topnav a{font-size:.68rem;letter-spacing:.12em} .mine-row em{display:none} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function isoAfter(days, weekday){ const d=new Date(); d.setDate(d.getDate()+days); if(weekday!=null) while(d.getDay()!==weekday) d.setDate(d.getDate()+1); return d.toISOString().slice(0,10); }
+function nye(){ return new Date().getFullYear()+"-12-31"; }
+
+/* Sections: L locatie, C kalender, T aftellen, P programma, D dresscode, W cadeautip, R reageren */
+const THEMES = [
+  { id:"salie", cat:"liefde", name:"Salie & Goud", occ:"Bruiloft", blurb:"Donkergroen fluweel, ivoren papier en gouden lijntekeningen van takjes.",
+    orn:"botanical", hero:"script", fx:"petals", fxLabel:"Bloemblaadjes", fxCols:["#FFFFFF","#F4EFE4","#DDE6D5"],
+    c:{bg:"#2E3B30",bgDeep:"#1F2921",panel:"#F3EFE6",ink:"#2E3B30",ink2:"#6A7566",accent:"#BF9F62",onbg:"#F3EFE6",e1:"#E9E3D5",e2:"#E4DDCC",e3:"#EFEADF",s0:"#E3C98F",s1:"#B8975A",s2:"#7E6334",s3:"#5E4824"},
+    f:{script:"'Pinyon Script'",serif:"'Cormorant Garamond'",caps:"'Marcellus'",big:"'Marcellus'",sc:1},
+    d:{e:"Wij gaan trouwen",h:"Eva & Daan",a:"familie en vrienden",m:"Na negen jaar, twee verhuizingen en één heel spannende vraag zeggen we ja. We zouden het zo fijn vinden als jij erbij bent.",
+       d:"2027-06-12",u:"14:00",v:"Landgoed Oud Poelgeest",l:"Poelgeesterweg 2, Oegstgeest",
+       p:"13:30 Ontvangst met koffie\n14:00 Ceremonie in de tuin\n15:30 Toost en taart\n18:00 Diner\n21:00 Feest tot in de late uurtjes",
+       c:"Feestelijk, in natuurlijke tinten. Wit laten we graag aan de bruid.",k:"#2E3B30,#7D8F74,#D9CFBC,#BF9F62",
+       w:"Jullie aanwezigheid is het mooiste cadeau. Wil je toch iets geven, dan maakt een bijdrage aan onze huwelijksreis ons heel blij.",
+       r:"1 april 2027",n:"",f:"Eva & Daan",s:"LCTPDWR"} },
+  { id:"bordeaux", cat:"liefde", name:"Bordeaux", occ:"Jubileum of diner", blurb:"Diep wijnrood met kanten randjes, warm goud en een sierlijk handschrift.",
+    orn:"lace", hero:"script", fx:"petals", fxLabel:"Rozenblaadjes", fxCols:["#8E1F35","#F4EAE4","#C9A36A","#B8324C"],
+    c:{bg:"#5B1626",bgDeep:"#3A0D18",panel:"#F4EAE4",ink:"#4A1220",ink2:"#80545D",accent:"#D2AE74",onbg:"#F6ECE6",e1:"#EFE2DA",e2:"#EADBD2",e3:"#F4EAE4",s0:"#E2C187",s1:"#C9A36A",s2:"#8E6B37",s3:"#5B1626"},
+    f:{script:"'Great Vibes'",serif:"'Cormorant Garamond'",caps:"'Marcellus'",big:"'Marcellus'",sc:1},
+    d:{e:"Wij vieren 25 jaar samen",h:"Anne & Michiel",a:"gasten",m:"Vijfentwintig jaar, twee kinderen en één eigenwijze hond verder. Dat vieren we met een lange tafel, goede wijn en de mensen die er al die tijd bij waren.",
+       d:isoAfter(60,6),u:"18:30",v:"Restaurant De Wijnkelder",l:"Oudegracht 120, Utrecht",
+       p:"18:30 Bubbels in de kelder\n19:30 Diner in vier gangen\n21:30 Speeches (kort, beloofd)\n22:30 Dansen",
+       c:"Chic, met een vleugje rood of goud.",k:"#5B1626,#7A8158,#D2AE74,#F4EAE4",
+       w:"Een kaart met een mooie herinnering aan ons vinden we het allerleukst.",
+       r:"twee weken vooraf",n:"",f:"Anne & Michiel",s:"LCTPDWR"} },
+  { id:"parel", cat:"verjaardag", name:"Parel", occ:"Verjaardag", blurb:"Ivoor en taupe, strakke hoofdletters en snoeren parels als lijnen.",
+    orn:"pearls", hero:"caps", fx:"stars", fxLabel:"Glinstering", fxCols:["#FFFFFF","#F3EBDD","#E3D3B6"],
+    c:{bg:"#8A7D6E",bgDeep:"#5E554A",panel:"#F7F3ED",ink:"#2B2622",ink2:"#7A7066",accent:"#F7F3ED",accP:"#8A7D6E",onbg:"#FBF8F3",e1:"#F1ECE4",e2:"#ECE6DC",e3:"#F7F3ED",s0:"#FFFFFF",s1:"#E9E2D6",s2:"#B6AC9E",s3:"#7A7066"},
+    f:{script:"'Pinyon Script'",serif:"'Cormorant Garamond'",caps:"'Bodoni Moda'",big:"'Bodoni Moda'",sc:1},
+    d:{e:"wordt dertig",h:"Lotte",a:"vrienden",m:"Dertig jaar, dat verdient bubbels, goede muziek en al mijn favoriete mensen in één ruimte. Kom je proosten?",
+       d:isoAfter(40,6),u:"20:00",v:"Hotel Arena, Koepelzaal",l:"'s-Gravesandestraat 51, Amsterdam",
+       p:"20:00 Ontvangst met bubbels\n21:00 Taart en een korte speech\n22:00 DJ en dansen\n01:00 Laatste ronde",
+       c:"Iets in zand-, parel- of chocoladetinten.",k:"#3B2F2A,#8A7D6E,#D8CBB8,#F1ECE4",
+       w:"Jij bent het cadeau. Wil je toch iets meenemen, dan is een fles bubbels altijd welkom.",
+       r:"1 maart",n:"",f:"Lotte",s:"LCTPDWR"} },
+  { id:"nacht", cat:"feest", name:"Nacht & Goud", occ:"Oud & Nieuw of feest", blurb:"Middernachtblauw, glinsterende sterren en vuurwerk zodra de envelop opengaat.",
+    orn:"stars", hero:"caps", fx:"fireworks", fxLabel:"Vuurwerk", fxCols:["#E8C66A","#FFFFFF","#F3D99A","#C9A2FF"],
+    c:{bg:"#12173A",bgDeep:"#0A0D24",panel:"#F5F1E6",ink:"#12173A",ink2:"#5C6283",accent:"#E2C06E",onbg:"#EEF0FF",e1:"#1E2554",e2:"#1A2048",e3:"#232B5E",s0:"#F6DC94",s1:"#E2C06E",s2:"#A9852F",s3:"#12173A"},
+    f:{script:"'Great Vibes'",serif:"'Cormorant Garamond'",caps:"'Marcellus'",big:"'Bodoni Moda'",sc:1},
+    d:{e:"knallend het nieuwe jaar in",h:"Oud & Nieuw",a:"Lisa",m:"Oliebollen, bubbels en om twaalf uur samen aftellen op het dak. Het wordt pas echt een feest als jij er ook bent.",
+       d:nye(),u:"21:00",v:"Dakterras Schiekade",l:"Schiekade 189, Rotterdam",
+       p:"21:00 Inloop met glühwein\n22:00 Oliebollen en appelflappen\n23:59 Aftellen op het dak\n00:30 Dansen tot het licht wordt",
+       c:"Alles wat glimt. Neem een warme jas mee voor het dak.",k:"#12173A,#E2C06E,#C0C4D6,#FFFFFF",
+       w:"Neem een fles mee om op het nieuwe jaar te proosten, wij zorgen voor de rest.",
+       r:"20 december",n:"",f:"Sem",s:"LCTPDWR"} },
+  { id:"ballon", cat:"kind", name:"Ballonnenfeest", occ:"Kinderfeest", blurb:"Zacht hemelsblauw, vlaggetjes en ballonnen die omhoog zweven na het openen.",
+    orn:"confetti", hero:"script", fx:"balloons", fxLabel:"Ballonnen", fxCols:["#FF8FA3","#FFD36E","#9EE6C8","#8EC5FF","#C9A2FF","#FFB38A"],
+    c:{bg:"#5C9FD6",bgDeep:"#3E7DB3",panel:"#FFF9F1",ink:"#1E4D74",ink2:"#5B7C98",accent:"#FF8A5C",onbg:"#FFFFFF",e1:"#FFE7D6",e2:"#FFDCC6",e3:"#FFEFE3",s0:"#FFB38A",s1:"#FF8A5C",s2:"#D9602F",s3:"#FFF9F1"},
+    f:{script:"'Fredoka'",serif:"'Fredoka'",caps:"'Fredoka'",big:"'Fredoka'",sc:.85},
+    d:{e:"Hoera, feestje!",h:"Noor wordt 6",a:"Mees",m:"Kom je ook naar mijn feestje? We gaan knutselen, spelletjes doen en natuurlijk pannenkoeken eten.",
+       d:isoAfter(20,3),u:"14:00",v:"Speeltuin De Vlinder",l:"Vlinderlaan 4, Amersfoort",
+       p:"14:00 Iedereen is er!\n14:30 Knutselen\n15:30 Pannenkoeken\n16:15 Speurtocht\n17:00 Ophalen",
+       c:"Verkleed je als je lievelingsdier!",k:"#FF8FA3,#FFD36E,#9EE6C8,#8EC5FF",
+       w:"Noor houdt van dino's, tekenen en alles wat glittert.",
+       r:"een week van tevoren",n:"",f:"Noor",s:"LCTPDWR"} },
+  { id:"dauw", cat:"kind", name:"Dauw", occ:"Babyshower of geboorte", blurb:"Zacht saliegroen met poederroze, fijne takjes en fonkelende sterretjes.",
+    orn:"botanical", hero:"script", fx:"stars", fxLabel:"Sterretjes", fxCols:["#FFFFFF","#F6D5C8","#FFE9B8"],
+    c:{bg:"#7E9A8B",bgDeep:"#5E786A",panel:"#FBF7F2",ink:"#3B5247",ink2:"#7A8C82",accent:"#F2D6C9",accP:"#D98E74",onbg:"#FFFFFF",e1:"#F6EEE7",e2:"#F1E7DE",e3:"#FBF7F2",s0:"#F7C8B5",s1:"#E5A58E",s2:"#B9735B",s3:"#FFF6F1"},
+    f:{script:"'Great Vibes'",serif:"'Cormorant Garamond'",caps:"'Marcellus'",big:"'Marcellus'",sc:1},
+    d:{e:"Babyshower voor",h:"Lotte & Bram",a:"Iris",m:"Er komt een kleintje aan! Vier je met ons mee met thee, taart, een paar gekke spelletjes en heel veel gezelligheid?",
+       d:isoAfter(28,0),u:"13:30",v:"Bij Femke thuis",l:"Kleverlaan 18, Haarlem",
+       p:"13:30 Inloop met thee en taart\n14:30 Raad de babyfoto\n15:30 Cadeautjes uitpakken\n17:00 Afsluiting",
+       c:"Zachte pasteltinten.",k:"#F2D6C9,#CFE3D8,#FBF7F2,#E9E3F2",
+       w:"Lotte en Bram hebben een kraamlijstje, maar een knuffel of een zelfgemaakte kaart is net zo welkom.",
+       r:"15 december",n:"",f:"Femke",s:"LCTPDWR"} },
+  { id:"verloving", cat:"liefde", name:"Champagne roze", occ:"Verloving", blurb:"Poederroze en champagne, parelsnoeren en bloemblaadjes die naar beneden dwarrelen.",
+    orn:"pearls", hero:"script", fx:"petals", fxLabel:"Bloemblaadjes", fxCols:["#FFFFFF","#F6DCD6","#F3CFC6","#FBEDE6"],
+    c:{bg:"#A8767A",bgDeep:"#7A5155",panel:"#FBF6F3",ink:"#5A3A3D",ink2:"#94777A",accent:"#F6E3D4",accP:"#A8767A",onbg:"#FFFFFF",e1:"#F6E9E4",e2:"#F1E0DA",e3:"#FAF0EC",s0:"#F4D7A6",s1:"#D9B373",s2:"#A07E3F",s3:"#5A3A3D"},
+    f:{script:"'Pinyon Script'",serif:"'Cormorant Garamond'",caps:"'Bodoni Moda'",big:"'Bodoni Moda'",sc:1},
+    d:{e:"Ze zei ja!",h:"Julia & Thomas",a:"vrienden",m:"Op een bankje aan zee vroeg Thomas het, en na een paar seconden stilte zei Julia ja. Vier je het met ons?",
+       d:isoAfter(45,6),u:"17:00",v:"Strandpaviljoen Zuid",l:"Boulevard Paulus Loot 12, Zandvoort",
+       p:"17:00 Champagne bij zonsondergang\n18:00 Diner aan zee\n21:00 Muziek en dansen",
+       c:"Zomers en chic, in zachte tinten.",k:"#A8767A,#F6E3D4,#D9B373,#FBF6F3",
+       w:"Er is nog geen cadeaulijst. Dat jij er bent is genoeg.",r:"een maand vooraf",n:"",f:"Julia & Thomas",s:"LCTPDWR"} },
+  { id:"kerst", cat:"feest", name:"Dennengroen", occ:"Kerstdiner", blurb:"Dennengroen en kerstrood met goud. Na het openen sneeuwt het zachtjes.",
+    orn:"botanical", hero:"script", fx:"snow", fxLabel:"Sneeuw", fxCols:["#FFFFFF","#F2F5F7","#E3ECF0"],
+    c:{bg:"#1F3A2E",bgDeep:"#132820",panel:"#F6F1E7",ink:"#1F3A2E",ink2:"#6B7B70",accent:"#C9A24D",accP:"#A8323E",onbg:"#F6F1E7",e1:"#9E2A35",e2:"#8E2430",e3:"#AC333F",s0:"#E8CD8A",s1:"#C9A24D",s2:"#8F6E2A",s3:"#4A3410"},
+    f:{script:"'Great Vibes'",serif:"'Cormorant Garamond'",caps:"'Marcellus'",big:"'Marcellus'",sc:1},
+    d:{e:"Kom je aanschuiven?",h:"Kerstavond",a:"familie",m:"Een lange tafel, kaarsjes aan en de kalkoen al sinds de ochtend in de oven. Vier je kerst met ons?",
+       d:new Date().getFullYear()+"-12-24",u:"18:00",v:"Bij ons thuis",l:"Lindenlaan 7, Zwolle",
+       p:"18:00 Glühwein bij de haard\n19:00 Voorgerecht\n20:00 Hoofdgerecht\n21:30 Cadeautjesspel\n22:30 Kerstpudding",
+       c:"Een foute kersttrui mag, maar hoeft niet.",k:"#1F3A2E,#9E2A35,#C9A24D,#F6F1E7",
+       w:"Neem voor het cadeautjesspel een cadeautje mee van hooguit tien euro.",r:"18 december",n:"",f:"Jasper & Mila",s:"LCTPDWR"} },
+  { id:"sint", cat:"feest", name:"Pakjesavond", occ:"Sinterklaas", blurb:"Warm Sinterklaasrood met goud, strakke letters en confetti bij het openen.",
+    orn:"stars", hero:"caps", fx:"confetti", fxLabel:"Confetti", fxCols:["#E3BF6A","#FFFFFF","#C8323A","#F4D9A0","#2F5A8C"],
+    c:{bg:"#8E1B23",bgDeep:"#5E1016",panel:"#FBF4E8",ink:"#5E1016",ink2:"#8C5A50",accent:"#E3BF6A",accP:"#B0802E",onbg:"#FBF4E8",e1:"#F1E6D2",e2:"#EADDC4",e3:"#F6EDDD",s0:"#E0565E",s1:"#B8262F",s2:"#7A141B",s3:"#F6E3B4"},
+    f:{script:"'Great Vibes'",serif:"'Cormorant Garamond'",caps:"'Marcellus'",big:"'Bodoni Moda'",sc:1},
+    d:{e:"met surprises en gedichten",h:"Pakjesavond",a:"allemaal",m:"De Sint heeft laten weten dat hij dit jaar bij ons langskomt. Neem je surprise mee en vergeet je gedicht niet!",
+       d:new Date().getFullYear()+"-12-05",u:"19:00",v:"Bij oma thuis",l:"Dorpsstraat 3, Hoorn",
+       p:"19:00 Chocolademelk en pepernoten\n19:30 Zingen bij de schoorsteen\n20:00 Surprises en gedichten\n22:00 Banketstaaf",
+       c:"Iets roods of een mijter mag altijd.",k:"#8E1B23,#E3BF6A,#2F5A8C,#FBF4E8",
+       w:"De lootjes zijn getrokken: een surprise van hooguit twintig euro, met gedicht.",r:"1 december",n:"",f:"Oma Ria",s:"LCTPDWR"} },
+  { id:"thuis", cat:"mijlpaal", name:"Nieuw thuis", occ:"Housewarming", blurb:"Olijfgroen met warm terracotta, takjes in de hoeken en confetti voor het nieuwe adres.",
+    orn:"botanical", hero:"script", fx:"confetti", fxLabel:"Confetti", fxCols:["#E2B07A","#C4704A","#F7F2EA","#8FA06A"],
+    c:{bg:"#55603F",bgDeep:"#3B4329",panel:"#F7F2EA",ink:"#3B4329",ink2:"#7A7F68",accent:"#E2B07A",accP:"#B5743F",onbg:"#F7F2EA",e1:"#EFE6D6",e2:"#E9DEC9",e3:"#F4ECDF",s0:"#E59C72",s1:"#C4704A",s2:"#8A4527",s3:"#F7F2EA"},
+    f:{script:"'Pinyon Script'",serif:"'Cormorant Garamond'",caps:"'Marcellus'",big:"'Marcellus'",sc:1},
+    d:{e:"Wij hebben de sleutel",h:"Sophie & Ruben",a:"vrienden",m:"Na maanden klussen zijn de dozen eindelijk (bijna) uitgepakt. Kom de nieuwe plek bekijken en proost met ons op ons nieuwe thuis.",
+       d:isoAfter(24,6),u:"15:00",v:"Ons nieuwe huis",l:"Merelstraat 22, Utrecht",
+       p:"15:00 Rondleiding\n16:00 Borrel in de tuin\n18:00 Pizza uit de oven",
+       c:"Kom zoals je bent. Schoenen mogen aan.",k:"#55603F,#C4704A,#E2B07A,#F7F2EA",
+       w:"Een plantje voor de vensterbank maakt ons heel blij.",r:"een week vooraf",n:"",f:"Sophie & Ruben",s:"LCTPDWR"} },
+  { id:"geslaagd", cat:"mijlpaal", name:"Geslaagd", occ:"Diploma of afstuderen", blurb:"Marineblauw en goud, grote hoofdletters en een explosie van confetti.",
+    orn:"stars", hero:"caps", fx:"confetti", fxLabel:"Confetti", fxCols:["#E5C36B","#FFFFFF","#7FA6E8","#F3D99A"],
+    c:{bg:"#1D2B4F",bgDeep:"#111B35",panel:"#F7F4EE",ink:"#1D2B4F",ink2:"#5E6888",accent:"#E5C36B",accP:"#B08A2E",onbg:"#F3F1EA",e1:"#26386A",e2:"#1F2F5B",e3:"#2C4078",s0:"#F3D99A",s1:"#E5C36B",s2:"#A9852F",s3:"#1D2B4F"},
+    f:{script:"'Great Vibes'",serif:"'Cormorant Garamond'",caps:"'Marcellus'",big:"'Bodoni Moda'",sc:1},
+    d:{e:"Daan is afgestudeerd",h:"Geslaagd!",a:"vrienden en familie",m:"Vier jaar colleges, twee herkansingen en één scriptie later: het zit erop! Dat moet gevierd worden.",
+       d:isoAfter(35,6),u:"16:00",v:"Café De Zaak",l:"Oudegracht 196, Utrecht",
+       p:"16:00 Borrel\n17:30 Een korte speech (beloofd)\n18:30 Bittergarnituur\n20:00 Dansen",
+       c:"Geen dresscode, wel een feestneus.",k:"#1D2B4F,#E5C36B,#7FA6E8,#F7F4EE",
+       w:"Een bijdrage aan mijn eerste eigen racefiets zou top zijn.",r:"een week vooraf",n:"",f:"Daan",s:"LCTPDWR"} },
+  { id:"afscheid", cat:"mijlpaal", name:"Schemering", occ:"Afscheid of pensioen", blurb:"Schemerpaars met zacht abrikoos, fijne takjes en sterretjes die oplichten.",
+    orn:"botanical", hero:"script", fx:"stars", fxLabel:"Sterretjes", fxCols:["#FFFFFF","#F4DCC4","#E8C9A6"],
+    c:{bg:"#4C4A6E",bgDeep:"#33324D",panel:"#F7F4F1",ink:"#33324D",ink2:"#77758F",accent:"#E8C9A6",accP:"#9C7A5A",onbg:"#F7F4F1",e1:"#EFE9E4",e2:"#E9E1DA",e3:"#F4EFEA",s0:"#E9C3A0",s1:"#C99A72",s2:"#8C6444",s3:"#33324D"},
+    f:{script:"'Great Vibes'",serif:"'Cormorant Garamond'",caps:"'Marcellus'",big:"'Marcellus'",sc:1},
+    d:{e:"Na 38 jaar met pensioen",h:"Tot ziens, Henk",a:"collega's",m:"Na 38 jaar, zo'n negenduizend koppen koffie en talloze vergaderingen neem ik afscheid. Ik zou het fijn vinden om dat met jullie te vieren.",
+       d:isoAfter(30,5),u:"16:00",v:"De Kantine, hoofdkantoor",l:"Stationsplein 1, Amersfoort",
+       p:"16:00 Ontvangst\n16:30 Speeches\n17:30 Borrel en hapjes",
+       c:"Gewoon zoals altijd.",k:"#4C4A6E,#E8C9A6,#9C7A5A,#F7F4F1",
+       w:"Ik spaar voor een fietsvakantie naar Italië.",r:"twee weken vooraf",n:"",f:"Henk",s:"LCTPDWR"} },
+];
+const CATS=[["alle","Alle"],["liefde","Liefde"],["verjaardag","Verjaardag"],["kind","Baby & kind"],["feest","Feestdagen"],["mijlpaal","Mijlpalen"]];
+const byId = id => THEMES.find(t=>t.id===id) || THEMES[0];
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = (sel,root=document) => root.querySelector(sel);
+function parseISO(iso){ const [y,m,d]=(iso||"").split("-").map(Number); return y? new Date(y,m-1,d) : null; }
+function fmtLong(iso){ const d=parseISO(iso); return d? d.toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",year:"numeric"}) : ""; }
+function fmtDots(iso){ const d=parseISO(iso); if(!d) return ""; const p=n=>String(n).padStart(2,"0"); return `${p(d.getDate())} · ${p(d.getMonth()+1)} · ${d.getFullYear()}`; }
+function weekday(iso){ const d=parseISO(iso); return d? d.toLocaleDateString("nl-NL",{weekday:"long"}) : ""; }
+function themeVars(t){ const c=t.c,f=t.f; return `--bg:${c.bg};--bg-deep:${c.bgDeep};--panel:${c.panel};--ink:${c.ink};--ink2:${c.ink2};--accent:${c.accent};--accp:${c.accP||c.accent};--onbg:${c.onbg};--e1:${c.e1};--e2:${c.e2};--e3:${c.e3};--f-script:${f.script},cursive;--f-serif:${f.serif},Georgia,serif;--f-caps:${f.caps},Georgia,serif;--f-big:${f.big},Georgia,serif;--sc:${f.sc}`; }
+function initials(h){ const parts=String(h||"").split(/\s*(?:&|en|\+)\s*/i).filter(Boolean); const L=parts.slice(0,2).map(p=>p.trim().charAt(0).toUpperCase()); return L.join(L.length>1?"·":"") || "♥"; }
+let uid=0;
+
+/* ---------- ornaments (drawn here, original) ---------- */
+const DIVIDER = `<svg class="divider" viewBox="0 0 150 14" aria-hidden="true"><path d="M0 7h60M90 7h60" stroke="currentColor" stroke-width=".8"/><path d="M75 1l6 6-6 6-6-6z" fill="none" stroke="currentColor" stroke-width=".9"/><circle cx="64" cy="7" r="1.3" fill="currentColor"/><circle cx="86" cy="7" r="1.3" fill="currentColor"/></svg>`;
+function sprigPaths(){
+  // stem as a quadratic curve, leaves placed along it, alternating sides
+  const P0=[6,96],P1=[60,20],P2=[146,30]; let out=`<path d="M${P0} Q${P1} ${P2}" fill="none" stroke="currentColor" stroke-width="1"/>`;
+  for(let i=1;i<=9;i++){
+    const t=i/10, x=(1-t)**2*P0[0]+2*(1-t)*t*P1[0]+t*t*P2[0], y=(1-t)**2*P0[1]+2*(1-t)*t*P1[1]+t*t*P2[1];
+    const dx=2*(1-t)*(P1[0]-P0[0])+2*t*(P2[0]-P1[0]), dy=2*(1-t)*(P1[1]-P0[1])+2*t*(P2[1]-P1[1]);
+    const ang=Math.atan2(dy,dx)*180/Math.PI + (i%2? -62 : 62) + 90; const s=1.25-t*.55;
+    out+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)}) scale(${s.toFixed(2)})"><path d="M0 0C5 -6 5 -15 0 -22C-5 -15 -5 -6 0 0Z" fill="none" stroke="currentColor" stroke-width=".9"/><path d="M0 -2V-18" stroke="currentColor" stroke-width=".5"/></g>`;
+  }
+  out+=`<circle cx="148" cy="30" r="2.2" fill="currentColor"/><circle cx="40" cy="58" r="1.6" fill="currentColor"/><circle cx="96" cy="20" r="1.6" fill="currentColor"/>`;
+  return out;
+}
+const SPRIG = sprigPaths();
+const sprigSVG = cls => `<svg class="${cls}" viewBox="0 0 155 110" aria-hidden="true">${SPRIG}</svg>`;
+const WREATH = `<svg class="wreath" viewBox="0 0 310 100" aria-hidden="true"><g transform="translate(150 6) scale(-.95 .95) rotate(-12)">${SPRIG}</g><g transform="translate(160 6) scale(.95) rotate(-12)">${SPRIG}</g><circle cx="155" cy="86" r="3" fill="currentColor"/></svg>`;
+const STAR = s => `<svg viewBox="0 0 20 20" width="${s}" height="${s}"><path d="M10 0C10.8 6.5 13.5 9.2 20 10C13.5 10.8 10.8 13.5 10 20C9.2 13.5 6.5 10.8 0 10C6.5 9.2 9.2 6.5 10 0Z" fill="currentColor"/></svg>`;
+function sparkles(n,seed){ let h=""; for(let i=0;i<n;i++){ const r=k=>((Math.sin((i+1)*(seed+k)*12.9898)*43758.5453)%1+1)%1; h+=`<span style="position:absolute;left:${(r(1)*92+2).toFixed(1)}%;top:${(r(2)*88+4).toFixed(1)}%">${STAR(Math.round(6+r(3)*12))}</span>`; } return `<div class="sparkles" aria-hidden="true">${h}</div>`; }
+function bunting(){ const cols=["#FF8FA3","#FFD36E","#9EE6C8","#FFFFFF","#C9A2FF","#FFB38A"]; let flags=""; const n=11;
+  for(let i=0;i<n;i++){ const x=10+i*(370/(n-1)), y=8+Math.sin(i/(n-1)*Math.PI)*28; flags+=`<path d="M${(x-13).toFixed(1)} ${(y-2).toFixed(1)} L${(x+13).toFixed(1)} ${(y+2).toFixed(1)} L${x.toFixed(1)} ${(y+30).toFixed(1)}Z" fill="${cols[i%cols.length]}"/>`; }
+  return `<svg class="bunting" viewBox="0 0 390 80" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 4 Q195 72 395 4" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>${flags}</svg>`; }
+function pearlSwag(){ let c=""; for(let i=0;i<=34;i++){ const t=i/34, x=20+t*350, y=10+Math.sin(t*Math.PI)*46; c+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.2" fill="url(#pearlG)"/>`; }
+  return `<svg viewBox="0 0 390 70" style="position:absolute;top:0;left:0;width:100%;height:70px" aria-hidden="true">${c}</svg>`; }
+function sealSVG(t, text){
+  const id="w"+(++uid), c=t.c; let d="";
+  for(let i=0;i<=40;i++){ const a=i/40*Math.PI*2, r=46+Math.sin(i*2.7)*1.8+Math.sin(i*5.3)*1.1; d+=(i?"L":"M")+(50+Math.cos(a)*r).toFixed(1)+" "+(50+Math.sin(a)*r).toFixed(1); }
+  const fs = text.length>3? 19 : 26;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${id}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${c.s0}"/><stop offset=".5" stop-color="${c.s1}"/><stop offset="1" stop-color="${c.s2}"/></radialGradient></defs>
+    <path d="${d}Z" fill="url(#${id})"/><circle cx="50" cy="50" r="32" fill="none" stroke="${c.s2}" stroke-width="2.2" opacity=".55"/><circle cx="50" cy="51" r="32" fill="none" stroke="#fff" stroke-width=".8" opacity=".25"/>
+    <text x="50" y="${fs>20?59:57}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-size="${fs}" fill="#fff" opacity=".3" transform="translate(.6 .8)">${esc(text)}</text>
+    <text x="50" y="${fs>20?59:57}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-size="${fs}" fill="${c.s3}">${esc(text)}</text></svg>`;
+}
+const CIRCLE = `<svg viewBox="0 0 50 50" aria-hidden="true"><path d="M26 4C38 4 47 13 46 25C45 38 35 46 24 46C12 46 4 37 4 25C4 14 12 6 22 5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+
+function heroOrn(t){
+  if(t.orn==="botanical") return `<div class="sprigs" aria-hidden="true">${sprigSVG("tl0")}${sprigSVG("tr0")}${sprigSVG("bl0")}${sprigSVG("br0")}</div>`;
+  if(t.orn==="stars") return sparkles(16,3);
+  if(t.orn==="confetti") return `<div class="dots-bg"></div>${bunting()}`;
+  if(t.orn==="pearls") return pearlSwag();
+  if(t.orn==="lace") return `<div class="sprigs" aria-hidden="true">${sprigSVG("tl0")}${sprigSVG("br0")}</div>`;
+  return "";
+}
+const panelTop = t => t.orn==="botanical"||t.orn==="lace" ? WREATH : t.orn==="pearls" ? `<div class="pearls-h"></div>` : "";
+const lace = t => t.orn==="lace" ? `<div class="lace-edge top"></div><div class="lace-edge bottom"></div>` : "";
+const sepr = t => t.orn==="pearls" ? `<div class="pearls-h"></div>` : DIVIDER;
+
+/* ---------- the invitation site ---------- */
+function calendarHTML(iso){
+  const d=parseISO(iso); if(!d) return "";
+  const y=d.getFullYear(), m=d.getMonth(), first=new Date(y,m,1), days=new Date(y,m+1,0).getDate(), lead=(first.getDay()+6)%7;
+  let cells=["ma","di","wo","do","vr","za","zo"].map(w=>`<span class="wd">${w}</span>`).join("");
+  for(let i=0;i<lead;i++) cells+="<span></span>";
+  for(let i=1;i<=days;i++) cells+= i===d.getDate()? `<span class="on">${i}${CIRCLE}</span>` : `<span>${i}</span>`;
+  const month=first.toLocaleDateString("nl-NL",{month:"long"});
+  return `<div class="cal"><p class="script cal-month accent" style="color:var(--ink)">${esc(month)}</p><p class="caps">${y}</p><div class="cal-grid" role="img" aria-label="Kalender, ${esc(fmtLong(iso))} is gemarkeerd">${cells}</div></div>`;
+}
+function programHTML(p){
+  const items=String(p||"").split("\n").map(s=>s.trim()).filter(Boolean).map(line=>{ const m=line.match(/^(\d{1,2}[:.]\d{2})\s*[-–]?\s*(.*)$/); return m? {t:m[1].replace(".",":"),l:m[2]} : {t:"",l:line}; });
+  return `<div class="tl">${items.map(i=>`<div class="tl-item"><span class="tl-time">${esc(i.t)}</span><span class="tl-dot"></span><span class="tl-label">${esc(i.l)}</span></div>`).join("")}</div>`;
+}
+function startTime(data){ const m=String(data.u||"").match(/(\d{1,2})[:.](\d{2})/); const d=parseISO(data.d); if(!d) return null; if(m) d.setHours(+m[1],+m[2]); else d.setHours(12,0); return d; }
+
+function heroHTML(t,data){
+  const names = t.hero==="script"
+    ? (()=>{ const parts=String(data.h||"").split(/\s+&\s+/); return parts.length===2
+        ? `<h1 class="script names">${esc(parts[0])}<span class="amp">&amp;</span>${esc(parts[1])}</h1>`
+        : `<h1 class="script names">${esc(data.h)}</h1>`; })()
+    : (()=>{ const L=Math.max(4,...String(data.h||"").split(/\s+/).map(w=>w.length)); return `<h1 class="big-caps" style="font-size:${Math.min(58,Math.floor(270/(L*.76)))}px">${esc(data.h)}</h1>`; })();
+  const eyebrow = t.hero==="script" ? `<p class="caps">${esc(data.e)}</p>${names}` : `${names}<p class="script" style="font-size:calc(2.4rem * var(--sc))">${esc(data.e)}</p>`;
+  return `<section class="sec hero">${heroOrn(t)}
+    <div class="arch">${eyebrow}${sepr(t)}<p class="caps date">${fmtDots(data.d)}</p><p class="onbg-muted" style="font-style:italic">${esc(weekday(data.d))}${data.u?` · ${esc(data.u)}`:""}</p></div>
+    <div class="scroll-hint"><span class="caps" style="font-size:.6rem">Scroll naar beneden</span><svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></div>
+  </section>`;
+}
+
+function siteHTML(t, data, {heroOnly=false}={}){
+  const on = k => String(data.s ?? "LCTPDWR").includes(k);
+  const cols = String(data.k||"").split(",").filter(c=>/^#[0-9a-f]{3,8}$/i.test(c.trim()));
+  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([data.v,data.l].filter(Boolean).join(", "))}`;
+  let h = `<div class="site" data-orn="${t.orn}" style="${themeVars(t)}">` + heroHTML(t,data);
+  if(heroOnly) return h+"</div>";
+  h += `<section class="sec paper arch-top rv">${lace(t)}<div class="stack">${panelTop(t)}
+      <h2 class="script greet">Lieve ${esc(data.a||"gast")},</h2><p class="msg">${esc(data.m)}</p>
+      ${on("C")? `${sepr(t)}<p class="script" style="font-size:calc(1.9rem * var(--sc));color:var(--ink2)">Save the date</p>${calendarHTML(data.d)}` : ""}
+    </div></section>`;
+  if(on("T")){ const st=startTime(data); if(st) h += `<section class="sec rv"><div class="stack"><p class="caps">Nog even geduld</p>
+      <div class="cd" data-cd="${st.getTime()}"><div><b>–</b><small>dagen</small></div><div><b>–</b><small>uur</small></div><div><b>–</b><small>min</small></div><div><b>–</b><small>sec</small></div></div>
+      <p class="script" style="font-size:calc(1.9rem * var(--sc))">tot het zover is</p></div></section>`; }
+  if(on("L") && (data.v||data.l)) h += `<section class="sec rv" style="padding-top:${on("T")?20:64}px"><div class="stack">
+      <h2 class="script">Locatie</h2>${sepr(t)}<p class="caps" style="font-size:.85rem">${esc(data.v)}</p><p class="onbg-muted">${esc(data.l)}</p>
+      ${data.u?`<p class="onbg-muted" style="font-style:italic">Aanvang ${esc(data.u)}</p>`:""}
+      <a class="ibtn" href="${maps}" target="_blank" rel="noopener">Bekijk op de kaart</a></div></section>`;
+  if(on("P") && data.p) h += `<section class="sec paper pill rv">${lace(t)}<div class="stack">${panelTop(t)}<h2 class="script">Programma</h2><p class="caps">${esc(fmtLong(data.d))}</p>${programHTML(data.p)}</div></section>`;
+  if(on("D") && (data.c||cols.length)) h += `<section class="sec rv"><div class="stack"><h2 class="script">Dresscode</h2>${sepr(t)}<p class="msg onbg-muted">${esc(data.c)}</p>
+      ${cols.length?`<div class="swatches">${cols.map(c=>`<span style="background:${c}" aria-hidden="true"></span>`).join("")}</div>`:""}</div></section>`;
+  if(on("W") && data.w) h += `<section class="sec rv" style="padding-top:8px"><div class="paper card-p" style="margin:0;padding:40px 26px">${lace(t)}<div class="stack">
+      <p class="caps">Cadeautip</p><h2 class="script" style="font-size:calc(2.2rem * var(--sc))">Een kleine wens</h2><p class="msg">${esc(data.w)}</p></div></div></section>`;
+  if(on("R")) h += `<section class="sec rv"><div class="stack"><h2 class="script">Ben je erbij?</h2>${data.r?`<p class="onbg-muted">Laat het ons weten vóór ${esc(data.r)}.</p>`:""}
+      <form class="paper card-p rsvp-card" style="margin:8px 0 0" data-rsvp>${lace(t)}
+        <label>Je naam<input name="naam" required autocomplete="name"></label>
+        <div class="radio" role="radiogroup" aria-label="Kom je?"><label><input type="radio" name="komt" value="ja" checked> Ja, ik kom graag</label><label><input type="radio" name="komt" value="nee"> Helaas, ik kan niet</label></div>
+        <label>Met hoeveel personen<input name="aantal" type="number" min="1" max="20" value="1"></label>
+        <label>Opmerking of dieetwens<textarea name="noot" rows="2"></textarea></label>
+        <button class="ibtn solid" type="submit" style="justify-self:center">Verstuur antwoord</button>
+        <div class="rsvp-out" hidden></div>
+      </form></div></section>`;
+  h += `<section class="sec rv" style="padding-bottom:84px"><div class="stack">${t.orn==="botanical"||t.orn==="lace"?WREATH:sepr(t)}<p class="script" style="font-size:calc(2.2rem * var(--sc))">Tot dan!</p>
+      <p class="script names" style="font-size:calc(3rem * var(--sc))!important;color:var(--accent)">${esc(data.f)}</p><p class="caps date" style="opacity:.8">${fmtDots(data.d)}</p></div></section>`;
+  if(!data.pl) h += `<p class="wm">Gemaakt met Kaartpost</p>`;
+  return h + `</div>`;
+}
+
+function bindSite(root, t, data, opts={}){
+  root.querySelectorAll("[data-rsvp]").forEach(form=>{
+    if(opts.guestName && form.naam) form.naam.value=opts.guestName;
+    form.addEventListener("submit", async e=>{
+      e.preventDefault(); const fd=new FormData(form), out=$(".rsvp-out",form);
+      const naam=(fd.get("naam")||"").trim(), ja=fd.get("komt")==="ja", n=fd.get("aantal")||"1", noot=(fd.get("noot")||"").trim();
+      if(opts.inviteId){
+        const btn=$('button[type="submit"]',form); btn.disabled=true; out.hidden=false; out.innerHTML=`<p>Even versturen…</p>`;
+        try{
+          await api(`/api/invites/${opts.inviteId}/rsvp`,{method:"POST",body:{name:naam,coming:ja,count:+n||1,note:noot}});
+          out.innerHTML=`<p class="script" style="font-size:calc(1.8rem * var(--sc))">${ja?"Wat fijn!":"Jammer!"}</p><p>${ja?`Je antwoord is binnen. ${esc(data.f||"De organisator")} weet nu dat je komt.`:`Je antwoord is binnen. ${esc(data.f||"De organisator")} weet nu dat je er niet bij kunt zijn.`}</p>`;
+          btn.textContent="Antwoord aanpassen"; btn.disabled=false;
+          try{ localStorage.setItem("kaartpost-antwoord-"+opts.inviteId,"1"); }catch(_){}
+        }catch(err){ btn.disabled=false; out.innerHTML=`<p>${esc(err.message||"Versturen lukte niet.")} Probeer het nog een keer.</p>`; }
+        return;
+      }
+      const msg = `Hoi ${data.f||""}! Dit is ${naam}. ` + (ja? `Ik kom graag${+n>1?` met ${n} personen`:""} naar ${data.h}.` : `Helaas kan ik er niet bij zijn op ${fmtLong(data.d)}.`) + (noot? ` Opmerking: ${noot}`:"");
+      const digits=String(data.n||"").replace(/\D/g,""); const intl = digits.startsWith("00")? digits.slice(2) : digits.startsWith("0")? "31"+digits.slice(1) : digits;
+      out.hidden=false;
+      out.innerHTML = intl.length>=9
+        ? `<p class="script" style="font-size:calc(1.8rem * var(--sc))">${ja?"Wat fijn!":"Jammer!"}</p><a class="ibtn solid" href="https://wa.me/${intl}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Stuur via WhatsApp</a><p style="font-size:.85rem;color:var(--ink2)">Je antwoord staat klaar in WhatsApp. Druk daar nog op versturen.</p>`
+        : `<p class="script" style="font-size:calc(1.8rem * var(--sc))">${ja?"Wat fijn!":"Jammer!"}</p><pre>${esc(msg)}</pre><button class="ibtn" type="button" data-cp>Kopieer antwoord</button><p style="font-size:.85rem;color:var(--ink2)">Stuur dit bericht naar ${esc(data.f||"de organisator")}.</p>`;
+      $("[data-cp]",out)?.addEventListener("click", ev=>{ navigator.clipboard.writeText(msg).then(()=>ev.target.textContent="Gekopieerd").catch(()=>{ const r=document.createRange(); r.selectNodeContents($("pre",out)); getSelection().removeAllRanges(); getSelection().addRange(r); }); });
+    });
+  });
+  tickCountdowns();
+}
+function tickCountdowns(){
+  document.querySelectorAll("[data-cd]").forEach(el=>{
+    let ms=+el.dataset.cd - Date.now(); const b=el.querySelectorAll("b");
+    if(ms<=0){ el.innerHTML=`<div><b style="font-size:1.6rem">Het is zover!</b></div>`; el.removeAttribute("data-cd"); return; }
+    const s=Math.floor(ms/1000); [Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].forEach((v,i)=>b[i].textContent=i? String(v).padStart(2,"0") : v);
+  });
+}
+setInterval(tickCountdowns, 1000);
+
+/* ---------- envelope intro ---------- */
+function introHTML(t,data){
+  const seal = sealSVG(t, initials(data.h));
+  return `<div class="intro" style="${themeVars(t)}" role="dialog" aria-label="Envelop">
+    <div><p class="caps">Voor ${esc(data.a||"jou")}</p></div>
+    <p class="script">Je hebt post</p>
+    <div class="env">
+      <div class="env-back"></div>
+      <div class="letter"><p class="caps">${esc(data.e)}</p><p class="script">${esc(data.h)}</p></div>
+      <div class="pocket"></div>
+      <div class="flap"></div>
+      <button class="seal" type="button" aria-label="Breek het zegel en open de uitnodiging"><span>${seal}</span><span>${seal}</span></button>
+    </div>
+    <p class="tap">Tik op het zegel om te openen</p>
+  </div>`;
+}
+function bindIntro(root, t, onOpen){
+  const intro=$(".intro",root), env=$(".env",intro); let done=false;
+  const open=()=>{ if(done) return; done=true; $(".seal",intro).disabled=true; $(".tap",intro).style.opacity=0;
+    env.classList.add("broken");
+    setTimeout(()=>env.classList.add("open"), 420);
+    setTimeout(()=>{ env.classList.add("rise"); intro.classList.add("gone"); FX.start(t.fx, t.fxCols); }, 2100);
+    setTimeout(()=>{ intro.remove(); onOpen&&onOpen(); }, 3100);
+  };
+  $(".seal",intro).addEventListener("click", open);
+  env.addEventListener("click", open);
+  setTimeout(()=>$(".seal",intro)?.focus({preventScroll:true}), 80);
+}
+
+
+/* ---------- talking to the Kaartpost server ---------- */
+async function api(path,{method="GET",body,token}={}){
+  let r;
+  try{ r=await fetch(path,{method,headers:{...(body?{"Content-Type":"application/json"}:{}),...(token?{Authorization:"Bearer "+token}:{})},body:body?JSON.stringify(body):undefined}); }
+  catch(e){ throw Object.assign(new Error("Geen verbinding met Kaartpost."),{status:0}); }
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw Object.assign(new Error(j.message||"Er ging iets mis."),{status:r.status,code:j.error});
+  return j;
+}
+let CONFIG=null;
+const config=()=>CONFIG||(CONFIG=api("/api/config").catch(()=>({payments:"off",storage:"none"})));
+// Only the fields the server stores; the plan is set by the server after payment.
+const toServer=d=>{ const o={}; FIELDS.forEach(k=>{ if(d[k]!=null&&d[k]!=="") o[k]=String(d[k]); }); return o; };
+// Invitations made on this device, with the secret edit token. The token never leaves this browser except to Kaartpost itself.
+let mine={}; try{ mine=JSON.parse(localStorage.getItem("kaartpost-mijn")||"{}")||{}; }catch(e){ mine={}; }
+const saveMine=()=>{ try{ localStorage.setItem("kaartpost-mijn",JSON.stringify(mine)); }catch(e){} };
+function remember(id,token,inv){ mine[id]={...(mine[id]||{}),token,theme:inv?.theme||mine[id]?.theme,title:inv?.data?.h||mine[id]?.title||"",date:inv?.data?.d||mine[id]?.date||"",plan:inv?.plan??mine[id]?.plan??"",saved:new Date().toISOString()}; saveMine(); }
+
+/* ---------- plans and checkout (Mollie) ---------- */
+const PLANS=[
+  {id:"",name:"Proef",price:"Gratis",gasten:10,lines:["Alle ontwerpen en animaties","Tot 10 persoonlijke links","Antwoordenlijst tot 10 gasten","Met watermerk \"Gemaakt met Kaartpost\""]},
+  {id:"feest",name:"Feestje",price:"€7,95",gasten:50,lines:["Tot 50 gasten","Geen watermerk","Volledige antwoordenlijst","Export als afbeelding"]},
+  {id:"groot",name:"Groot feest",price:"€14,95",gasten:150,lines:["Tot 150 gasten","Alles van Feestje","Herinnering voor wie nog niet reageerde (binnenkort)"]},
+  {id:"bruiloft",name:"Bruiloft",price:"€29,95",gasten:Infinity,lines:["Onbeperkt gasten","Save-the-date en bedankkaart (binnenkort)","Eigen foto's en muziek (binnenkort)","12 maanden online"]},
+];
+const planOf=id=>PLANS.find(p=>p.id===(id||""))||PLANS[0];
+const planRank=id=>PLANS.indexOf(planOf(id));
+const nextPlan=id=>PLANS[Math.min(PLANS.length-1,planRank(id)+1)].id;
+function pricingHTML(){ return `<div class="plans">${PLANS.map(p=>`<div class="plan${p.id==="bruiloft"?" featured":""}"><p class="occ">${esc(p.name)}</p><p class="price">${p.price}${p.id?`<small> per uitnodiging</small>`:""}</p><ul>${p.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`).join("")}</div>`; }
+/** ensureSaved(): saves the invitation if needed and resolves to {id, token}. Then we go to Mollie's payment page. */
+async function openCheckout(preselect,ensureSaved,currentPlan=""){
+  const el=document.createElement("div"); el.className="modal"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Afrekenen");
+  const cfg=await config(), choices=PLANS.filter(p=>p.id&&planRank(p.id)>planRank(currentPlan));
+  let plan=choices.some(p=>p.id===preselect)?preselect:(choices[0]?.id||"bruiloft"), method="ideal", busy=false, msg="";
+  const banner=cfg.payments==="test"?`<div class="test-banner">Testmodus. Er wordt niets afgeschreven.</div>`:cfg.payments==="off"?`<div class="test-banner">Betalen is nog niet aangezet op deze site.</div>`:"";
+  const draw=()=>{ const P=planOf(plan);
+    el.innerHTML=`<div class="modal-card">${banner}
+      <h3 class="panel-h">Kies je pakket</h3>
+      <div class="pick">${choices.map(p=>`<label class="pick-row"><input type="radio" name="plan" value="${p.id}" ${p.id===plan?"checked":""}><span><b>${esc(p.name)}</b><small>${esc(p.lines.slice(0,2).join(" · "))}</small></span><em>${p.price}</em></label>`).join("")}</div>
+      <h3 class="panel-h">Betaalmethode</h3>
+      <div class="methods">${[["ideal","iDEAL"],["creditcard","Creditcard"],["bancontact","Bancontact"],["applepay","Apple Pay"]].map(([k,l])=>`<button type="button" class="mini${k===method?" on":""}" data-m="${k}">${l}</button>`).join("")}</div>
+      <p class="muted-s">Je rondt de betaling af op de beveiligde pagina van Mollie${method==="ideal"?", waar je ook je bank kiest":""}. Kaartpost ziet nooit je bank- of kaartgegevens. Het pakket geldt voor deze ene uitnodiging.</p>
+      ${msg?`<p class="muted-s" role="alert" style="color:var(--sh-gold)">${esc(msg)}</p>`:""}
+      <div class="row" style="justify-content:space-between;align-items:center;margin-top:6px"><button class="back" type="button" data-cancel>Annuleren</button><button class="btn" type="button" data-pay ${cfg.payments==="off"||busy?"disabled":""}>${busy?"Even geduld…":"Betaal "+P.price}</button></div>
+    </div>`;
+    el.querySelectorAll('input[name="plan"]').forEach(r=>r.addEventListener("change",()=>{ plan=r.value; draw(); }));
+    el.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{ method=b.dataset.m; draw(); }));
+    el.querySelector("[data-cancel]").addEventListener("click",close);
+    el.querySelector("[data-pay]").addEventListener("click",async()=>{ busy=true; msg=""; draw();
+      try{ const {id,token}=await ensureSaved(); const r=await api(`/api/invites/${id}/checkout`,{method:"POST",token,body:{plan,method}}); location.href=r.checkoutUrl; }
+      catch(e){ busy=false; msg=e.message||"Betalen lukte niet."; draw(); }
+    });
+  };
+  const close=()=>{ el.remove(); removeEventListener("keydown",esc_); };
+  const esc_=e=>{ if(e.key==="Escape") close(); }; addEventListener("keydown",esc_);
+  document.body.appendChild(el); draw(); el.querySelector("[data-pay]:not([disabled])")?.focus();
+}
+
+/* ---------- export: draw the invitation and the seal on canvas ---------- */
+function svgImage(svg){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); }); }
+function drawSeal(ctx,cx,cy,r,t,text){
+  const c=t.c; ctx.save(); ctx.translate(cx,cy); const k=r/50;
+  ctx.shadowColor="rgba(0,0,0,.35)"; ctx.shadowBlur=14*k; ctx.shadowOffsetY=5*k;
+  const g=ctx.createRadialGradient(-14*k,-20*k,2*k,0,0,60*k); g.addColorStop(0,c.s0); g.addColorStop(.5,c.s1); g.addColorStop(1,c.s2);
+  const pts=[]; for(let i=0;i<40;i++){ const a=i/40*Math.PI*2, rr=(46+Math.sin(i*2.7)*1.8+Math.sin(i*5.3)*1.1)*k; pts.push([Math.cos(a)*rr,Math.sin(a)*rr]); }
+  const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2]; ctx.beginPath(); let m0=mid(pts[39],pts[0]); ctx.moveTo(...m0);
+  for(let i=0;i<40;i++){ const m=mid(pts[i],pts[(i+1)%40]); ctx.quadraticCurveTo(pts[i][0],pts[i][1],m[0],m[1]); } ctx.closePath(); ctx.fillStyle=g; ctx.fill();
+  ctx.shadowColor="transparent"; ctx.lineWidth=2.2*k; ctx.strokeStyle=c.s2; ctx.globalAlpha=.55; ctx.beginPath(); ctx.arc(0,0,32*k,0,6.283); ctx.stroke();
+  ctx.globalAlpha=.25; ctx.strokeStyle="#fff"; ctx.lineWidth=.8*k; ctx.beginPath(); ctx.arc(0,1*k,32*k,0,6.283); ctx.stroke(); ctx.globalAlpha=1;
+  const fs=(text.length>3?19:26)*k; ctx.font=`italic 500 ${fs}px "Cormorant Garamond", Georgia, serif`; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillStyle="rgba(255,255,255,.3)"; ctx.fillText(text,.6*k,2*k); ctx.fillStyle=c.s3; ctx.fillText(text,0,1.2*k); ctx.restore();
+}
+async function loadFonts(t){ const fam=[t.f.script,t.f.serif,t.f.caps,t.f.big].map(x=>x.replace(/'/g,'"'));
+  await Promise.all([`64px ${fam[0]}`,`40px ${fam[1]}`,`italic 40px ${fam[1]}`,`40px ${fam[2]}`,`60px ${fam[3]}`,`italic 500 40px "Cormorant Garamond"`].map(f=>document.fonts.load(f).catch(()=>{}))); }
+async function renderSealPNG(t,d){ await loadFonts(t); const cv=document.createElement("canvas"); cv.width=cv.height=1024; drawSeal(cv.getContext("2d"),512,500,440,t,initials(d.h)); return new Promise(r=>cv.toBlob(r,"image/png")); }
+async function renderCardPNG(t,d){
+  await loadFonts(t); const W=1080,H=1920,c=t.c, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const ctx=cv.getContext("2d");
+  const font=(px,fam,style="")=>`${style} ${px}px ${fam.replace(/'/g,'"')}, Georgia, serif`;
+  const spaced=(txt,x,y,sp)=>{ if("letterSpacing" in ctx){ ctx.letterSpacing=sp+"px"; ctx.fillText(txt,x+sp/2,y); ctx.letterSpacing="0px"; return; }
+    const w=[...txt].reduce((a,ch)=>a+ctx.measureText(ch).width+sp,-sp); let cx=x-w/2; ctx.save(); ctx.textAlign="left"; for(const ch of txt){ ctx.fillText(ch,cx,y); cx+=ctx.measureText(ch).width+sp; } ctx.restore(); };
+  const fit=(txt,px,fam,style,maxW)=>{ let s=px; ctx.font=font(s,fam,style); while(ctx.measureText(txt).width>maxW && s>20){ s-=4; ctx.font=font(s,fam,style); } return s; };
+  // ground
+  ctx.fillStyle=c.bg; ctx.fillRect(0,0,W,H);
+  let g=ctx.createRadialGradient(W*.2,0,0,W*.2,0,W*1.3); g.addColorStop(0,"rgba(255,255,255,.12)"); g.addColorStop(.6,"rgba(255,255,255,0)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  g=ctx.createRadialGradient(W,H,0,W,H,W*1.1); g.addColorStop(0,"rgba(0,0,0,.28)"); g.addColorStop(1,"rgba(0,0,0,0)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  const nz=document.createElement("canvas"); nz.width=nz.height=160; const nx=nz.getContext("2d"), id=nx.createImageData(160,160);
+  for(let i=0;i<id.data.length;i+=4){ const v=Math.random()*255; id.data[i]=id.data[i+1]=id.data[i+2]=v; id.data[i+3]=10; } nx.putImageData(id,0,0); ctx.fillStyle=ctx.createPattern(nz,"repeat"); ctx.fillRect(0,0,W,H);
+  // ornaments
+  const ink=c.accent;
+  if(t.orn==="botanical"||t.orn==="lace"){ const img=await svgImage(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 155 110" width="465" height="330" style="color:${ink}">${SPRIG}</svg>`);
+    const put=(sx,sy,x,y)=>{ ctx.save(); ctx.globalAlpha=.85; ctx.translate(x,y); ctx.scale(sx,sy); ctx.drawImage(img,0,0,420,298); ctx.restore(); };
+    put(1,1,-20,30); put(-1,1,W+20,30); if(t.orn==="botanical"){ put(1,-1,-20,H-30); put(-1,-1,W+20,H-30); } else put(-1,-1,W+20,H-30); }
+  if(t.orn==="stars"){ ctx.fillStyle=ink; for(let i=0;i<34;i++){ const x=Math.random()*W,y=Math.random()*H,s=6+Math.random()*18; ctx.globalAlpha=.4+Math.random()*.6; ctx.beginPath(); for(let j=0;j<8;j++){ const rr=j%2?s*.26:s,an=j*Math.PI/4; ctx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr); } ctx.fill(); } ctx.globalAlpha=1; }
+  if(t.orn==="pearls"){ for(let i=0;i<=40;i++){ const tt=i/40,x=60+tt*(W-120),y=40+Math.sin(tt*Math.PI)*150; const pg=ctx.createRadialGradient(x-5,y-6,1,x,y,17); pg.addColorStop(0,"#FFFFFF"); pg.addColorStop(.45,"#F1ECE4"); pg.addColorStop(1,"#A99F92"); ctx.fillStyle=pg; ctx.beginPath(); ctx.arc(x,y,15,0,6.283); ctx.fill(); } }
+  if(t.orn==="confetti"){ const img=await svgImage(bunting().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="220" ')); ctx.drawImage(img,0,0,W,220);
+    const cols=["#FFD36E","#FF8FA3","#FFFFFF","#9EE6C8"]; for(let i=0;i<40;i++){ ctx.globalAlpha=.55; ctx.fillStyle=cols[i%4]; ctx.beginPath(); ctx.arc(Math.random()*W,300+Math.random()*(H-300),4+Math.random()*10,0,6.283); ctx.fill(); } ctx.globalAlpha=1; }
+  // arch
+  const ax0=170,ax1=W-170,ar=(ax1-ax0)/2,aTop=300,aBot=1500;
+  const arch=(inset,alpha)=>{ ctx.globalAlpha=alpha; ctx.strokeStyle=ink; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(ax0+inset,aBot); ctx.lineTo(ax0+inset,aTop+ar); ctx.arc(W/2,aTop+ar,ar-inset,Math.PI,0); ctx.lineTo(ax1-inset,aBot); ctx.stroke(); ctx.globalAlpha=1; };
+  arch(0,1); arch(18,.55);
+  g=ctx.createLinearGradient(ax0-70,0,ax1+70,0); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(.5,ink); g.addColorStop(1,"rgba(0,0,0,0)"); ctx.fillStyle=g; ctx.fillRect(ax0-70,aBot,ax1-ax0+140,2.5);
+  // text block, measured first then centred inside the arch
+  ctx.textAlign="center"; ctx.textBaseline="alphabetic"; const maxW=ax1-ax0-90, blocks=[];
+  const caps=(txt,px,sp,alpha=1,color=c.onbg)=>blocks.push({h:px*1.9,draw:y=>{ ctx.font=font(px,t.f.caps); ctx.fillStyle=color; ctx.globalAlpha=alpha; spaced(txt.toUpperCase(),W/2,y+px*1.2,sp); ctx.globalAlpha=1; }});
+  const script=(txt,px,color=c.onbg)=>{ const s=fit(txt,px*t.f.sc,t.f.script,"",maxW); blocks.push({h:s*1.15,draw:y=>{ ctx.font=font(s,t.f.script); ctx.fillStyle=color; ctx.fillText(txt,W/2,y+s*.9); }}); };
+  if(t.hero==="script"){ if(d.e) caps(d.e,26,7,.9);
+    const parts=String(d.h||"").split(/\s+&\s+/); if(parts.length===2){ script(parts[0],170); script("&",90,ink); script(parts[1],170); } else script(d.h||"",150); }
+  else { const words=String(d.h||"").toUpperCase().split(/\s+/); const L=Math.max(4,...words.map(w=>w.length)); const px=Math.min(150,Math.floor(maxW/(L*.78)));
+    blocks.push({h:words.length*px*1.0+20,draw:y=>{ ctx.font=font(px,t.f.big); ctx.fillStyle=c.onbg; words.forEach((w,i)=>spaced(w,W/2,y+px*(i+1)*.98,px*.06)); }});
+    if(d.e) script(d.e,90); }
+  blocks.push({h:70,draw:y=>{ ctx.strokeStyle=ink; ctx.fillStyle=ink; ctx.lineWidth=2; const m=y+35; ctx.beginPath(); ctx.moveTo(W/2-180,m); ctx.lineTo(W/2-40,m); ctx.moveTo(W/2+40,m); ctx.lineTo(W/2+180,m); ctx.stroke(); ctx.beginPath(); ctx.moveTo(W/2,m-14); ctx.lineTo(W/2+14,m); ctx.lineTo(W/2,m+14); ctx.lineTo(W/2-14,m); ctx.closePath(); ctx.stroke(); }});
+  caps(fmtDots(d.d).replace(/ · /g,"  ·  "),40,10);
+  const wk=[weekday(d.d),d.u].filter(Boolean).join(" · "); if(wk) blocks.push({h:70,draw:y=>{ ctx.font=font(40,t.f.serif,"italic"); ctx.fillStyle=c.onbg; ctx.globalAlpha=.85; ctx.fillText(wk,W/2,y+48); ctx.globalAlpha=1; }});
+  if(d.v){ const vs=fit(d.v.toUpperCase(),26,t.f.caps,"",maxW-60); caps(d.v,vs,5,.85); }
+  const total=blocks.reduce((a,b)=>a+b.h,0), top=aTop+ar*.55, room=aBot-60-top; let y=top+Math.max(0,(room-total)/2);
+  blocks.forEach(b=>{ b.draw(y); y+=b.h; });
+  // below the arch: who it's for, and the seal
+  ctx.font=font(28,t.f.caps); ctx.fillStyle=c.onbg; ctx.globalAlpha=.85; spaced(("Voor "+(d.a||"jou")).toUpperCase(),W/2,1590,8); ctx.globalAlpha=1;
+  drawSeal(ctx,W/2,1740,92,t,initials(d.h));
+  if(!d.pl){ ctx.font=`500 26px "Jost", system-ui, sans-serif`; ctx.fillStyle=c.onbg; ctx.globalAlpha=.6; spaced("GEMAAKT MET KAARTPOST",W/2,1885,6); ctx.globalAlpha=1; }
+  return new Promise(r=>cv.toBlob(r,"image/png"));
+}
+
+/* ---------- share codes: JSON -> deflate -> base32 (letters + digits only) ---------- */
+const B32="abcdefghijklmnopqrstuvwxyz234567";
+function b32enc(bytes){ let bits=0,val=0,out=""; for(const b of bytes){ val=(val<<8)|b; bits+=8; while(bits>=5){ out+=B32[(val>>>(bits-5))&31]; bits-=5; } val&=(1<<bits)-1; } if(bits>0) out+=B32[(val<<(5-bits))&31]; return out; }
+function b32dec(s){ let bits=0,val=0; const out=[]; for(const c of s){ const i=B32.indexOf(c); if(i<0) throw new Error("bad"); val=(val<<5)|i; bits+=5; if(bits>=8){ out.push((val>>>(bits-8))&255); bits-=8; val&=(1<<bits)-1; } } return new Uint8Array(out); }
+async function pipe(bytes, stream){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
+async function encodeInvite(tid, data){
+  const raw=new TextEncoder().encode(JSON.stringify({t:tid,...data}));
+  if(typeof CompressionStream!=="undefined"){ try{ return "kaart-z"+b32enc(await pipe(raw,new CompressionStream("deflate-raw"))); }catch(e){} }
+  return "kaart-r"+b32enc(raw);
+}
+async function decodeInvite(code){
+  const mode=code.charAt(6); let bytes=b32dec(code.slice(7).toLowerCase());
+  if(mode==="z") bytes=await pipe(bytes,new DecompressionStream("deflate-raw")); else if(mode!=="r") throw new Error("bad");
+  const obj=JSON.parse(new TextDecoder().decode(bytes)); const t=byId(obj.t); delete obj.t;
+  return {t, data:{...t.d, ...obj}};
+}
+
+/* ---------- drafts ---------- */
+const FIELDS=["e","h","a","m","d","u","v","l","p","c","k","w","r","n","f","s"];
+let drafts={}; try{ drafts=JSON.parse(localStorage.getItem("kaartpost-concepten")||"{}")||{}; }catch(e){ drafts={}; }
+const saveDrafts=()=>{ try{ localStorage.setItem("kaartpost-concepten",JSON.stringify(drafts)); }catch(e){} };
+const draftFor=t=>({...t.d,...(drafts[t.id]||{})});
+
+/* ---------- particles ---------- */
+const FX=(()=>{
+  const cv=document.getElementById("fx"), ctx=cv.getContext("2d");
+  let parts=[],raf=0,t0=0,kind="",colors=[],W=0,H=0,spawnUntil=0,rockets=0;
+  const R=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+  function size(){ const dpr=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  addEventListener("resize",()=>{ if(raf) size(); });
+  const add={
+    petal:()=>parts.push({k:"p",x:R(-40,W+40),y:R(-60,-10),vy:R(.9,2),vx:R(-.3,.7),s:R(7,13),r:R(0,6.3),vr:R(-.04,.04),ph:R(0,6.3),c:pick(colors)}),
+    star:()=>parts.push({k:"s",x:R(0,W),y:R(0,H),s:R(4,12),ph:R(0,6.3),born:performance.now(),life:R(2000,4000),c:pick(colors)}),
+    balloon:i=>parts.push({k:"b",x:R(.06,.94)*W,y:H+R(40,300)+i*20,vy:R(-2.8,-1.6),r:R(20,32),ph:R(0,6.3),c:pick(colors)}),
+    flake:()=>parts.push({k:"n",x:R(-20,W+20),y:R(-40,-5),vy:R(.6,1.6),s:R(1.5,4),ph:R(0,6.3),c:pick(colors)}),
+    confetti:(x,y,n,sp)=>{ for(let i=0;i<n;i++) parts.push({k:"c",x,y,vx:R(-sp,sp),vy:R(-17,-6),w:R(6,10),h:R(9,14),r:R(0,6.3),vr:R(-.25,.25),f:R(0,6.3),c:pick(colors)}); },
+    rocket:()=>parts.push({k:"r",x:R(.15,.85)*W,y:H,ty:R(.12,.4)*H,vy:-R(9,12),c:pick(colors)}),
+  };
+  function explode(x,y,c){ for(let i=0;i<70;i++){ const a=i/70*6.283, sp=R(1.5,5.5); parts.push({k:"f",x,y,px:x,py:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,c:Math.random()<.25?"#FFFFFF":c,life:1}); } }
+  function start(k,cols){ if(REDUCED) return; cancelAnimationFrame(raf); size(); parts=[]; kind=k; colors=cols; t0=performance.now(); rockets=0;
+    spawnUntil=t0+({petals:5500,stars:4000,fireworks:4300,snow:7000,balloons:0}[k]||0);
+    if(k==="confetti"){ add.confetti(W/2,H*.55,140,9); setTimeout(()=>{ add.confetti(W*.08,H*.9,60,6); add.confetti(W*.92,H*.9,60,6); },350); }
+    if(k==="snow") for(let i=0;i<60;i++){ add.flake(); parts[parts.length-1].y=R(-H*.6,0); }
+    if(k==="balloons") for(let i=0;i<18;i++) add.balloon(i);
+    if(k==="petals") for(let i=0;i<30;i++) add.petal();
+    raf=requestAnimationFrame(tick); }
+  function tick(now){
+    const el=now-t0; ctx.clearRect(0,0,W,H);
+    if(now<spawnUntil){ if(kind==="petals"&&Math.random()<.4) add.petal(); if(kind==="stars"&&Math.random()<.55) add.star(); if(kind==="fireworks"&&el>rockets*620){ add.rocket(); rockets++; } if(kind==="snow"&&Math.random()<.7) add.flake(); }
+    const next=[];
+    for(const p of parts){ let keep=true;
+      if(p.k==="p"){ p.ph+=.03; p.x+=p.vx+Math.sin(p.ph)*1.1; p.y+=p.vy; p.r+=p.vr;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r+Math.sin(p.ph)*.5); ctx.fillStyle=p.c; ctx.globalAlpha=.93; ctx.beginPath(); ctx.ellipse(0,0,p.s,p.s*.58,0,0,6.283); ctx.fill();
+        ctx.globalAlpha=.12; ctx.fillStyle="#000"; ctx.beginPath(); ctx.ellipse(-p.s*.25,0,p.s*.45,p.s*.16,0,0,6.283); ctx.fill(); ctx.restore(); keep=p.y<H+30; }
+      else if(p.k==="c"){ p.vy=Math.min(p.vy+.38,5.5); p.vx*=.985; p.x+=p.vx+Math.sin(p.f)*.6; p.y+=p.vy; p.r+=p.vr; p.f+=.12;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.scale(1,Math.cos(p.f)); ctx.fillStyle=p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); keep=p.y<H+30; }
+      else if(p.k==="n"){ p.ph+=.02; p.x+=Math.sin(p.ph)*.6; p.y+=p.vy; ctx.globalAlpha=.9; ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,6.283); ctx.fill(); ctx.globalAlpha=1; keep=p.y<H+10; }
+      else if(p.k==="b"){ p.ph+=.025; p.y+=p.vy; const x=p.x+Math.sin(p.ph)*14;
+        ctx.strokeStyle="rgba(255,255,255,.65)"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x,p.y+p.r*1.2); ctx.quadraticCurveTo(x+Math.sin(p.ph*1.3)*12,p.y+p.r*2.2,x,p.y+p.r*3.4); ctx.stroke();
+        ctx.fillStyle=p.c; ctx.beginPath(); ctx.ellipse(x,p.y,p.r,p.r*1.18,0,0,6.283); ctx.fill(); ctx.beginPath(); ctx.moveTo(x-5,p.y+p.r*1.28); ctx.lineTo(x+5,p.y+p.r*1.28); ctx.lineTo(x,p.y+p.r*1.1); ctx.fill();
+        ctx.fillStyle="rgba(255,255,255,.45)"; ctx.beginPath(); ctx.ellipse(x-p.r*.38,p.y-p.r*.45,p.r*.18,p.r*.32,-.5,0,6.283); ctx.fill(); keep=p.y>-p.r*4; }
+      else if(p.k==="s"){ const a=(now-p.born)/p.life; if(a>=1) keep=false; else { const s=p.s*(.6+.4*Math.sin(now/180+p.ph)); p.y-=.25;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.globalAlpha=Math.sin(a*Math.PI); ctx.fillStyle=p.c; ctx.beginPath(); for(let i=0;i<8;i++){ const rr=i%2?s*.26:s, an=i*Math.PI/4; ctx.lineTo(Math.cos(an)*rr,Math.sin(an)*rr); } ctx.closePath(); ctx.fill(); ctx.restore(); } }
+      else if(p.k==="r"){ p.y+=p.vy; p.vy*=.985; ctx.fillStyle=p.c; ctx.fillRect(p.x-1.5,p.y,3,10); if(p.y<=p.ty||p.vy>-2){ explode(p.x,p.y,p.c); keep=false; } }
+      else if(p.k==="f"){ p.px=p.x; p.py=p.y; p.vx*=.97; p.vy=p.vy*.97+.06; p.x+=p.vx; p.y+=p.vy; p.life-=.011;
+        ctx.globalAlpha=Math.max(0,p.life); ctx.strokeStyle=p.c; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(p.px-p.vx*2,p.py-p.vy*2); ctx.lineTo(p.x,p.y); ctx.stroke(); ctx.globalAlpha=1; keep=p.life>0; }
+      if(keep) next.push(p); }
+    parts=next; ctx.globalAlpha=1;
+    if((parts.length||now<spawnUntil)&&el<13000) raf=requestAnimationFrame(tick); else { ctx.clearRect(0,0,W,H); raf=0; }
+  }
+  function stop(){ cancelAnimationFrame(raf); raf=0; parts=[]; ctx.clearRect(0,0,W,H); }
+  return {start,stop};
+})();
+
+/* ---------- app shell ---------- */
+const app=document.getElementById("app");
+let current={tid:"salie",cat:"alle"};
+const LOGO=`<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="7" width="26" height="17" rx="1.5" fill="none" stroke="#CBAE72" stroke-width="1.2"/><path d="M2.5 8 15 17 27.5 8" fill="none" stroke="#CBAE72" stroke-width="1.2"/><circle cx="15" cy="17" r="4.2" fill="#8E1F35"/></svg>`;
+const shell=inner=>`<header class="wrap top"><button class="logo" type="button" data-home>${LOGO}Kaartpost</button><nav class="topnav"><a href="/#kaarten">Ontwerpen</a><a href="/#prijzen">Prijzen</a><a href="/#mijn">Mijn uitnodigingen</a></nav></header>${inner}
+  <footer class="wrap">Kaartpost bewaart je uitnodiging en de antwoorden van je gasten. Alleen wie de beheerlink heeft, ziet de antwoorden.</footer>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="pearlG" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#F1ECE4"/><stop offset="1" stop-color="#A99F92"/></radialGradient></defs></svg>`;
+const phone=(inner,scale,live=false)=>`<div class="phone${live?" live":""}" style="${live?"":`--s:${scale}`}"><div class="phone-screen"><div class="phone-inner">${inner}</div></div></div>`;
+
+function renderGallery(){
+  document.body.style.background=""; document.body.style.overflow="";
+  const demo=THEMES[0];
+  app.innerHTML=shell(`
+    <section class="wrap lead">
+      <div>
+        <p class="kicker">Digitale uitnodigingen</p>
+        <h1>Een envelop met een lakzegel, <em>die ze zelf openbreken.</em></h1>
+        <p>Kies een ontwerp, vul je verhaal in en stuur één link. Je gasten breken het zegel, de envelop gaat open en er rolt een complete uitnodiging tevoorschijn: met kalender, aftelklok, programma, dresscode en een plek om te laten weten of ze komen.</p>
+        <div class="row"><button class="btn" type="button" data-demo>Open een voorbeeld</button><a class="btn ghost" href="#kaarten">Bekijk de ontwerpen</a></div>
+      </div>
+      <div class="lead-phone">${phone(siteHTML(demo,demo.d,{heroOnly:true}),.72)}</div>
+    </section>
+    <section class="wrap" id="kaarten">
+      <div class="sec-head"><h2>Ontwerpen</h2><span>${THEMES.length} stijlen, elk met een eigen animatie</span></div>
+      <div class="switch" role="group" aria-label="Gelegenheid">${CATS.map(([k,l])=>`<button type="button" data-cat="${k}" aria-pressed="${k===current.cat}">${l}</button>`).join("")}</div>
+      <div class="grid">${THEMES.map(t=>`<button class="tile" type="button" data-pick="${t.id}" data-tcat="${t.cat}" ${current.cat!=="alle"&&current.cat!==t.cat?"hidden":""}>
+        <div class="tile-stage" style="background:var(--noise),${t.c.bgDeep}">${phone(siteHTML(t,t.d,{heroOnly:true}),.46)}</div>
+        <div class="tile-body"><span class="occ">${esc(t.occ)}</span><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p></div>
+        <div class="tile-foot"><span class="chip">${esc(t.fxLabel)}</span><span class="tile-cta">Dit ontwerp kiezen →</span></div>
+      </button>`).join("")}</div>
+    </section>
+    <section class="wrap" id="prijzen">
+      <div class="sec-head"><h2>Prijzen</h2><span>Eenmalig per uitnodiging, geen abonnement</span></div>
+      ${pricingHTML()}
+      <p class="fine">Betalen met iDEAL, creditcard, Bancontact of Apple Pay, veilig via Mollie. Prijzen zijn inclusief btw. Herinneringen, foto's en muziek komen binnenkort.</p>
+    </section>`);
+  bindShell();
+  app.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>{ current.tid=b.dataset.pick; renderEditor(); scrollTo(0,0); }));
+  $("[data-demo]",app).addEventListener("click",()=>openPreview(demo,demo.d));
+  app.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>{ current.cat=b.dataset.cat;
+    app.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    app.querySelectorAll("[data-tcat]").forEach(x=>x.hidden= current.cat!=="alle" && x.dataset.tcat!==current.cat); }));
+}
+function bindShell(){ $("[data-home]",app).addEventListener("click",()=>{ if(location.pathname!=="/"){ location.href="/"; return; } if(location.hash&&location.hash!=="#start") location.hash="start"; else { renderGallery(); scrollTo(0,0); } }); }
+
+const SECTIONS=[["L","Locatie"],["C","Kalender"],["T","Aftelklok"],["P","Programma"],["D","Dresscode"],["W","Cadeautip"],["R","Aanmelden"]];
+function renderEditor(){
+  const t=byId(current.tid), data=draftFor(t);
+  const f=(id,label,type="text",hint="")=>`<label for="f-${id}">${label}${hint?` <span class="hint">${hint}</span>`:""}<input id="f-${id}" type="${type}" value="${esc(data[id])}"></label>`;
+  const ta=(id,label,hint="",rows=4)=>`<label for="f-${id}">${label}${hint?` <span class="hint">${hint}</span>`:""}<textarea id="f-${id}" rows="${rows}">${esc(data[id])}</textarea></label>`;
+  const cols=String(data.k||"").split(","); while(cols.length<4) cols.push("#ffffff");
+  app.innerHTML=shell(`
+    <section class="wrap editor">
+      <div>
+        <button class="back" type="button" data-home2>← Alle ontwerpen</button>
+        <h2 class="ed-title">${esc(t.name)}</h2><p class="ed-sub">${esc(t.occ)}. Alles wat je typt zie je meteen in de telefoon.</p>
+        <div class="switch" role="group" aria-label="Ontwerp">${THEMES.map(x=>`<button type="button" data-sw="${x.id}" aria-pressed="${x.id===t.id}"><i style="background:${x.c.bg}"></i>${esc(x.name)}</button>`).join("")}</div>
+        <form class="form" id="form" autocomplete="off">
+          <fieldset><legend>De basis</legend>
+            ${f("h","Namen of titel","text","gebruik & voor twee namen")}
+            ${f("e","Kopje boven de namen")}
+            <div class="two">${f("d","Datum","date")}${f("u","Tijd")}</div>
+            <div class="two">${f("a","Voor wie","text","komt na 'Lieve'")}${f("f","Van")}</div>
+          </fieldset>
+          <fieldset><legend>Je boodschap</legend>${ta("m","Persoonlijke tekst")}</fieldset>
+          <fieldset><legend>Locatie</legend>${f("v","Naam van de plek")}${f("l","Adres")}</fieldset>
+          <fieldset><legend>Programma</legend>${ta("p","Eén onderdeel per regel","begin met de tijd, zoals 14:00 Ceremonie",5)}</fieldset>
+          <fieldset><legend>Dresscode</legend>${ta("c","Tekst","",2)}
+            <label>Kleuren<div class="swatch-row">${cols.slice(0,4).map((c,i)=>`<input type="color" id="f-k${i}" value="${esc(c.trim())}" aria-label="Kleur ${i+1}">`).join("")}</div></label></fieldset>
+          <fieldset><legend>Cadeautip</legend>${ta("w","Tekst","",3)}</fieldset>
+          <fieldset><legend>Aanmelden</legend>
+            ${f("r","Reageren vóór")}
+            <p class="hint" style="margin:0">Antwoorden komen binnen op je beheerpagina. Die link krijg je als je op Versturen drukt.</p>
+            <label for="f-mail" data-mail-only hidden>Jouw e-mailadres <span class="hint">optioneel; je krijgt dan je beheerlink en een mail bij elk antwoord. Gasten zien het niet.</span><input id="f-mail" type="email" autocomplete="email" value="${esc(data._mail)}"></label>
+          </fieldset>
+          <fieldset><legend>Wat laat je zien?</legend><div class="checks">${SECTIONS.map(([k,l])=>`<label><input type="checkbox" id="s-${k}" ${String(data.s??"LCTPDWR").includes(k)?"checked":""}> ${l}</label>`).join("")}</div></fieldset>
+        </form>
+        <div class="planbar">${(()=>{ const P=planOf(data.pl); return P.id
+            ? `<span><b>Pakket ${esc(P.name)}</b> is actief</span>${P.id==="bruiloft"?"":`<button class="back" type="button" data-plan>Groter pakket</button>`}`
+            : `<span><b>Gratis proef.</b> Met watermerk en tot ${P.gasten} gasten.</span><button class="btn small" type="button" data-plan>Kies een pakket</button>`; })()}</div>
+        <div class="ed-actions">
+          <button class="btn" type="button" data-play>Speel de opening af</button>
+          <button class="btn ghost" type="button" data-share>Versturen</button>
+          <button class="btn ghost" type="button" data-export>Exporteren</button>
+          <button class="back" type="button" data-reset>Voorbeeldtekst terugzetten</button>
+        </div>
+        <div class="share" id="share" hidden>
+          <h3 class="panel-h">Versturen</h3>
+          <p id="save-note" aria-live="polite"></p>
+          <div class="share-row"><input id="share-link" readonly aria-label="Deellink"><button class="btn small" type="button" data-copy>Kopieer link</button></div>
+          <div class="owner-box" id="owner-box" hidden>
+            <p><b>Jouw beheerlink.</b> Hiermee zie je wie er komt en pas je de uitnodiging aan. Bewaar hem goed en deel hem met niemand.</p>
+            <div class="share-row"><input id="owner-link" readonly aria-label="Beheerlink"><button class="btn small ghost" type="button" data-copy-owner>Kopieer</button></div>
+            <a class="back" id="owner-open" href="#">Naar de antwoordenlijst →</a>
+          </div>
+          <label for="mail-to">E-mailadres van je gast <span class="hint">optioneel</span><input id="mail-to" type="email" placeholder="naam@voorbeeld.nl"></label>
+          <div class="row">
+            <a class="btn small" id="send-wa" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="btn small ghost" id="send-gmail" target="_blank" rel="noopener">Gmail</a>
+            <a class="btn small ghost" id="send-outlook" target="_blank" rel="noopener">Outlook</a>
+            <a class="btn small ghost" id="send-mailto">Ander mailprogramma</a>
+            <button class="btn small ghost" type="button" data-copy-mail>Kopieer e-mailtekst</button>
+          </div>
+          <p id="share-note">Wie de link opent, ziet de envelop en breekt zelf het zegel. Werkt "Ander mailprogramma" niet, kopieer dan de e-mailtekst.</p>
+          <button class="back" type="button" data-as-guest style="justify-self:start">Bekijk zoals je gast hem ziet →</button>
+          <div class="guests">
+            <h3 class="panel-h">Een eigen link per gast</h3>
+            <p>Eén gast per regel, eventueel met e-mailadres erachter. Elke gast krijgt een envelop met zijn eigen naam erop, en die naam staat al ingevuld bij het antwoord.</p>
+            <textarea id="guest-list" rows="4" placeholder="Sanne, sanne@voorbeeld.nl&#10;Oma Ria&#10;Familie de Vries"></textarea>
+            <button class="btn small" type="button" data-guests style="justify-self:start">Maak persoonlijke links</button>
+            <div id="guest-out" class="guest-out"></div>
+          </div>
+        </div>
+        <div class="share" id="export" hidden>
+          <h3 class="panel-h">Exporteren</h3>
+          <p>Bewaar je uitnodiging als afbeelding om te delen in een story of groepsapp, of bewaar alleen je lakzegel met doorzichtige achtergrond.</p>
+          <div class="row">
+            <button class="btn small" type="button" data-exp="card">Uitnodiging als afbeelding</button>
+            <button class="btn small ghost" type="button" data-exp="seal">Lakzegel als afbeelding</button>
+          </div>
+          <p id="exp-note" aria-live="polite"></p>
+          <img id="exp-img" alt="Voorbeeld van de export" hidden>
+        </div>
+      </div>
+      <div class="preview-col"><p>Live voorbeeld</p><div id="preview">${phone(siteHTML(t,data),1,true)}</div></div>
+    </section>`);
+  bindShell(); bindSite($("#preview"),t,data);
+  $("[data-home2]",app).addEventListener("click",()=>{ renderGallery(); scrollTo(0,0); });
+  app.querySelectorAll("[data-sw]").forEach(b=>b.addEventListener("click",()=>{ current.tid=b.dataset.sw; renderEditor(); }));
+  const read=()=>{ const d={}; FIELDS.forEach(k=>{ const el=$("#f-"+k); if(el) d[k]=el.value; });
+    d.k=[0,1,2,3].map(i=>$("#f-k"+i).value).join(","); d.s=SECTIONS.map(([k])=>$("#s-"+k).checked?k:"").join(""); d.pl=(drafts[t.id]||{}).pl||""; d._id=(drafts[t.id]||{})._id||""; d._mail=($("#f-mail")?.value||"").trim(); return d; };
+  config().then(c=>{ if(c.mail==="gmail") app.querySelectorAll("[data-mail-only]").forEach(x=>x.hidden=false); });
+  let tmr=0;
+  $("#form").addEventListener("input",()=>{ clearTimeout(tmr); tmr=setTimeout(()=>{
+    const d=read(); drafts[t.id]=d; saveDrafts();
+    const sc=$(".phone-inner",$("#preview")), top=sc.scrollTop; sc.innerHTML=siteHTML(t,d); sc.scrollTop=top; bindSite(sc,t,d); $("#share").hidden=true; $("#export").hidden=true; },120); });
+  $("#form").addEventListener("submit",e=>e.preventDefault());
+  $("[data-reset]",app).addEventListener("click",()=>{ const {pl,_id}=drafts[t.id]||{}; delete drafts[t.id]; if(pl||_id) drafts[t.id]={pl,_id}; saveDrafts(); renderEditor(); });
+  // Save to the server: a new invitation the first time, an update after that.
+  let lastMailed=false;
+  const save=async()=>{ const d=read(); const own=d._id&&mine[d._id]; let r;
+    if(own){ r=await api(`/api/invites/${d._id}`,{method:"PUT",token:own.token,body:{theme:t.id,data:toServer(d),ownerEmail:d._mail}}); remember(r.invite.id,own.token,r.invite); drafts[t.id]={...d,pl:r.invite.plan}; }
+    else { r=await api("/api/invites",{method:"POST",body:{theme:t.id,data:toServer(d),ownerEmail:d._mail}}); remember(r.invite.id,r.editToken,r.invite); drafts[t.id]={...d,_id:r.invite.id,pl:r.invite.plan}; }
+    lastMailed=!!r.mailed; saveDrafts(); const id=drafts[t.id]._id; return {id,token:mine[id].token}; };
+  $("[data-plan]",app)?.addEventListener("click",()=>openCheckout(nextPlan(data.pl),save,data.pl));
+  if(data._id&&mine[data._id]) api(`/api/invites/${data._id}`).then(r=>{ if(r.invite.plan!==(data.pl||"")&&$("#form")){ drafts[t.id]={...read(),pl:r.invite.plan}; saveDrafts(); renderEditor(); } }).catch(()=>{});
+  $("[data-play]",app).addEventListener("click",()=>openPreview(t,read()));
+  let guestUrl="";
+  const linkFor = (d,name) => location.origin+"/u/"+d._id+(name?"?voor="+encodeURIComponent(name):"");
+  const mailText = (d,link) => ({ subject:`Uitnodiging: ${d.h}`, body:`${t.greet||"Lieve"} ${d.a||""},\n\nEr is post voor je! Open je uitnodiging en breek het zegel:\n${link}\n\n${d.f?"Liefs,\n"+d.f:""}` });
+  const sendLinks = (d,link,to="") => { const m=mailText(d,link), e=encodeURIComponent;
+    return { wa:`https://wa.me/?text=${e(`Er is post voor je! 💌 ${link}`)}`,
+      gmail:`https://mail.google.com/mail/?view=cm&fs=1&to=${e(to)}&su=${e(m.subject)}&body=${e(m.body)}`,
+      outlook:`https://outlook.live.com/mail/0/deeplink/compose?to=${e(to)}&subject=${e(m.subject)}&body=${e(m.body)}`,
+      mailto:`mailto:${e(to)}?subject=${e(m.subject)}&body=${e(m.body)}`, text:`${m.subject}\n\n${m.body}` }; };
+  const copy = (txt, btn, okLabel) => navigator.clipboard.writeText(txt).then(()=>{ const o=btn.textContent; btn.textContent=okLabel||"Gekopieerd"; setTimeout(()=>btn.textContent=o,1800); }).catch(()=>{ $("#share-note").textContent="Kopiëren lukte niet automatisch. Selecteer de link en kopieer hem zelf."; $("#share-link").select(); });
+  let cur={};
+  const refreshSend = () => { const L=sendLinks(read(),$("#share-link").value,$("#mail-to").value.trim()); cur=L;
+    $("#send-wa").href=L.wa; $("#send-gmail").href=L.gmail; $("#send-outlook").href=L.outlook; $("#send-mailto").href=L.mailto; };
+  $("[data-share]",app).addEventListener("click",async e=>{ const btn=e.currentTarget; btn.disabled=true; $("#export").hidden=true; $("#share").hidden=false; $("#save-note").textContent="Je uitnodiging wordt bewaard…";
+    try{ const {id,token}=await save(); const d=read(); guestUrl=linkFor(d); $("#share-link").value=guestUrl; refreshSend();
+      const owner=`${location.origin}/beheer/${id}#sleutel=${token}`; $("#owner-link").value=owner; $("#owner-open").href=owner; $("#owner-box").hidden=false;
+      $("#save-note").textContent="Bewaard. Wijzig je later nog iets, druk dan opnieuw op Versturen: de link blijft hetzelfde."+(lastMailed?` Je beheerlink is ook gemaild naar ${read()._mail}.`:""); }
+    catch(err){ $("#save-note").textContent=(err.message||"Bewaren lukte niet.")+" Probeer het zo nog eens."; }
+    finally{ btn.disabled=false; $("#share").scrollIntoView({block:"nearest",behavior:"smooth"}); } });
+  $("#mail-to").addEventListener("input",refreshSend);
+  $("[data-copy]",app).addEventListener("click",e=>copy($("#share-link").value,e.target));
+  $("[data-copy-owner]",app).addEventListener("click",e=>copy($("#owner-link").value,e.target));
+  $("[data-copy-mail]",app).addEventListener("click",e=>copy(cur.text,e.target));
+  $("[data-guests]",app).addEventListener("click",async()=>{
+    const base=read(), out=$("#guest-out"); out.innerHTML="";
+    if(!base._id){ out.innerHTML=`<p>Druk eerst op Versturen, dan maken we de links.</p>`; return; }
+    const rows=$("#guest-list").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,200);
+    if(!rows.length){ out.innerHTML=`<p>Vul eerst minstens één naam in.</p>`; return; }
+    const P=planOf(base.pl); if(rows.length>P.gasten){ rows.length=P.gasten; const note=document.createElement("div"); note.className="limit"; note.innerHTML=`<p>Met ${esc(P.name)} maak je links voor maximaal ${P.gasten} gasten. Hieronder staan de eerste ${P.gasten}.</p><button class="btn small" type="button">Kies een groter pakket</button>`; note.querySelector("button").addEventListener("click",()=>openCheckout(nextPlan(P.id),save,P.id)); out.appendChild(note); }
+    for(const r of rows){ const m=r.match(/^(.*?)[,;\s]+([^\s,;]+@[^\s,;]+)$/); const name=(m?m[1]:r).trim(), to=m?m[2]:"";
+      const d={...base,a:name}, link=linkFor(base,name), L=sendLinks(d,link,to);
+      const row=document.createElement("div"); row.className="guest-row";
+      row.innerHTML=`<b></b><div><button class="mini" type="button">Kopieer link</button><a class="mini" target="_blank" rel="noopener">WhatsApp</a><a class="mini" target="_blank" rel="noopener">Gmail</a><a class="mini" target="_blank" rel="noopener">Outlook</a></div>`;
+      row.querySelector("b").textContent = name + (to? ` · ${to}`:"");
+      const [wa,gm,ol]=row.querySelectorAll("a"); wa.href=L.wa; gm.href=L.gmail; ol.href=L.outlook;
+      row.querySelector("button").addEventListener("click",e=>copy(link,e.target));
+      if(to) row.dataset.mail=JSON.stringify({name,email:to});
+      out.appendChild(row); }
+    const withMail=[...out.querySelectorAll("[data-mail]")];
+    if(withMail.length && (await config()).mail==="gmail"){
+      const box=document.createElement("div"); box.className="limit";
+      box.innerHTML=`<p>Kaartpost kan de uitnodiging ook zelf mailen naar ${withMail.length===1?"de gast":`de ${withMail.length} gasten`} met een e-mailadres.${base._mail?` Antwoorden op die mail komen bij ${esc(base._mail)} binnen.`:""}</p><button class="btn small" type="button">Mail ${withMail.length===1?"de uitnodiging":`${withMail.length} uitnodigingen`}</button><p class="muted-s" aria-live="polite"></p>`;
+      out.prepend(box);
+      const b=box.querySelector("button"), note=box.querySelector(".muted-s");
+      b.addEventListener("click",async()=>{ b.disabled=true; note.textContent="Versturen…";
+        try{ const {id,token}=await save();
+          const r=await api(`/api/invites/${id}/send`,{method:"POST",token,body:{guests:withMail.map(x=>JSON.parse(x.dataset.mail))}});
+          const ok=new Map(r.results.map(x=>[x.email,x.ok]));
+          withMail.forEach(x=>{ const e=JSON.parse(x.dataset.mail).email.toLowerCase(); if(!ok.has(e)) return; const tag=document.createElement("span"); tag.className="sent-tag"+(ok.get(e)?"":" bad"); tag.textContent=ok.get(e)?"Gemaild":"Niet gelukt"; x.querySelector("b").after(tag); });
+          note.textContent=`${r.sent} ${r.sent===1?"mail":"mails"} verstuurd.`+(r.sent<r.results.length?" Controleer de adressen die niet lukten.":"")+(Number.isFinite(r.remaining)&&r.remaining<1e6?` Je kunt er met je pakket nog ${Math.max(0,r.remaining)} versturen.`:"");
+          b.textContent="Opnieuw mailen"; }
+        catch(err){ note.textContent=err.message||"Mailen lukte niet.";
+          if(err.code==="plan_limit"){ const up=document.createElement("button"); up.className="btn small"; up.type="button"; up.textContent="Kies een groter pakket"; up.addEventListener("click",()=>openCheckout(nextPlan(base.pl),save,base.pl)); note.after(up); } }
+        finally{ b.disabled=false; } });
+    }
+  });
+  $("[data-export]",app).addEventListener("click",()=>{ $("#share").hidden=true; $("#export").hidden=false; $("#export").scrollIntoView({block:"nearest",behavior:"smooth"}); });
+  app.querySelectorAll("[data-exp]").forEach(b=>b.addEventListener("click",async()=>{
+    const kind=b.dataset.exp, d=read(), note=$("#exp-note"); note.textContent="Afbeelding maken…";
+    try{
+      const blob = kind==="card"? await renderCardPNG(t,d) : await renderSealPNG(t,d);
+      const img=$("#exp-img"); img.src=URL.createObjectURL(blob); img.hidden=false;
+      const name=(kind==="card"?"uitnodiging-":"lakzegel-")+String(d.h||"kaartpost").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".png";
+      const a=document.createElement("a"); a.href=img.src; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+      note.textContent="Gedownload. Lukt dat niet op je telefoon? Houd de afbeelding ingedrukt om hem te bewaren.";
+    }catch(e){ note.textContent="Opslaan lukte niet. Houd de afbeelding ingedrukt of klik er met rechts op om hem te bewaren."; }
+  }));
+  $("[data-as-guest]",app).addEventListener("click",()=>{ if(guestUrl) open(guestUrl,"_blank","noopener"); });
+}
+
+/* full-screen invite (recipient, or preview from the editor) */
+let overlayEl=null;
+function mountInvite(container,t,data,{closable=false,...opts}={}){
+  container.className="invite-page"+(closable?" overlay":""); container.setAttribute("style",themeVars(t));
+  container.innerHTML=`${closable?`<button class="btn small close" type="button" data-close>Terug naar bewerken</button>`:""}${siteHTML(t,data)}${introHTML(t,data)}`;
+  bindSite(container,t,data,opts);
+  const lock=closable? container : document.body; lock.style.overflow="hidden";
+  bindIntro(container,t,()=>{ lock.style.overflow= closable? "auto" : ""; });
+  $("[data-close]",container)?.addEventListener("click",closePreview);
+}
+function openPreview(t,data){ overlayEl=document.createElement("div"); document.body.appendChild(overlayEl); document.body.style.overflow="hidden"; mountInvite(overlayEl,t,data,{closable:true}); }
+function closePreview(){ FX.stop(); if(overlayEl){ overlayEl.remove(); overlayEl=null; document.body.style.overflow=""; } }
+addEventListener("keydown",e=>{ if(e.key==="Escape"&&overlayEl) closePreview(); });
+
+const message=(title,text,btn="Naar Kaartpost")=>`<div class="wrap" style="min-height:80svh;display:grid;place-items:center;text-align:center"><div><h1 style="font-family:var(--f-display);font-weight:400;font-size:2.4rem;margin:0 0 10px">${esc(title)}</h1><p style="color:var(--sh-muted);margin:0 0 20px">${esc(text)}</p><a class="btn" href="/">${esc(btn)}</a></div></div>`;
+
+/* ---------- guest view: /u/:id ---------- */
+async function renderGuest(id){
+  app.innerHTML=`<div class="wrap" style="min-height:80svh;display:grid;place-items:center"><p class="muted-s">Je post wordt opgehaald…</p></div>`;
+  try{
+    const {invite}=await api(`/api/invites/${encodeURIComponent(id)}`);
+    const t=byId(invite.theme), voor=new URLSearchParams(location.search).get("voor")?.slice(0,80)||"";
+    const data={...t.d,...invite.data,pl:invite.plan}; if(voor) data.a=voor;
+    document.body.style.background=t.c.bgDeep; app.innerHTML=`<div id="inv"></div>`;
+    mountInvite($("#inv"),t,data,{inviteId:invite.id,guestName:voor}); document.title="Post voor "+(data.a||"jou");
+  }catch(e){
+    app.innerHTML= e.status===404 ? message("Deze envelop bestaat niet (meer)","Controleer de link, of vraag de afzender om hem nog een keer te sturen.")
+      : message("De envelop kon niet worden opgehaald",e.message+" Probeer het over een momentje nog eens.");
+  }
+  scrollTo(0,0);
+}
+
+/* ---------- owner dashboard: /beheer/:id#sleutel=… ---------- */
+const fmtWhen=iso=>{ try{ return new Date(iso).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } };
+function csvOf(rows){ const q=v=>`"${String(v??"").replace(/"/g,'""')}"`; return "﻿"+[["Naam","Komt","Personen","Opmerking","Datum"],...rows.map(r=>[r.name,r.coming?"ja":"nee",r.count,r.note,r.created_at])].map(r=>r.map(q).join(";")).join("\r\n"); }
+async function renderOwner(id){
+  const m=location.hash.match(/sleutel=([A-Za-z0-9_-]+)/);
+  if(m){ mine[id]={...(mine[id]||{}),token:m[1]}; saveMine(); history.replaceState(null,"",location.pathname+location.search); }
+  const token=mine[id]?.token, paidReturn=new URLSearchParams(location.search).has("betaald");
+  document.title="Antwoorden · Kaartpost";
+  if(!token){ app.innerHTML=shell(message("Je beheerlink is nodig","Open de beheerlink die je kreeg toen je je uitnodiging verstuurde. Die bevat je persoonlijke sleutel.")); bindShell(); return; }
+  app.innerHTML=shell(`<section class="wrap dash"><p class="muted-s">Antwoorden ophalen…</p></section>`); bindShell();
+  let tries=0;
+  const load=async()=>{
+    const cfg=await config(); let r; try{ r=await api(`/api/invites/${encodeURIComponent(id)}/rsvps`,{token}); }
+    catch(e){ $(".dash",app).innerHTML= e.status===403? `<p>Deze beheerlink klopt niet. Gebruik de link die je kreeg bij het versturen.</p>` : e.status===404? `<p>Deze uitnodiging bestaat niet (meer).</p>` : `<p>${esc(e.message)}</p>`; return; }
+    const {invite,rsvps,hidden,totals}=r, t=byId(invite.theme), P=planOf(invite.plan), d={...t.d,...invite.data};
+    remember(invite.id,token,invite);
+    const guestUrl=`${location.origin}/u/${invite.id}`;
+    const waiting=paidReturn&&!invite.plan&&tries<8;
+    $(".dash",app).innerHTML=`
+      <div class="dash-head"><div><p class="kicker">${esc(t.name)} · ${fmtLong(d.d)||"geen datum"}</p><h1>${esc(d.h)}</h1></div>
+        <div class="row"><a class="btn small" href="${guestUrl}" target="_blank" rel="noopener">Bekijk uitnodiging</a><button class="btn small ghost" type="button" data-edit>Bewerken</button><button class="btn small ghost" type="button" data-copy-guest>Kopieer gastlink</button></div></div>
+      ${paidReturn?`<div class="planbar" role="status">${invite.plan?`<span><b>Betaling gelukt.</b> Pakket ${esc(P.name)} is actief.</span>`:waiting?`<span>We wachten op de bevestiging van je betaling…</span>`:`<span>We hebben nog geen bevestiging van je betaling. Ververs de pagina over een minuut, of kies opnieuw een pakket als je de betaling hebt afgebroken.</span>`}</div>`:""}
+      <div class="stats">
+        <div><b>${totals.replies}</b><span>antwoorden</span></div>
+        <div><b>${totals.coming}</b><span>komen</span></div>
+        <div><b>${totals.notComing}</b><span>komen niet</span></div>
+        <div><b>${totals.people}</b><span>personen in totaal</span></div>
+      </div>
+      <div class="planbar"><span>${P.id?`<b>Pakket ${esc(P.name)}</b> is actief.`:`<b>Gratis proef.</b> Je ziet de eerste ${planOf("").gasten} antwoorden.`}</span>${P.id==="bruiloft"?"":`<button class="btn small${P.id?" ghost":""}" type="button" data-plan>${P.id?"Groter pakket":"Kies een pakket"}</button>`}</div>
+      <div class="table-wrap">${rsvps.length?`<table class="rsvps"><thead><tr><th>Naam</th><th>Komt</th><th>Personen</th><th>Opmerking</th><th>Wanneer</th></tr></thead><tbody>
+        ${rsvps.map(x=>`<tr><td>${esc(x.name)}</td><td><span class="yn ${x.coming?"y":"n"}">${x.coming?"ja":"nee"}</span></td><td>${x.coming?x.count:"–"}</td><td>${esc(x.note)}</td><td>${fmtWhen(x.created_at)}</td></tr>`).join("")}</tbody></table>`
+        :`<p class="muted-s" style="padding:18px">Nog geen antwoorden. Zodra een gast reageert, staat het hier.</p>`}</div>
+      ${hidden?`<div class="limit"><p>Er ${hidden===1?"is nog 1 antwoord":`zijn nog ${hidden} antwoorden`} die je met de gratis proef niet ziet. Ze tellen wel mee in de getallen hierboven.</p><button class="btn small" type="button" data-plan>Zie alle antwoorden</button></div>`:""}
+      ${cfg.mail==="gmail"?`<form class="planbar" data-notify><span>${r.ownerEmail?`Je krijgt een mail bij elk nieuw antwoord op <b>${esc(r.ownerEmail)}</b>.`:"Wil je een mail bij elk nieuw antwoord?"}${r.emailsSent?` Er ${r.emailsSent===1?"is 1 uitnodiging":`zijn ${r.emailsSent} uitnodigingen`} gemaild vanaf Kaartpost.`:""}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><input type="email" name="mail" required placeholder="jij@voorbeeld.nl" value="${esc(r.ownerEmail)}" aria-label="Jouw e-mailadres" style="min-width:0;width:220px"><button class="btn small ghost" type="submit">${r.ownerEmail?"Wijzig":"Zet aan"}</button></span></form>`:""}
+      <div class="row"><button class="btn small ghost" type="button" data-refresh>Verversen</button>${rsvps.length?`<button class="btn small ghost" type="button" data-csv>Download als Excel-bestand (CSV)</button>`:""}</div>`;
+    const ensure=async()=>({id:invite.id,token});
+    $("[data-notify]",app)?.addEventListener("submit",async e=>{ e.preventDefault(); const f=e.currentTarget, b=$("button",f); b.disabled=true;
+      try{ const x=await api(`/api/invites/${invite.id}`,{method:"PUT",token,body:{theme:invite.theme,data:invite.data,ownerEmail:f.mail.value.trim()}}); if(drafts[t.id]?._id===invite.id){ drafts[t.id]._mail=x.ownerEmail; saveDrafts(); } load(); }
+      catch(err){ b.disabled=false; $("span",f).textContent=err.status===400?"Dat lijkt geen geldig e-mailadres.":err.message; } });
+    app.querySelectorAll("[data-plan]").forEach(b=>b.addEventListener("click",()=>openCheckout(nextPlan(invite.plan),ensure,invite.plan)));
+    $("[data-refresh]",app).addEventListener("click",load);
+    $("[data-copy-guest]",app).addEventListener("click",e=>navigator.clipboard.writeText(guestUrl).then(()=>e.target.textContent="Gekopieerd").catch(()=>prompt("Kopieer de link",guestUrl)));
+    $("[data-csv]",app)?.addEventListener("click",()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csvOf(rsvps)],{type:"text/csv;charset=utf-8"})); a.download=`antwoorden-${String(d.h).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"kaartpost"}.csv`; document.body.appendChild(a); a.click(); a.remove(); });
+    $("[data-edit]",app).addEventListener("click",()=>{ drafts[t.id]={...invite.data,pl:invite.plan,_id:invite.id,_mail:r.ownerEmail}; saveDrafts(); current.tid=t.id; history.pushState(null,"","/#bewerken"); renderEditor(); scrollTo(0,0); });
+    if(waiting){ tries++; setTimeout(()=>{ if(location.pathname==="/beheer/"+id) load(); },2500); }
+  };
+  load();
+}
+
+/* ---------- invitations made on this device: /#mijn ---------- */
+function renderMine(){
+  const rows=Object.entries(mine).sort((a,b)=>String(b[1].saved).localeCompare(String(a[1].saved)));
+  app.innerHTML=shell(`<section class="wrap dash">
+    <div class="dash-head"><div><p class="kicker">Op dit apparaat</p><h1>Mijn uitnodigingen</h1></div><a class="btn small" href="/#kaarten">Nieuwe uitnodiging</a></div>
+    ${rows.length?`<div class="mine">${rows.map(([id,x])=>{ const t=byId(x.theme||"salie"); return `<a class="mine-row" href="/beheer/${esc(id)}"><i style="background:${t.c.bg}"></i><span><b>${esc(x.title||"Uitnodiging")}</b><small>${esc(t.name)}${x.date?" · "+esc(fmtLong(x.date)):""}${x.plan?" · "+esc(planOf(x.plan).name):""}</small></span><em>Antwoorden →</em></a>`; }).join("")}</div>`
+      :`<p class="muted-s">Je hebt op dit apparaat nog geen uitnodiging verstuurd. Heb je er wel een gemaakt op een ander apparaat? Open dan de beheerlink die je toen kreeg.</p>`}
+    <p class="fine">Deze lijst staat alleen in deze browser. Bewaar je beheerlinks ergens veilig, dan kun je ook vanaf een ander apparaat bij je antwoorden.</p>
+  </section>`); bindShell();
+}
+
+async function route(){
+  closePreview(); FX.stop();
+  const path=location.pathname, h=decodeURIComponent(location.hash.slice(1));
+  let m;
+  if((m=path.match(/^\/u\/([0-9A-Za-z]{6,20})\/?$/))) return renderGuest(m[1]);
+  if((m=path.match(/^\/beheer\/([0-9A-Za-z]{6,20})\/?$/))) return renderOwner(m[1]);
+  if(h.startsWith("kaart-")){ // links made by the first version, which carried the whole invitation in the link
+    try{ const {t,data}=await decodeInvite(h); document.body.style.background=t.c.bgDeep; app.innerHTML=`<div id="inv"></div>`; mountInvite($("#inv"),t,data); document.title="Post voor "+(data.a||"jou"); }
+    catch(e){ app.innerHTML=message("Deze envelop is beschadigd","De link is niet compleet. Vraag de afzender om hem nog een keer te sturen."); }
+    scrollTo(0,0); return;
+  }
+  document.title="Kaartpost"; document.body.style.background="";
+  if(h==="mijn"){ renderMine(); scrollTo(0,0); return; }
+  if(h==="bewerken"&&$("#form")) return;
+  if((h==="kaarten"||h==="prijzen")&&$("#"+h)){ $("#"+h).scrollIntoView({behavior:"smooth"}); return; }
+  renderGallery(); if(h==="kaarten"||h==="prijzen") $("#"+h)?.scrollIntoView(); else scrollTo(0,0);
+}
+addEventListener("popstate",route);
+
+addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>

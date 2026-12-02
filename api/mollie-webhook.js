@@ -16,7 +16,9 @@ export default handle({
     const payment = await getPayment(id);
     await store().updatePayment(id, { status: payment.status });
     const inviteId = payment.metadata?.inviteId, planId = payment.metadata?.plan;
-    if (payment.status === "paid" && inviteId === known.invite_id && planId === known.plan) {
+    // the paid amount must be the amount this site asked for (so a changed discount can never unlock a plan for less)
+    const amountOk = !payment.amount || payment.amount.value === known.amount;
+    if (payment.status === "paid" && amountOk && inviteId === known.invite_id && planId === known.plan) {
       const invite = await store().getInvite(inviteId);
       if (invite && planOf(invite.plan).rank < planOf(planId).rank) await store().updateInvite(inviteId, { plan: planId });
     }

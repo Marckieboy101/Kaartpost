@@ -692,80 +692,71 @@ function bindIntro(root, t, onOpen){
     if(done) return; done=true; seal.disabled=true; $(".tap",intro).style.opacity=0;
     if(REDUCED || !env.animate){ FX.start(t.fx,t.fxCols); finish(); return; }
     const H=env.offsetHeight; env.style.setProperty("--fh",flap.offsetHeight+"px");
-    // 1. a thumb presses the wax; it gives a little before it cracks
+    // One continuous movement: every step starts while the one before is still finishing, nothing stops or waits.
+    // 1. a thumb presses the wax and it cracks; the flap already starts to lift with it
     seal.style.animation="none";
-    await anim(seal,[{transform:"translate(-50%,-50%) scale(1)"},{transform:"translate(-50%,-50%) scale(.95)"}],{duration:150,easing:"cubic-bezier(.3,0,.6,1)"}).finished;
-    await wait(70);
+    await anim(seal,[{transform:"translate(-50%,-50%) scale(1)"},{transform:"translate(-50%,-50%) scale(.96)"}],{duration:110,easing:"cubic-bezier(.3,0,.6,1)"}).finished;
     // 2. crack: the top half stays on the flap, the bottom half on the envelope. A few flakes of wax come off.
     env.classList.add("cracked");
     try{ navigator.vibrate&&navigator.vibrate(10); }catch(e){}
-    anim(sealBot,[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-48%) rotate(-1.5deg)",offset:.4},{transform:"translate(-50%,-49%) rotate(-1deg)"}],{duration:240,easing:"ease-out"});
+    anim(sealBot,[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-49%) rotate(-1deg)"}],{duration:300,easing:"cubic-bezier(.2,0,.2,1)"});
     const sr=seal.getBoundingClientRect(), er=env.getBoundingClientRect(), cx=sr.left-er.left+sr.width/2, cy=sr.top-er.top+sr.height/2;
     for(let i=0;i<5;i++){ const c=document.createElement("span"); c.className="crumb"; c.style.left=(cx+(i-2)*sr.width*.18)+"px"; c.style.top=cy+"px";
       c.style.background=[t.c.s1,t.c.s0,t.c.s2][i%3]; env.appendChild(c);
       const dx=(i-2)*4+(Math.random()-.5)*6, dy=14+Math.random()*18;
       anim(c,[{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) rotate(${Math.random()*200}deg) scale(.7)`,opacity:0}],{duration:420+Math.random()*200,easing:"cubic-bezier(.4,0,1,1)"}).finished.then(()=>c.remove()); }
-    // 3. the flap is pulled up by its tip, so the tip leads and the paper bends.
-    //    Past upright it falls open under its own weight, the tip trailing, and settles with a small bounce.
-    const D=1250, ease="cubic-bezier(.45,0,.55,1)";
-    const swing=[
-      {transform:"rotateX(0deg)",easing:"cubic-bezier(.5,0,.6,1)"},
-      {transform:"rotateX(38deg)",offset:.32,easing:"cubic-bezier(.3,0,.5,1)"},
-      {transform:"rotateX(92deg)",offset:.55,easing:"cubic-bezier(.5,0,1,1)"},
-      {transform:"rotateX(180deg)",offset:.84,easing:"ease-out"},
-      {transform:"rotateX(173deg)",offset:.92,easing:"ease-in"},
-      {transform:"rotateX(180deg)"}];
-    anim(flap,swing,{duration:D}); anim(tipBox,swing,{duration:D});
-    anim(tip,[
-      {transform:"rotateX(0deg)",easing:ease},
-      {transform:"rotateX(20deg)",offset:.3,easing:ease},
-      {transform:"rotateX(6deg)",offset:.55,easing:ease},
-      {transform:"rotateX(-18deg)",offset:.76,easing:ease},
-      {transform:"rotateX(-4deg)",offset:.9,easing:ease},
-      {transform:"rotateX(0deg)"}],{duration:D});
+    // 3. the flap swings open in one smooth arc: lifted by its tip (the paper bends a little), over the top, and down flat without bouncing
+    const D=1100, ease="cubic-bezier(.45,0,.55,1)";
+    const swing=[{transform:"rotateX(0deg)"},{transform:"rotateX(180deg)"}];
+    anim(flap,swing,{duration:D,easing:"cubic-bezier(.4,0,.25,1)"}); anim(tipBox,swing,{duration:D,easing:"cubic-bezier(.4,0,.25,1)"});
+    anim(tip,[{transform:"rotateX(0deg)",easing:ease},{transform:"rotateX(14deg)",offset:.3,easing:ease},{transform:"rotateX(-8deg)",offset:.7,easing:ease},{transform:"rotateX(0deg)"}],{duration:D});
     // light: the outside catches more light as it tilts up; the inside is in shadow until it lies flat
-    [$(".fu.f",flap),$(".f",tip)].forEach((el,i)=>anim(el,[{filter:"brightness(1)"},{filter:`brightness(${i?1.16:1.08})`,offset:.4},{filter:"brightness(1.04)",offset:.55}],{duration:D}));
-    [$(".fu.b",flap),$(".b",tip)].forEach((el,i)=>anim(el,[{filter:`brightness(${i?.5:.6})`},{filter:`brightness(${i?.5:.6})`,offset:.55},{filter:"brightness(.85)",offset:.75},{filter:"brightness(1)",offset:.9}],{duration:D}));
-    anim(shade,[{opacity:0,transform:"scaleY(1)"},{opacity:.75,transform:"scaleY(.8)",offset:.3},{opacity:.35,transform:"scaleY(.35)",offset:.55},{opacity:0,transform:"scaleY(.1)",offset:.7}],{duration:D,easing:"linear"});
-    await wait(D*.84); flap.style.zIndex=1; tipBox.style.zIndex=1;
-    // it lies open now, outside down: hide what faces the table, so fading it out later cannot show it
+    [$(".fu.f",flap),$(".f",tip)].forEach((el,i)=>anim(el,[{filter:"brightness(1)"},{filter:`brightness(${i?1.14:1.08})`,offset:.3},{filter:"brightness(1.04)",offset:.45}],{duration:D}));
+    [$(".fu.b",flap),$(".b",tip)].forEach((el,i)=>anim(el,[{filter:`brightness(${i?.5:.6})`},{filter:`brightness(${i?.5:.6})`,offset:.4},{filter:"brightness(1)",offset:.85}],{duration:D}));
+    anim(shade,[{opacity:0,transform:"scaleY(1)"},{opacity:.7,transform:"scaleY(.7)",offset:.25},{opacity:0,transform:"scaleY(.1)",offset:.5}],{duration:D,easing:"linear"});
+    // 4. while the flap is still settling, the letter glides out of the pocket and, in the same arc, comes down to the middle of the screen
+    await wait(D*.72);
+    flap.style.zIndex=1; tipBox.style.zIndex=1;
+    // it lies (almost) open now, outside down: hide what faces the table, so fading it out later cannot show it
     [$(".fu.f",flap),$(".f",tip),$(".seal-top",tip)].forEach(el=>el.style.visibility="hidden");
-    await wait(D*.16+120);
-    // 4. the letter is pulled out of the pocket: it sticks a moment, comes loose, slows where the paper rubs, then slides free
-    const lh=letter.offsetHeight, out=-(lh+H*.02);
-    await anim(letter,[
-      {transform:"translateY(0) rotate(0deg)",easing:"cubic-bezier(.6,0,.9,.6)"},
-      {transform:`translateY(${-lh*.035}px) rotate(-.3deg)`,offset:.12,easing:"ease-out"},
-      {transform:`translateY(${-lh*.05}px) rotate(-.4deg)`,offset:.22,easing:"cubic-bezier(.45,0,.35,1)"},
-      {transform:`translateY(${-lh*.6}px) rotate(.35deg)`,offset:.62,easing:"cubic-bezier(.2,0,.6,1)"},
-      {transform:`translateY(${-lh*.64}px) rotate(.4deg)`,offset:.72,easing:"cubic-bezier(.45,0,.25,1)"},
-      {transform:`translateY(${out}px) rotate(.1deg)`}],{duration:1400}).finished;
-    // 5. out of the envelope, it is brought toward you; the envelope is set aside
-    letter.style.zIndex=7; intro.classList.add("out");
-    const lr=letter.getBoundingClientRect(), dy=innerHeight/2-(lr.top+lr.height/2);
-    const lift=anim(letter,[{transform:`translateY(${out}px) rotate(.1deg)`,boxShadow:"0 1px 3px rgba(0,0,0,.2)"},
-      {transform:`translateY(${out+dy}px) rotate(0deg)`,boxShadow:"0 18px 40px -12px rgba(0,0,0,.5)"}],{duration:800,easing:"cubic-bezier(.33,0,.15,1)"});
-    [".env-shadow",".env-back",".pocket",".flap-shade",".seal-bot",".flap",".flap-tip"].forEach(s=>{ const el=$(s,env); if(!el) return;
-      const base=s===".flap"||s===".flap-tip"?" rotateX(180deg)":s===".seal-bot"?" translate(-50%,-49%) rotate(-1deg)":"";
-      anim(el,[{transform:"translateY(0)"+base,opacity:1},{opacity:1,offset:.55},{transform:`translateY(${H*.45}px)`+base,opacity:0}],{duration:750,easing:"cubic-bezier(.5,0,.8,.5)"}); });
-    await lift.finished; await wait(220);
-    // 6. the letter unfolds into the invitation: the card grows into the page, its paper turns into the page,
+    const lh=letter.offsetHeight, out=-(lh+H*.02), lr0=letter.getBoundingClientRect(), centre=innerHeight/2-(lr0.top+lh/2);
+    // it keeps coming toward you the whole time (it slowly grows), so even where it turns from up to down it never stands still
+    const L=1550, apex=.45, S0=1.06;
+    const glide=anim(letter,[
+      {transform:"translateY(0) rotate(0deg) scale(1)",boxShadow:"0 1px 3px rgba(0,0,0,.2)",easing:"cubic-bezier(.45,0,.4,1)"},
+      {transform:`translateY(${out}px) rotate(.3deg) scale(1.025)`,offset:apex,easing:"cubic-bezier(.35,0,.45,1)"},
+      {transform:`translateY(${centre}px) rotate(0deg) scale(${S0})`,boxShadow:"0 18px 40px -12px rgba(0,0,0,.5)"}],{duration:L});
+    setTimeout(()=>{
+      // clear of the pocket: it passes in front, and the envelope sinks away beneath it
+      letter.style.zIndex=7; intro.classList.add("out");
+      [".env-shadow",".env-back",".pocket",".flap-shade",".seal-bot",".flap",".flap-tip"].forEach(s=>{ const el=$(s,env); if(!el) return;
+        const base=s===".flap"||s===".flap-tip"?" rotateX(180deg)":s===".seal-bot"?" translate(-50%,-49%) rotate(-1deg)":"";
+        anim(el,[{transform:"translateY(0)"+base,opacity:1},{opacity:1,offset:.45},{transform:`translateY(${H*.5}px)`+base,opacity:0}],{duration:850,easing:"cubic-bezier(.45,0,.7,.6)"}); });
+    }, L*apex);
+    await glide.finished;
+    // 5. without stopping, the letter unfolds into the invitation: the card grows into the page, its paper turns into the page,
     //    and every line glides to the exact place, size and colour it has on the invitation underneath
-    morph();
+    morph(S0);
   };
-  const morph=()=>{
+  const morph=(s0=1)=>{
     const site=$(".site",root), arch=site&&$(".hero .arch",site);
     if(!site||!arch){ FX.start(t.fx,t.fxCols); finish(); return; }
-    const from=letter.getBoundingClientRect(), sr=site.getBoundingClientRect();
+    // its size without the growing it did on the way, centred where it is now; the growing is carried on in the same motion
+    const lb=letter.getBoundingClientRect(), fw=lb.width/s0, fh=lb.height/s0, sr=site.getBoundingClientRect();
+    const from={left:lb.left+(lb.width-fw)/2,top:lb.top+(lb.height-fh)/2,width:fw,height:fh};
     const to={left:Math.max(0,sr.left),top:Math.max(0,sr.top),width:Math.min(innerWidth,sr.right)-Math.max(0,sr.left),height:innerHeight-Math.max(0,sr.top)};
     letter.getAnimations().forEach(a=>a.cancel());
     intro.appendChild(letter);
     const box=r=>({left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});
-    Object.assign(letter.style,{position:"fixed",margin:"0",transform:"none",zIndex:8,boxShadow:"0 18px 40px -12px rgba(0,0,0,.5)",...box(from)});
+    Object.assign(letter.style,{position:"fixed",margin:"0",transform:`scale(${s0})`,zIndex:8,boxShadow:"0 18px 40px -12px rgba(0,0,0,.5)",...box(from)});
     // the page's own paper, laid in the card at the exact spot it has on screen, so the two match when they meet
     const bg=document.createElement("div"), cs=getComputedStyle(site);
     Object.assign(bg.style,{position:"absolute",width:sr.width+"px",height:sr.height+"px",backgroundImage:cs.backgroundImage,backgroundColor:cs.backgroundColor,backgroundSize:cs.backgroundSize,backgroundPosition:cs.backgroundPosition,backgroundRepeat:cs.backgroundRepeat,opacity:0,pointerEvents:"none"});
-    letter.prepend(bg);
+    // its own paper becomes a layer too, which fades as the page's paper comes in, so no edge of the card is left at the end
+    const paper=document.createElement("div"), lc=getComputedStyle(letter);
+    Object.assign(paper.style,{position:"absolute",inset:"0",backgroundImage:lc.backgroundImage,backgroundColor:lc.backgroundColor,pointerEvents:"none"});
+    letter.style.background="none"; letter.prepend(bg); letter.prepend(paper);
+    anim(paper,[{opacity:1},{opacity:1,offset:.3},{opacity:0,offset:.65},{opacity:0}],{duration:1100});
     // the same paper behind the card too, so the card has no edge left once it has turned into the page
     const under=bg.cloneNode(); Object.assign(under.style,{position:"fixed",left:sr.left+"px",top:sr.top+"px",zIndex:7}); intro.insertBefore(under,letter);
     // what each line of the letter becomes on the invitation
@@ -776,9 +767,9 @@ function bindIntro(root, t, onOpen){
     else pairs.push([$("p.script",letter), h1, h1, true]);
     pairs.push([$(".rule",letter), date?.previousElementSibling, null, true], [[...letter.querySelectorAll("p.caps")].pop(), date]);
     // where the lines would sit in the full-size card, without any movement of their own
-    Object.assign(letter.style,box(to)); const natural=pairs.map(([el])=>el&&(el.classList.contains("rule")?el.getBoundingClientRect():textRect(el))); Object.assign(letter.style,box(from));
-    const D=1100, ease="cubic-bezier(.65,0,.35,1)";
-    anim(letter,[{...box(from),borderRadius:"3px",boxShadow:"0 18px 40px -12px rgba(0,0,0,.5)"},{...box(to),borderRadius:"0px",boxShadow:"0 0 0 rgba(0,0,0,0)"}],{duration:D,easing:ease});
+    Object.assign(letter.style,{...box(to),transform:"none"}); const natural=pairs.map(([el])=>el&&(el.classList.contains("rule")?el.getBoundingClientRect():textRect(el))); Object.assign(letter.style,{...box(from),transform:`scale(${s0})`});
+    const D=1100, ease="cubic-bezier(.45,0,.2,1)";
+    anim(letter,[{...box(from),transform:`scale(${s0})`,borderRadius:"3px",boxShadow:"0 18px 40px -12px rgba(0,0,0,.5)"},{boxShadow:"0 0 0 rgba(0,0,0,0)",offset:.5},{...box(to),transform:"none",borderRadius:"0px",boxShadow:"0 0 0 rgba(0,0,0,0)"}],{duration:D,easing:ease});
     anim(under,[{opacity:0},{opacity:1,offset:.6},{opacity:1}],{duration:D,easing:ease});
     anim(bg,[{left:(sr.left-from.left)+"px",top:(sr.top-from.top)+"px",opacity:0},{opacity:1,offset:.6},{left:(sr.left-to.left)+"px",top:(sr.top-to.top)+"px",opacity:1}],{duration:D,easing:ease});
     pairs.forEach(([el,target,styleEl,fade],i)=>{ if(!el||!target) return;
@@ -792,7 +783,7 @@ function bindIntro(root, t, onOpen){
       // the ink turns light exactly as fast as the paper turns dark, so the words stay readable all the way
       anim(el,[{transform:"none",color:getComputedStyle(el).color,letterSpacing:ls0==="normal"?"0px":ls0,opacity:1},...(fade?[{opacity:1,offset:.55},{color:st.color,offset:.6}]:[{color:st.color,offset:.6},{opacity:1,offset:.9}]),{...end,opacity:fade?0:1}],{duration:D,easing:ease});
     });
-    setTimeout(()=>{ FX.start(t.fx,t.fxCols); finish(); },D*.78);
+    setTimeout(()=>{ FX.start(t.fx,t.fxCols); finish(); },D*.66);
   };
   seal.addEventListener("click", open);
   env.addEventListener("click", open);

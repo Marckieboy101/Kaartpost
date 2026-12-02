@@ -10,7 +10,7 @@ Digitale uitnodigingen met een lakzegel dat je gasten zelf openbreken. Kies een 
 - **Antwoorden**: gasten reageren zonder account. De organisator ziet een lijst met totalen en kan die downloaden voor Excel.
 - **Mailen via Gmail**: de site kan de uitnodigingen zelf mailen naar je gasten (antwoorden op die mail komen bij jou binnen), mailt jou je beheerlink zodat je die nooit kwijtraakt, en stuurt je een mail bij elk nieuw antwoord.
 - **Exporteren**: de uitnodiging of alleen het lakzegel als afbeelding.
-- **Betalen via Mollie** (iDEAL, creditcard, Bancontact, Apple Pay). Eenmalig per uitnodiging: Proef (gratis), Feestje €7,95, Groot feest €14,95, Bruiloft €29,95.
+- **Betalen via Mollie** (iDEAL, creditcard, Bancontact, Apple Pay). Eenmalig per uitnodiging: Proef (gratis), Feestje €7,95, Groot feest €14,95, Bruiloft €29,95. Nu met 20% korting (aan te passen in `api/_lib/plans.js` via `KORTING`, of zonder code via de Vercel-variabele `KORTING_PROCENT`; 0 zet de korting uit).
 
 ## Hoe het werkt
 

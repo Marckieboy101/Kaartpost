@@ -115,6 +115,11 @@ textarea{min-height:96px;resize:vertical;line-height:1.45}
 .plan .occ{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sh-gold);margin:0}
 .plan .price{font-family:var(--f-display);font-size:2.4rem;line-height:1;margin:4px 0 6px}
 .plan .price small{font-family:var(--f-ui);font-size:.8rem;color:var(--sh-muted)}
+.price s,.pick-row em s{font-size:.55em;color:var(--sh-muted);text-decoration-thickness:1.5px;margin-right:.15em;vertical-align:.25em}
+.deal{justify-self:start;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#1B201D;background:var(--sh-gold);border-radius:999px;padding:4px 10px;margin:0}
+.deal-banner{display:inline-block;margin:0 0 14px;font-weight:600;color:var(--sh-gold);border:1px solid var(--sh-gold);border-radius:999px;padding:6px 14px;font-size:.9rem}
+.plans.price-wait .price{visibility:hidden}
+.pick-row em s{font-size:.7em;vertical-align:.1em}
 .plan ul{margin:0;padding-left:18px;color:var(--sh-muted);font-size:.93rem;display:grid;gap:4px}
 .fine{color:var(--sh-muted);font-size:.85rem;margin:16px 0 64px}
 .planbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding:12px 16px;border:1px dashed var(--sh-gold);border-radius:14px;font-size:.95rem}
@@ -819,22 +824,34 @@ const PLANS=[
 const planOf=id=>PLANS.find(p=>p.id===(id||""))||PLANS[0];
 const planRank=id=>PLANS.indexOf(planOf(id));
 const nextPlan=id=>PLANS[Math.min(PLANS.length-1,planRank(id)+1)].id;
-function pricingHTML(){ return `<div class="plans">${PLANS.map(p=>`<div class="plan${p.id==="bruiloft"?" featured":""}"><p class="occ">${esc(p.name)}</p><p class="price">${p.price}${p.id?`<small> per uitnodiging</small>`:""}</p><ul>${p.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`).join("")}</div>`; }
+const euro=v=>"€"+String(v).replace(".",",");
+/** A plan's price as the server sets it (the discount lives only on the server): the normal price struck through, then what you pay. */
+function priceTag(p,cfg){ if(!p.id) return esc(p.price); const pr=cfg?.prices?.[p.id];
+  if(!pr) return esc(p.price); return pr.discount&&pr.value!==pr.was ? `<s>${euro(pr.was)}</s>${euro(pr.value)}` : euro(pr.value); }
+const payPrice=(p,cfg)=>cfg?.prices?.[p.id]?euro(cfg.prices[p.id].value):p.price;
+/** Fills in the current prices and the discount labels once the server has said what they are. */
+function applyPrices(root,cfg){
+  root.querySelectorAll("[data-price]").forEach(el=>{ const p=planOf(el.dataset.price); el.innerHTML=priceTag(p,cfg)+(p.id?`<small> per uitnodiging</small>`:""); });
+  root.querySelectorAll("[data-deal]").forEach(el=>{ el.hidden=!(cfg?.discount>0); el.textContent=el.dataset.deal==="banner"?`Nu ${cfg.discount}% korting op alle pakketten`:`${cfg.discount}% korting`; });
+  root.querySelectorAll(".price-wait").forEach(el=>el.classList.remove("price-wait"));
+}
+function pricingHTML(){ return `<p class="deal-banner" data-deal="banner" hidden></p><div class="plans price-wait">${PLANS.map(p=>`<div class="plan${p.id==="bruiloft"?" featured":""}"><p class="occ">${esc(p.name)}</p>${p.id?`<p class="deal" data-deal hidden></p>`:""}<p class="price" data-price="${p.id}">${p.price}${p.id?`<small> per uitnodiging</small>`:""}</p><ul>${p.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`).join("")}</div>`; }
 /** ensureSaved(): saves the invitation if needed and resolves to {id, token}. Then we go to Mollie's payment page. */
 async function openCheckout(preselect,ensureSaved,currentPlan=""){
   const el=document.createElement("div"); el.className="modal"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Afrekenen");
   const cfg=await config(), choices=PLANS.filter(p=>p.id&&planRank(p.id)>planRank(currentPlan));
   let plan=choices.some(p=>p.id===preselect)?preselect:(choices[0]?.id||"bruiloft"), method="ideal", busy=false, msg="";
-  const banner=cfg.payments==="test"?`<div class="test-banner">Testmodus. Er wordt niets afgeschreven.</div>`:cfg.payments==="off"?`<div class="test-banner">Betalen is nog niet aangezet op deze site.</div>`:"";
+  const banner=cfg.payments==="test"?`<div class="test-banner">Testmodus. Er wordt niets afgeschreven.</div>`:cfg.payments==="off"?`<div class="test-banner">Betalen is nog niet aangezet op deze site.</div>`:""
+  const deal=cfg.discount>0?`<p class="deal-banner" style="margin:4px 0 0">Nu ${cfg.discount}% korting op alle pakketten</p>`:"";
   const draw=()=>{ const P=planOf(plan);
-    el.innerHTML=`<div class="modal-card">${banner}
+    el.innerHTML=`<div class="modal-card">${banner}${deal}
       <h3 class="panel-h">Kies je pakket</h3>
-      <div class="pick">${choices.map(p=>`<label class="pick-row"><input type="radio" name="plan" value="${p.id}" ${p.id===plan?"checked":""}><span><b>${esc(p.name)}</b><small>${esc(p.lines.slice(0,2).join(" · "))}</small></span><em>${p.price}</em></label>`).join("")}</div>
+      <div class="pick">${choices.map(p=>`<label class="pick-row"><input type="radio" name="plan" value="${p.id}" ${p.id===plan?"checked":""}><span><b>${esc(p.name)}</b><small>${esc(p.lines.slice(0,2).join(" · "))}</small></span><em>${priceTag(p,cfg)}</em></label>`).join("")}</div>
       <h3 class="panel-h">Betaalmethode</h3>
       <div class="methods">${[["ideal","iDEAL"],["creditcard","Creditcard"],["bancontact","Bancontact"],["applepay","Apple Pay"]].map(([k,l])=>`<button type="button" class="mini${k===method?" on":""}" data-m="${k}">${l}</button>`).join("")}</div>
       <p class="muted-s">Je rondt de betaling af op de beveiligde pagina van Mollie${method==="ideal"?", waar je ook je bank kiest":""}. Kaartpost ziet nooit je bank- of kaartgegevens. Het pakket geldt voor deze ene uitnodiging.</p>
       ${msg?`<p class="muted-s" role="alert" style="color:var(--sh-gold)">${esc(msg)}</p>`:""}
-      <div class="row" style="justify-content:space-between;align-items:center;margin-top:6px"><button class="back" type="button" data-cancel>Annuleren</button><button class="btn" type="button" data-pay ${cfg.payments==="off"||busy?"disabled":""}>${busy?"Even geduld…":"Betaal "+P.price}</button></div>
+      <div class="row" style="justify-content:space-between;align-items:center;margin-top:6px"><button class="back" type="button" data-cancel>Annuleren</button><button class="btn" type="button" data-pay ${cfg.payments==="off"||busy?"disabled":""}>${busy?"Even geduld…":"Betaal "+payPrice(P,cfg)}</button></div>
     </div>`;
     el.querySelectorAll('input[name="plan"]').forEach(r=>r.addEventListener("change",()=>{ plan=r.value; draw(); }));
     el.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{ method=b.dataset.m; draw(); }));
@@ -1025,6 +1042,7 @@ function renderGallery(){
       <p class="fine">Betalen met iDEAL, creditcard, Bancontact of Apple Pay, veilig via Mollie. Prijzen zijn inclusief btw. Herinneringen, foto's en muziek komen binnenkort.</p>
     </section>`);
   bindShell();
+  config().then(c=>applyPrices(app,c));
   app.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>{ current.tid=b.dataset.pick; renderEditor(); scrollTo(0,0); }));
   $("[data-demo]",app).addEventListener("click",()=>openPreview(demo,demo.d));
   app.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>{ current.cat=b.dataset.cat;

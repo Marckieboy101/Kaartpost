@@ -40,21 +40,16 @@ function fakeMollie(id, state) {
   return () => { globalThis.fetch = realFetch; };
 }
 
-test("creates an invitation; guests can open it only once it is paid", async () => {
+test("creates an invitation; guests can look before it is paid (as a preview)", async () => {
   const r = await api("/api/invites", { method: "POST", body: sample });
   assert.equal(r.status, 201);
   assert.match(r.json.invite.id, /^[0-9A-Za-z]{10}$/);
   assert.ok(r.json.editToken.length > 20);
-  assert.equal((await api(`/api/invites/${r.json.invite.id}`)).status, 402, "there is no free plan: not paid, not visible");
-  assert.equal((await api(`/api/invites/${r.json.invite.id}`, { token: r.json.editToken })).status, 200, "the maker can always see it");
-  assert.equal((await api(`/api/invites/${r.json.invite.id}`, { token: "wrong" })).status, 402);
-  const g = await api(`/api/invites/${r.json.invite.id}`, { token: r.json.editToken });
+  const g = await api(`/api/invites/${r.json.invite.id}`);
   assert.equal(g.status, 200);
   assert.equal(g.json.invite.data.h, "Eva & Daan");
-  assert.equal(g.json.invite.plan, "");
+  assert.equal(g.json.invite.plan, "", "not paid: the page shows it with a watermark");
   assert.equal(JSON.stringify(g.json).includes("token"), false);
-  await setPlan(r.json.invite.id, "kaart:5");
-  assert.equal((await api(`/api/invites/${r.json.invite.id}`)).status, 200);
 });
 
 test("rejects bad input", async () => {
@@ -77,7 +72,7 @@ test("only the owner can edit and read replies", async () => {
 
 test("guests reply without an account and the owner sees totals", async () => {
   const { id, token } = await newInvite();
-  assert.equal((await api(`/api/invites/${id}/rsvp`, { method: "POST", body: { name: "Sanne", coming: true } })).status, 402, "no replies before paying");
+  assert.equal((await api(`/api/invites/${id}/rsvp`, { method: "POST", body: { name: "Sanne", coming: true } })).status, 402, "a preview takes no replies");
   await setPlan(id, "kaart:5");
   assert.equal((await api(`/api/invites/${id}/rsvp`, { method: "POST", body: { name: "Sanne", coming: true, count: 2, note: "vegetarisch" } })).status, 201);
   assert.equal((await api(`/api/invites/${id}/rsvp`, { method: "POST", body: { name: "Oma Ria", coming: false } })).status, 201);

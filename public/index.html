@@ -237,6 +237,9 @@ footer{border-top:1px solid var(--sh-line);padding-block:22px 36px;color:var(--s
 .radio label{display:flex;align-items:center;gap:10px;font-family:var(--f-serif);font-size:1rem;letter-spacing:0;text-transform:none;color:var(--ink)}
 .radio input{width:16px;height:16px;accent-color:var(--accent)}
 .rsvp-out{display:grid;gap:10px;text-align:center}
+/* an unpaid invitation is a preview: a diagonal "VOORBEELD" pattern over the whole page, and a small note */
+.preview-wm{position:fixed;inset:0;z-index:95;pointer-events:none;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='170'%3E%3Ctext x='120' y='92' text-anchor='middle' transform='rotate(-30 120 85)' font-family='Jost,Arial,sans-serif' font-size='22' letter-spacing='5' font-weight='600' fill='%23ffffff' stroke='%23000000' stroke-opacity='.35' stroke-width='.6'%3EVOORBEELD%3C/text%3E%3C/svg%3E");background-size:240px 170px}
+.preview-note{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:96;margin:0;width:max-content;max-width:calc(100% - 32px);text-align:center;background:rgba(20,22,21,.86);color:#F4EFE6;font:500 .82rem/1.4 Jost,system-ui,sans-serif;padding:8px 14px;border-radius:999px;pointer-events:none}
 .rsvp-out pre{white-space:pre-wrap;font-family:var(--f-serif);font-size:.95rem;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:12px;border-radius:10px;margin:0;text-align:left;color:var(--ink)}
 
 /* ornaments */
@@ -685,7 +688,7 @@ function bindSite(root, t, data, opts={}){
           out.innerHTML=`<p class="script" style="font-size:calc(1.8rem * var(--sc))">${ja?"Wat fijn!":"Jammer!"}</p><p>${ja?`Je antwoord is binnen. ${esc(data.f||"De organisator")} weet nu dat je komt.`:`Je antwoord is binnen. ${esc(data.f||"De organisator")} weet nu dat je er niet bij kunt zijn.`}</p>`;
           btn.textContent="Antwoord aanpassen"; btn.disabled=false;
           try{ localStorage.setItem("kaartpost-antwoord-"+opts.inviteId,"1"); }catch(_){}
-        }catch(err){ btn.disabled=false; out.innerHTML=`<p>${esc(err.message||"Versturen lukte niet.")} Probeer het nog een keer.</p>`; }
+        }catch(err){ btn.disabled=false; out.innerHTML=`<p>${esc(err.message||"Versturen lukte niet.")}${err.status===402?"":" Probeer het nog een keer."}</p>`; }
         return;
       }
       const msg = `Hoi ${data.f||""}! Dit is ${naam}. ` + (ja? `Ik kom graag${+n>1?` met ${n} personen`:""} naar ${data.h}.` : `Helaas kan ik er niet bij zijn op ${fmtLong(data.d)}.`) + (noot? ` Opmerking: ${noot}`:"");
@@ -891,7 +894,7 @@ function applyPrices(root,cfg){
 function pricingHTML(){ return `<p class="deal-banner" data-deal="banner" hidden></p><div class="plans price-wait">${PLANS.filter(p=>p.id).map(p=>`<div class="plan${p.id==="bruiloft"?" featured":""}"><p class="occ">${esc(p.name)}</p>${isPkg(p.id)?`<p class="deal" data-deal hidden></p>`:""}<p class="price" data-price="${p.id}">${p.price}<small> ${p.unit||"per uitnodiging"}</small></p>${isPkg(p.id)&&p.id!=="bruiloft"?`<p class="muted-s per-card" data-per-card="${p.id}"></p>`:""}<ul>${p.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`).join("")}</div>`; }
 /** One line about what this invitation has paid for, and the button to buy (more). */
 function planLine(id){ const P=planOf(id);
-  if(!P.id) return `<span><b>Nog niet betaald.</b> Ontwerpen en bekijken kan gewoon. Om te versturen kies je losse kaarten (${esc(PLANS[1].price)} per gast) of een pakket.</span><button class="btn small" type="button" data-plan>Kies kaarten of pakket</button>`;
+  if(!P.id) return `<span><b>Nog niet betaald.</b> Gasten zien nu een voorbeeld met watermerk. Om echt te versturen kies je losse kaarten (${esc(PLANS[1].price)} per gast) of een pakket.</span><button class="btn small" type="button" data-plan>Kies kaarten of pakket</button>`;
   if(P.cards) return `<span><b>${esc(P.name)}</b> actief: voor ${P.cards} ${P.cards===1?"gast":"gasten"}.</span><button class="back" type="button" data-plan>Kaarten bijkopen</button>`;
   return `<span><b>Pakket ${esc(P.name)}</b> is actief.</span>${P.id==="bruiloft"?"":`<button class="back" type="button" data-plan>Groter pakket</button>`}`; }
 /** ensureSaved(): saves the invitation if needed and resolves to {id, token}. Then we go to Mollie's payment page. */
@@ -1296,7 +1299,7 @@ function renderEditor(){
     try{ const {id,token}=await save(); const d=read(); guestUrl=linkFor(d); $("#share-link").value=guestUrl; refreshSend();
       const owner=`${location.origin}/beheer/${id}#sleutel=${token}`; $("#owner-link").value=owner; $("#owner-open").href=owner; $("#owner-box").hidden=false;
       $("#save-note").textContent="Bewaard. Wijzig je later nog iets, druk dan opnieuw op Versturen: de link blijft hetzelfde."+(lastMailed?` Je beheerlink is ook gemaild naar ${read()._mail}.`:"")
-        +(read().pl?"":" Je gasten kunnen de link openen zodra je kaarten of een pakket hebt gekozen.");
+        +(read().pl?"":" Tot je kaarten of een pakket kiest, zien gasten een voorbeeld met watermerk en kunnen ze nog niet reageren.");
       // nothing is free: the first time you send, you pick cards or a package
       if(!read().pl) openCheckout("kaart",save,""); }
     catch(err){ $("#save-note").textContent=(err.message||"Bewaren lukte niet.")+" Probeer het zo nog eens."; }
@@ -1380,9 +1383,10 @@ async function renderGuest(id){
     const data={...t.d,...invite.data,pl:invite.plan}; if(voor) data.a=voor;
     document.body.style.background=t.c.bgDeep; app.innerHTML=`<div id="inv"></div>`;
     mountInvite($("#inv"),t,data,{inviteId:invite.id,guestName:voor}); document.title="Post voor "+(data.a||"jou");
+    // not paid yet: guests can look, but it is a preview, with a watermark over everything
+    if(!invite.plan) document.body.insertAdjacentHTML("beforeend",`<div class="preview-wm" aria-hidden="true"></div><p class="preview-note" role="note">Voorbeeld. De afzender heeft deze uitnodiging nog niet verstuurd.</p>`);
   }catch(e){
-    app.innerHTML= e.status===402 ? message("Deze envelop is nog onderweg","De afzender heeft de uitnodiging nog niet verstuurd. Probeer het later nog eens.")
-      : e.status===404 ? message("Deze envelop bestaat niet (meer)","Controleer de link, of vraag de afzender om hem nog een keer te sturen.")
+    app.innerHTML= e.status===404 ? message("Deze envelop bestaat niet (meer)","Controleer de link, of vraag de afzender om hem nog een keer te sturen.")
       : message("De envelop kon niet worden opgehaald",e.message+" Probeer het over een momentje nog eens.");
   }
   scrollTo(0,0);

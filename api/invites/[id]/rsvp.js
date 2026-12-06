@@ -16,7 +16,7 @@ export default handle({
     if (rateLimited(`rsvp:${row.id}:${clientIp(req)}`, 10, 10 * 60 * 1000)) return fail(res, 429, "rate_limited", "Je hebt al een paar keer gereageerd. Probeer het later nog eens.");
     const reply = cleanRsvp(await readBody(req, 4000));
     const existing = await store().listRsvps(row.id);
-    if (!isPaid(row.plan)) return fail(res, 402, "not_active", "Deze uitnodiging is nog niet verstuurd.");
+    if (!isPaid(row.plan)) return fail(res, 402, "not_active", "Dit is nog een voorbeeld. Reageren kan zodra de afzender de uitnodiging echt verstuurt.");
     // one card is one guest: when every card has answered, the list is full
     if (existing.length >= Math.min(MAX_REPLIES, planOf(row.plan).guests)) return fail(res, 409, "full", "Er kunnen geen antwoorden meer bij. Laat het de afzender even persoonlijk weten.");
     await store().addRsvp({ id: newId(12), invite_id: row.id, ...reply });

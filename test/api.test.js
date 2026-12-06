@@ -24,17 +24,37 @@ const api = (path, { method = "GET", body, token, form } = {}) =>
 
 const sample = { theme: "salie", data: { h: "Eva & Daan", a: "familie", d: "2027-06-12", f: "Eva & Daan" } };
 async function newInvite() { const r = await api("/api/invites", { method: "POST", body: sample }); return { id: r.json.invite.id, token: r.json.editToken }; }
+/** stands in for a finished payment */
+const setPlan = (id, plan) => store().updateInvite(id, { plan });
+/** a fake Mollie: payments are created as asked and report `state.status` */
+function fakeMollie(id, state) {
+  const realFetch = globalThis.fetch, made = new Map();
+  let n = 0;
+  globalThis.fetch = async (url, init) => {
+    if (!String(url).startsWith("https://api.mollie.com/v2/payments")) return realFetch(url, init);
+    if (init?.method === "POST") { const p = JSON.parse(init.body), pid = "tr_fake" + ++n; made.set(pid, p); state.last = p;
+      return new Response(JSON.stringify({ id: pid, status: "open", metadata: p.metadata, amount: p.amount, _links: { checkout: { href: "https://www.mollie.com/checkout/test" } } }), { status: 201 }); }
+    const pid = String(url).split("/").pop(), p = made.get(pid);
+    return new Response(JSON.stringify({ id: pid, status: state.status, metadata: p?.metadata, amount: p?.amount }), { status: 200 });
+  };
+  return () => { globalThis.fetch = realFetch; };
+}
 
-test("creates an invitation and serves it publicly without the token", async () => {
+test("creates an invitation; guests can open it only once it is paid", async () => {
   const r = await api("/api/invites", { method: "POST", body: sample });
   assert.equal(r.status, 201);
   assert.match(r.json.invite.id, /^[0-9A-Za-z]{10}$/);
   assert.ok(r.json.editToken.length > 20);
-  const g = await api(`/api/invites/${r.json.invite.id}`);
+  assert.equal((await api(`/api/invites/${r.json.invite.id}`)).status, 402, "there is no free plan: not paid, not visible");
+  assert.equal((await api(`/api/invites/${r.json.invite.id}`, { token: r.json.editToken })).status, 200, "the maker can always see it");
+  assert.equal((await api(`/api/invites/${r.json.invite.id}`, { token: "wrong" })).status, 402);
+  const g = await api(`/api/invites/${r.json.invite.id}`, { token: r.json.editToken });
   assert.equal(g.status, 200);
   assert.equal(g.json.invite.data.h, "Eva & Daan");
   assert.equal(g.json.invite.plan, "");
   assert.equal(JSON.stringify(g.json).includes("token"), false);
+  await setPlan(r.json.invite.id, "kaart:5");
+  assert.equal((await api(`/api/invites/${r.json.invite.id}`)).status, 200);
 });
 
 test("rejects bad input", async () => {
@@ -57,6 +77,8 @@ test("only the owner can edit and read replies", async () => {
 
 test("guests reply without an account and the owner sees totals", async () => {
   const { id, token } = await newInvite();
+  assert.equal((await api(`/api/invites/${id}/rsvp`, { method: "POST", body: { name: "Sanne", coming: true } })).status, 402, "no replies before paying");
+  await setPlan(id, "kaart:5");
   assert.equal((await api(`/api/invites/${id}/rsvp`, { method: "POST", body: { name: "Sanne", coming: true, count: 2, note: "vegetarisch" } })).status, 201);
   assert.equal((await api(`/api/invites/${id}/rsvp`, { method: "POST", body: { name: "Oma Ria", coming: false } })).status, 201);
   assert.equal((await api(`/api/invites/${id}/rsvp`, { method: "POST", body: { name: "" } })).status, 400);
@@ -68,13 +90,43 @@ test("guests reply without an account and the owner sees totals", async () => {
   assert.equal(r.json.rsvps[1].count, 0);
 });
 
-test("the free plan lists the first 10 replies but counts all", async () => {
+test("single cards: one reply per card, and the owner sees them all", async () => {
   const { id, token } = await newInvite();
-  for (let i = 0; i < 12; i++) await store().addRsvp({ id: "r" + i, invite_id: id, name: "Gast " + i, coming: true, count: 1, note: "" });
+  await setPlan(id, "kaart:3");
+  for (const name of ["An", "Bo", "Cas"]) assert.equal((await api(`/api/invites/${id}/rsvp`, { method: "POST", body: { name, coming: true, count: 2 } })).status, 201);
+  assert.equal((await api(`/api/invites/${id}/rsvp`, { method: "POST", body: { name: "Dirk", coming: true } })).status, 409, "three cards, three replies");
   const r = await api(`/api/invites/${id}/rsvps`, { token });
-  assert.equal(r.json.rsvps.length, 10);
-  assert.equal(r.json.hidden, 2);
-  assert.equal(r.json.totals.people, 12);
+  assert.equal(r.json.rsvps.length, 3);
+  assert.equal(r.json.hidden, 0);
+  assert.equal(r.json.totals.people, 6);
+});
+
+test("buying cards adds them up, a repeated webhook counts once, and a package replaces them", async () => {
+  const { id, token } = await newInvite();
+  process.env.MOLLIE_API_KEY = "test_dummy";
+  const state = { status: "open" }, restore = fakeMollie(id, state);
+  const buy = (body) => api(`/api/invites/${id}/checkout`, { method: "POST", body, token });
+  const paid = async (pid) => { state.status = "paid"; await api("/api/mollie-webhook", { method: "POST", form: { id: pid } }); };
+  const plan = async () => (await api(`/api/invites/${id}`, { token })).json.invite.plan;
+  try {
+    assert.equal((await buy({ plan: "kaart", cards: 0 })).status, 400);
+    assert.equal((await buy({ plan: "kaart", cards: 501 })).status, 400);
+    assert.equal((await buy({ plan: "kaart", cards: 12 })).status, 201);
+    assert.equal(state.last.amount.value, "29.88", "12 x 2.49, no discount on single cards");
+    assert.equal(state.last.metadata.plan, "kaart:12");
+    await paid("tr_fake1"); await paid("tr_fake1");
+    assert.equal(await plan(), "kaart:12", "the second webhook call does not add 12 more");
+    state.status = "open";
+    assert.equal((await buy({ plan: "kaart", cards: 3 })).status, 201);
+    assert.equal(state.last.amount.value, "7.47");
+    await paid("tr_fake2");
+    assert.equal(await plan(), "kaart:15");
+    state.status = "open";
+    assert.equal((await buy({ plan: "feest" })).status, 201);
+    await paid("tr_fake3");
+    assert.equal(await plan(), "feest");
+    assert.equal((await buy({ plan: "kaart", cards: 5 })).status, 409, "no single cards on top of a package");
+  } finally { restore(); }
 });
 
 test("checkout is refused while payments are off", async () => {
@@ -92,7 +144,7 @@ test("a paid Mollie payment unlocks the plan, a forged webhook does not", async 
   globalThis.fetch = async (url, init) => {
     if (String(url).startsWith("https://api.mollie.com/v2/payments")) {
       const created = init?.method === "POST" ? JSON.parse(init.body) : null;
-      if (created) assert.equal(created.amount.value, "6.36", "Feestje with 20% discount");
+      if (created) assert.equal(created.amount.value, "47.96", "Feestje with 20% discount");
       return new Response(JSON.stringify({ id: "tr_test123", status, metadata: created?.metadata || { inviteId: id, plan: "feest" }, _links: { checkout: { href: "https://www.mollie.com/checkout/test" } } }), { status: 201 });
     }
     return realFetch(url, init);
@@ -103,7 +155,7 @@ test("a paid Mollie payment unlocks the plan, a forged webhook does not", async 
     assert.equal(c.json.checkoutUrl, "https://www.mollie.com/checkout/test");
     await api("/api/mollie-webhook", { method: "POST", form: { id: "tr_unknown" } });
     await api("/api/mollie-webhook", { method: "POST", form: { id: "tr_test123" } });
-    assert.equal((await api(`/api/invites/${id}`)).json.invite.plan, "", "not paid yet");
+    assert.equal((await api(`/api/invites/${id}`, { token })).json.invite.plan, "", "not paid yet");
     status = "paid";
     await api("/api/mollie-webhook", { method: "POST", form: { id: "tr_test123" } });
     assert.equal((await api(`/api/invites/${id}`)).json.invite.plan, "feest");
@@ -114,13 +166,14 @@ test("a paid Mollie payment unlocks the plan, a forged webhook does not", async 
 test("the discount is set on the server and is what Mollie charges", async () => {
   let c = (await api("/api/config")).json;
   assert.equal(c.discount, 20);
-  assert.deepEqual(c.prices.feest, { value: "6.36", was: "7.95", discount: 20 });
-  assert.equal(c.prices.groot.value, "11.96");
-  assert.equal(c.prices.bruiloft.value, "23.96");
+  assert.deepEqual(c.prices.feest, { value: "47.96", was: "59.95", discount: 20 });
+  assert.equal(c.prices.groot.value, "99.96");
+  assert.equal(c.prices.bruiloft.value, "179.96");
+  assert.deepEqual(c.prices.kaart, { value: "2.49", was: "2.49", discount: 0 });
   process.env.KORTING_PROCENT = "0";
   c = (await api("/api/config")).json;
   assert.equal(c.discount, 0);
-  assert.equal(c.prices.bruiloft.value, "29.95");
+  assert.equal(c.prices.bruiloft.value, "224.95");
   process.env.KORTING_PROCENT = "nonsense";
   assert.equal((await api("/api/config")).json.discount, 0, "a bad value switches the discount off rather than breaking prices");
 });
@@ -139,6 +192,6 @@ test("a payment for a different amount does not unlock the plan", async () => {
   try {
     assert.equal((await api(`/api/invites/${id}/checkout`, { method: "POST", body: { plan: "feest" }, token })).status, 201);
     await api("/api/mollie-webhook", { method: "POST", form: { id: "tr_cheap" } });
-    assert.equal((await api(`/api/invites/${id}`)).json.invite.plan, "");
+    assert.equal((await api(`/api/invites/${id}`, { token })).json.invite.plan, "");
   } finally { globalThis.fetch = realFetch; }
 });

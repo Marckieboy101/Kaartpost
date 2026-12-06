@@ -25,9 +25,11 @@ export default handle({
     if (!guests.length) return fail(res, 400, "no_guests", "Vul bij minstens één gast een geldig e-mailadres in.");
     if (guests.length > PER_CALL) return fail(res, 400, "too_many", `Verstuur maximaal ${PER_CALL} mails tegelijk.`);
     const plan = planOf(row.plan), used = row.emails_sent || 0, left = plan.guests - used;
-    if (guests.length > left) return fail(res, 402, "plan_limit", left > 0
-      ? `Met ${plan.name} kun je nog ${left} ${left === 1 ? "mail" : "mails"} versturen. Kies een groter pakket voor meer gasten.`
-      : `Met ${plan.name} heb je al het maximum van ${plan.guests} mails verstuurd. Kies een groter pakket voor meer gasten.`);
+    if (guests.length > left) return fail(res, 402, "plan_limit", !used && !plan.guests
+      ? "Kies eerst losse kaarten of een pakket, dan kun je de uitnodiging versturen."
+      : left > 0
+        ? `Je kunt nog ${left} ${left === 1 ? "mail" : "mails"} versturen. Koop extra kaarten of kies een pakket voor meer gasten.`
+        : `Je hebt al ${plan.guests} ${plan.guests === 1 ? "mail" : "mails"} verstuurd, evenveel als je kaarten. Koop extra kaarten of kies een pakket voor meer gasten.`);
     const base = baseUrl(req);
     const results = await sendMails(guests.map((g) => ({
       ...invitationMail({ invite: row, guestName: g.name, link: `${base}/u/${row.id}${g.name ? "?voor=" + encodeURIComponent(g.name) : ""}`, replyTo: row.owner_email || undefined }),

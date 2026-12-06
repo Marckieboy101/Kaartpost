@@ -5,7 +5,7 @@ import { store } from "../../_lib/store.js";
 
 /**
  * GET /api/invites/:id/rsvps (owner) — the reply list with totals.
- * The free plan shows the first `listLimit` replies; totals always count everyone.
+ * Shows the first `listLimit` replies (every plan now shows all); totals always count everyone.
  */
 export default handle({
   async GET(req, res) {

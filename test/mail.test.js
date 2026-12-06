@@ -2,7 +2,10 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import net from "node:net";
 import { createApp } from "../server.js";
-import { resetStore } from "../api/_lib/store.js";
+import { resetStore, store } from "../api/_lib/store.js";
+
+/** stands in for a finished payment */
+const setPlan = (id, plan) => store().updateInvite(id, { plan });
 
 process.env.DATA_FILE = ":memory:";
 delete process.env.SUPABASE_URL;
@@ -70,6 +73,7 @@ test("the maker gets the owner link by email, guests never see the address", asy
 
 test("every reply is emailed to the maker", async () => {
   const c = await api("/api/invites", { method: "POST", body: { ...sample, ownerEmail: "eva@voorbeeld.nl" } });
+  await setPlan(c.json.invite.id, "kaart:10");
   inbox = [];
   await api(`/api/invites/${c.json.invite.id}/rsvp`, { method: "POST", body: { name: "Sanne", coming: true, count: 2, note: "vegetarisch" } });
   assert.equal(inbox.length, 1);
@@ -82,6 +86,7 @@ test("every reply is emailed to the maker", async () => {
 test("guests get their own link by email, replies go to the maker", async () => {
   const c = await api("/api/invites", { method: "POST", body: { ...sample, ownerEmail: "eva@voorbeeld.nl" } });
   const { id } = c.json.invite, token = c.json.editToken;
+  await setPlan(id, "kaart:10");
   inbox = [];
   const r = await api(`/api/invites/${id}/send`, { method: "POST", token, body: { guests: [{ name: "Oma Ria", email: "ria@voorbeeld.nl" }, { name: "Niemand", email: "bestaatniet@voorbeeld.nl" }, { name: "Dubbel", email: "RIA@voorbeeld.nl" }] } });
   assert.equal(r.status, 200);
@@ -94,11 +99,15 @@ test("guests get their own link by email, replies go to the maker", async () => 
   assert.equal((await api(`/api/invites/${id}/send`, { method: "POST", body: { guests: [{ email: "x@y.nl" }] } })).status, 403);
 });
 
-test("the free plan emails at most 10 guests", async () => {
+test("nothing is emailed before paying, and never more mails than cards", async () => {
   const c = await api("/api/invites", { method: "POST", body: sample });
   const guests = Array.from({ length: 11 }, (_, i) => ({ name: "Gast " + i, email: `gast${i}@voorbeeld.nl` }));
-  const r = await api(`/api/invites/${c.json.invite.id}/send`, { method: "POST", token: c.json.editToken, body: { guests } });
-  assert.equal(r.status, 402);
+  const send = (g) => api(`/api/invites/${c.json.invite.id}/send`, { method: "POST", token: c.json.editToken, body: { guests: g } });
+  const unpaid = await send(guests.slice(0, 1));
+  assert.equal(unpaid.status, 402);
+  assert.match(unpaid.json.message, /Kies eerst losse kaarten of een pakket/);
+  await setPlan(c.json.invite.id, "kaart:10");
+  assert.equal((await send(guests)).status, 402, "11 guests, 10 cards");
   assert.equal(inbox.length, 0);
 });
 
@@ -106,6 +115,7 @@ test("without Gmail settings mail is off and nothing breaks", async () => {
   delete process.env.GMAIL_USER;
   const c = await api("/api/invites", { method: "POST", body: { ...sample, ownerEmail: "eva@voorbeeld.nl" } });
   assert.equal(c.status, 201);
+  await setPlan(c.json.invite.id, "feest");
   assert.equal(c.json.mailed, false);
   assert.equal((await api("/api/config")).json.mail, "off");
   assert.equal((await api(`/api/invites/${c.json.invite.id}/send`, { method: "POST", token: c.json.editToken, body: { guests: [{ email: "a@b.nl" }] } })).status, 503);

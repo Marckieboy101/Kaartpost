@@ -86,8 +86,16 @@ label{display:grid;gap:6px;font-size:.78rem;letter-spacing:.08em;text-transform:
 label .hint{text-transform:none;letter-spacing:0;font-size:.8rem;opacity:.8}
 input,textarea{width:100%;border:1px solid var(--sh-line);background:var(--sh-bg);border-radius:10px;padding:10px 12px;color:var(--sh-fg);font-size:1rem;text-transform:none;letter-spacing:0}
 textarea{min-height:96px;resize:vertical;line-height:1.45}
-.swatch-row{display:flex;gap:10px}
-.swatch-row input{width:48px;height:40px;padding:3px;border-radius:10px;cursor:pointer}
+.swatch-row{display:flex;flex-wrap:wrap;gap:10px}
+.sw{position:relative;display:block}
+.field{display:grid;gap:6px}
+.flabel{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--sh-muted)}
+.flabel .hint{text-transform:none;letter-spacing:0;font-size:.8rem;opacity:.8}
+.sw input{width:48px;height:40px;padding:3px;border-radius:10px;cursor:pointer}
+.sw-x{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;border:1px solid var(--sh-line);background:var(--sh-surface);color:var(--sh-fg);font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.sw-add{width:48px;height:40px;border-radius:10px;border:1px dashed var(--sh-line);background:transparent;color:var(--sh-muted);font-size:20px;line-height:1;cursor:pointer;padding:0}
+.sw-add:hover,.sw-x:hover{border-color:var(--sh-gold);color:var(--sh-gold)}
+.sw.off input,.sw.off .sw-x,.sw:not(.off) .sw-add{display:none}
 .checks{display:flex;flex-wrap:wrap;gap:8px 18px}
 .checks label{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--sh-fg)}
 .checks input{width:18px;height:18px;accent-color:var(--sh-gold)}
@@ -835,7 +843,8 @@ async function api(path,{method="GET",body,token}={}){
 let CONFIG=null;
 const config=()=>CONFIG||(CONFIG=api("/api/config").catch(()=>({payments:"off",storage:"none"})));
 // Only the fields the server stores; the plan is set by the server after payment.
-const toServer=d=>{ const o={}; FIELDS.forEach(k=>{ if(d[k]!=null&&d[k]!=="") o[k]=String(d[k]); }); return o; };
+// k (dress code colours) is kept even when empty: no colours is a choice, not a missing value that falls back to the template's
+const toServer=d=>{ const o={}; FIELDS.forEach(k=>{ if(d[k]!=null&&(d[k]!==""||k==="k")) o[k]=String(d[k]); }); return o; };
 // Invitations made on this device, with the secret edit token. The token never leaves this browser except to Kaartpost itself.
 let mine={}; try{ mine=JSON.parse(localStorage.getItem("kaartpost-mijn")||"{}")||{}; }catch(e){ mine={}; }
 const saveMine=()=>{ try{ localStorage.setItem("kaartpost-mijn",JSON.stringify(mine)); }catch(e){} };
@@ -1119,7 +1128,8 @@ function renderEditor(){
   const t=byId(current.tid), data=draftFor(t);
   const f=(id,label,type="text",hint="")=>`<label for="f-${id}">${label}${hint?` <span class="hint">${hint}</span>`:""}<input id="f-${id}" type="${type}" value="${esc(data[id])}"></label>`;
   const ta=(id,label,hint="",rows=4)=>`<label for="f-${id}">${label}${hint?` <span class="hint">${hint}</span>`:""}<textarea id="f-${id}" rows="${rows}">${esc(data[id])}</textarea></label>`;
-  const cols=String(data.k||"").split(","); while(cols.length<4) cols.push("#ffffff");
+  // dress code colours are optional: up to four, each can be removed (×) or added (+)
+  const cols=String(data.k||"").split(",").map(c=>c.trim()).filter(c=>/^#[0-9a-f]{6}$/i.test(c)).slice(0,4);
   app.innerHTML=shell(`
     <section class="wrap editor">
       <div>
@@ -1137,7 +1147,8 @@ function renderEditor(){
           <fieldset><legend>Locatie</legend>${f("v","Naam van de plek")}${f("l","Adres")}</fieldset>
           <fieldset><legend>Programma</legend>${ta("p","Eén onderdeel per regel","begin met de tijd, zoals 14:00 Ceremonie",5)}</fieldset>
           <fieldset><legend>Dresscode</legend>${ta("c","Tekst","",2)}
-            <label>Kleuren<div class="swatch-row">${cols.slice(0,4).map((c,i)=>`<input type="color" id="f-k${i}" value="${esc(c.trim())}" aria-label="Kleur ${i+1}">`).join("")}</div></label></fieldset>
+            <div class="field"><span class="flabel">Kleuren <span class="hint">optioneel, kies er geen, één of meer</span></span><div class="swatch-row">${[0,1,2,3].map(i=>{ const c=cols[i];
+              return `<span class="sw${c?"":" off"}"><input type="color" id="f-k${i}" value="${esc(c||"#ffffff")}" aria-label="Kleur ${i+1}"><button type="button" class="sw-x" data-kx="${i}" aria-label="Kleur ${i+1} weghalen">×</button><button type="button" class="sw-add" data-ka="${i}" aria-label="Kleur toevoegen">+</button></span>`; }).join("")}</div></div></fieldset>
           <fieldset><legend>Cadeautip</legend>${ta("w","Tekst","",3)}</fieldset>
           <fieldset><legend>Aanmelden</legend>
             ${f("r","Reageren vóór")}
@@ -1199,13 +1210,17 @@ function renderEditor(){
   $("[data-home2]",app).addEventListener("click",()=>{ renderGallery(); scrollTo(0,0); });
   app.querySelectorAll("[data-sw]").forEach(b=>b.addEventListener("click",()=>{ current.tid=b.dataset.sw; renderEditor(); }));
   const read=()=>{ const d={}; FIELDS.forEach(k=>{ const el=$("#f-"+k); if(el) d[k]=el.value; });
-    d.k=[0,1,2,3].map(i=>$("#f-k"+i).value).join(","); d.s=SECTIONS.map(([k])=>$("#s-"+k).checked?k:"").join(""); d.pl=(drafts[t.id]||{}).pl||""; d._id=(drafts[t.id]||{})._id||""; d._mail=($("#f-mail")?.value||"").trim(); return d; };
+    d.k=[0,1,2,3].filter(i=>!$("#f-k"+i).closest(".sw").classList.contains("off")).map(i=>$("#f-k"+i).value).join(","); d.s=SECTIONS.map(([k])=>$("#s-"+k).checked?k:"").join(""); d.pl=(drafts[t.id]||{}).pl||""; d._id=(drafts[t.id]||{})._id||""; d._mail=($("#f-mail")?.value||"").trim(); return d; };
   config().then(c=>{ if(c.mail==="gmail") app.querySelectorAll("[data-mail-only]").forEach(x=>x.hidden=false); });
   let tmr=0;
   $("#form").addEventListener("input",()=>{ clearTimeout(tmr); tmr=setTimeout(()=>{
     const d=read(); drafts[t.id]=d; saveDrafts();
     const sc=$(".phone-inner",$("#preview")), top=sc.scrollTop; sc.innerHTML=siteHTML(t,d); sc.scrollTop=top; bindSite(sc,t,d); $("#share").hidden=true; $("#export").hidden=true; },120); });
   $("#form").addEventListener("submit",e=>e.preventDefault());
+  // remove (×) or add (+) a dress code colour; adding opens the colour picker straight away
+  app.querySelectorAll("[data-kx],[data-ka]").forEach(b=>b.addEventListener("click",()=>{ const sw=b.closest(".sw"), add=b.hasAttribute("data-ka");
+    sw.classList.toggle("off",!add); $("#form").dispatchEvent(new Event("input"));
+    const inp=$("input",sw); if(add){ inp.focus(); try{ inp.showPicker?.(); }catch(e){} } else $(".sw-add",sw).focus(); }));
   $("[data-reset]",app).addEventListener("click",()=>{ const {pl,_id}=drafts[t.id]||{}; delete drafts[t.id]; if(pl||_id) drafts[t.id]={pl,_id}; saveDrafts(); renderEditor(); });
   // Save to the server: a new invitation the first time, an update after that.
   let lastMailed=false;

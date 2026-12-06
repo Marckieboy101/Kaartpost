@@ -47,21 +47,23 @@ button,input,textarea,select{font:inherit;color:inherit}
 .sec-head h2{font-family:var(--f-display);font-weight:400;font-size:2.2rem;margin:0}
 .sec-head span{color:var(--sh-muted);font-size:.95rem}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding-bottom:64px}
-.tile{background:var(--sh-surface);border:1px solid var(--sh-line);border-radius:18px;padding:0 0 20px;display:flex;flex-direction:column;cursor:pointer;text-align:left;overflow:hidden;transition:transform .25s, border-color .25s}
+.tile{background:var(--sh-surface);border:1px solid var(--sh-line);border-radius:18px;padding:0 0 28px;display:flex;flex-direction:column;cursor:pointer;text-align:left;overflow:hidden;transition:transform .25s, border-color .25s}
 .tile:hover{transform:translateY(-4px);border-color:var(--sh-gold)}
 .tile-stage{display:grid;place-items:center;padding:26px 0 22px}
-.tile-body{padding:0 20px;display:grid;gap:4px}
+.tile-body{padding:26px 26px 0;display:grid;gap:10px}
 .tile h3{font-family:var(--f-display);font-weight:500;font-size:1.55rem;margin:0;line-height:1.1}
 .tile .occ{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sh-gold)}
-.tile p{margin:4px 0 0;color:var(--sh-muted);font-size:.93rem;font-weight:300}
-.tile-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding:0 20px}
-.chip{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--sh-line);border-radius:999px;padding:4px 10px;color:var(--sh-muted)}
+.tile p{margin:2px 0 0;color:var(--sh-muted);font-size:.93rem;font-weight:300;line-height:1.6}
+.tile-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 16px;margin-top:24px;padding:0 26px}
+.chip{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--sh-line);border-radius:999px;padding:6px 12px;color:var(--sh-muted)}
 .tile-cta{font-size:.9rem;color:var(--sh-gold)}
 
 /* phone mockup */
 .phone{--s:1;width:calc(390px * var(--s) + 2 * var(--bz));height:calc(780px * var(--s) + 2 * var(--bz));--bz:calc(12px * max(var(--s), .6));border-radius:calc(54px * var(--s) + var(--bz));background:#0D0F0E;padding:var(--bz);box-shadow:0 0 0 1px #3c443e, 0 40px 80px -30px rgba(0,0,0,.8);position:relative;flex:none;max-width:100%}
 .phone-screen{width:100%;height:100%;border-radius:calc(54px * var(--s));overflow:hidden;position:relative;background:#000}
 .phone-inner{width:390px;height:780px;transform:scale(var(--s));transform-origin:0 0;overflow:hidden;--vh:780px}
+/* inside a phone the invitation always fills the whole screen, whatever the real viewport is */
+.phone-inner>.site{--vh:780px;min-height:100%}
 .phone.live{--s:1}
 .phone.live .phone-inner{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 .phone.live .phone-inner::-webkit-scrollbar{display:none}

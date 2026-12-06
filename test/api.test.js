@@ -13,7 +13,7 @@ before(async () => {
   base = `http://127.0.0.1:${server.address().port}`;
 });
 after(() => server.close());
-beforeEach(() => { resetStore(); delete process.env.MOLLIE_API_KEY; });
+beforeEach(() => { resetStore(); delete process.env.MOLLIE_API_KEY; delete process.env.KORTING_PROCENT; });
 
 const api = (path, { method = "GET", body, token, form } = {}) =>
   fetch(base + path, {
@@ -92,7 +92,7 @@ test("a paid Mollie payment unlocks the plan, a forged webhook does not", async 
   globalThis.fetch = async (url, init) => {
     if (String(url).startsWith("https://api.mollie.com/v2/payments")) {
       const created = init?.method === "POST" ? JSON.parse(init.body) : null;
-      if (created) assert.equal(created.amount.value, "7.95");
+      if (created) assert.equal(created.amount.value, "6.36", "Feestje with 20% discount");
       return new Response(JSON.stringify({ id: "tr_test123", status, metadata: created?.metadata || { inviteId: id, plan: "feest" }, _links: { checkout: { href: "https://www.mollie.com/checkout/test" } } }), { status: 201 });
     }
     return realFetch(url, init);
@@ -108,5 +108,37 @@ test("a paid Mollie payment unlocks the plan, a forged webhook does not", async 
     await api("/api/mollie-webhook", { method: "POST", form: { id: "tr_test123" } });
     assert.equal((await api(`/api/invites/${id}`)).json.invite.plan, "feest");
     assert.equal((await api(`/api/invites/${id}/checkout`, { method: "POST", body: { plan: "feest" }, token })).status, 409);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test("the discount is set on the server and is what Mollie charges", async () => {
+  let c = (await api("/api/config")).json;
+  assert.equal(c.discount, 20);
+  assert.deepEqual(c.prices.feest, { value: "6.36", was: "7.95", discount: 20 });
+  assert.equal(c.prices.groot.value, "11.96");
+  assert.equal(c.prices.bruiloft.value, "23.96");
+  process.env.KORTING_PROCENT = "0";
+  c = (await api("/api/config")).json;
+  assert.equal(c.discount, 0);
+  assert.equal(c.prices.bruiloft.value, "29.95");
+  process.env.KORTING_PROCENT = "nonsense";
+  assert.equal((await api("/api/config")).json.discount, 0, "a bad value switches the discount off rather than breaking prices");
+});
+
+test("a payment for a different amount does not unlock the plan", async () => {
+  const { id, token } = await newInvite();
+  process.env.MOLLIE_API_KEY = "test_dummy";
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).startsWith("https://api.mollie.com/v2/payments")) {
+      const created = init?.method === "POST" ? JSON.parse(init.body) : null;
+      return new Response(JSON.stringify({ id: "tr_cheap", status: "paid", amount: { value: created ? created.amount.value : "0.01", currency: "EUR" }, metadata: { inviteId: id, plan: "feest" }, _links: { checkout: { href: "https://www.mollie.com/checkout/test" } } }), { status: 201 });
+    }
+    return realFetch(url, init);
+  };
+  try {
+    assert.equal((await api(`/api/invites/${id}/checkout`, { method: "POST", body: { plan: "feest" }, token })).status, 201);
+    await api("/api/mollie-webhook", { method: "POST", form: { id: "tr_cheap" } });
+    assert.equal((await api(`/api/invites/${id}`)).json.invite.plan, "");
   } finally { globalThis.fetch = realFetch; }
 });

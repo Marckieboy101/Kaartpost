@@ -74,6 +74,7 @@ export function handle(methods) {
     if (!fn) { res.setHeader("Allow", Object.keys(methods).join(", ")); return fail(res, 405, "method_not_allowed", "Deze actie wordt niet ondersteund."); }
     try { await fn(req, res); }
     catch (e) {
+      if (e && e.publicMessage) { console.error(e.message); return fail(res, e.status || 500, e.code || "server_error", e.publicMessage); }
       if (e && e.status) return fail(res, e.status, e.message, e.message === "too_large" ? "Het verzoek is te groot." : "Het verzoek klopt niet.");
       console.error(e);
       fail(res, 500, "server_error", "Er ging iets mis op de server. Probeer het zo nog eens.");

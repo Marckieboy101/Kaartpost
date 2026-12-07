@@ -33,6 +33,8 @@ function localStore(file) {
     async createPayment(row) { const d = await load(); d.payments[row.id] = { ...row, created_at: now() }; await save(); return d.payments[row.id]; },
     async getPayment(id) { const d = await load(); return d.payments[id] || null; },
     async updatePayment(id, patch) { const d = await load(); if (!d.payments[id]) return null; Object.assign(d.payments[id], patch); await save(); return d.payments[id]; },
+    async claimPaid(id) { const d = await load(); const p = d.payments[id]; if (!p || p.status === "paid") return false; p.status = "paid"; await save(); return true; },
+    async listPayments(inviteId) { const d = await load(); return Object.values(d.payments).filter((p) => p.invite_id === inviteId).sort((a, b) => b.created_at.localeCompare(a.created_at)); },
   };
 }
 
@@ -60,7 +62,15 @@ function supabaseStore(url, key) {
     async createPayment(row) { return one(await call("POST", "payments", row)); },
     async getPayment(id) { return one(await call("GET", `payments?id=eq.${q(id)}&select=*`)); },
     async updatePayment(id, patch) { return one(await call("PATCH", `payments?id=eq.${q(id)}`, patch)); },
+    /** Sets status to paid only if it was not paid yet; true when this call made the change. */
+    async claimPaid(id) { const rows = await call("PATCH", `payments?id=eq.${q(id)}&status=neq.paid`, { status: "paid" }); return Array.isArray(rows) && rows.length > 0; },
+    async listPayments(inviteId) { return await call("GET", `payments?invite_id=eq.${q(inviteId)}&select=*&order=created_at.desc&limit=20`); },
   };
+}
+
+function missingStore() {
+  const no = async () => { throw Object.assign(new Error("Supabase is not configured"), { status: 503, code: "no_database", publicMessage: "De database van Kaartpost is nog niet ingesteld. Probeer het later nog eens." }); };
+  return { kind: "missing", createInvite: no, getInvite: no, updateInvite: no, addRsvp: no, listRsvps: no, createPayment: no, getPayment: no, updatePayment: no, claimPaid: no, listPayments: no };
 }
 
 let instance = null;
@@ -69,6 +79,8 @@ export function store() {
   const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DATA_FILE } = process.env;
   instance = SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
     ? supabaseStore(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+    // on Vercel a local file cannot be kept (each request may run elsewhere), so without Supabase say so clearly
+    : process.env.VERCEL && !DATA_FILE ? missingStore()
     : localStore(DATA_FILE || path.join(process.cwd(), ".data", "db.json"));
   return instance;
 }

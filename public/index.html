@@ -1402,8 +1402,10 @@ async function renderOwner(id){
   document.title="Antwoorden · Kaartpost";
   if(!token){ app.innerHTML=shell(message("Je beheerlink is nodig","Open de beheerlink die je kreeg toen je je uitnodiging verstuurde. Die bevat je persoonlijke sleutel.")); bindShell(); return; }
   app.innerHTML=shell(`<section class="wrap dash"><p class="muted-s">Antwoorden ophalen…</p></section>`); bindShell();
-  let tries=0;
+  let tries=0, settled=false;
   const load=async()=>{
+    // back from Mollie: ask the server to check the payment with Mollie itself, so we do not depend on the webhook alone
+    if(paidReturn&&!settled) await api(`/api/invites/${encodeURIComponent(id)}/checkout`,{token}).catch(()=>{});
     const cfg=await config(); let r; try{ r=await api(`/api/invites/${encodeURIComponent(id)}/rsvps`,{token}); }
     catch(e){ $(".dash",app).innerHTML= e.status===403? `<p>Deze beheerlink klopt niet. Gebruik de link die je kreeg bij het versturen.</p>` : e.status===404? `<p>Deze uitnodiging bestaat niet (meer).</p>` : `<p>${esc(e.message)}</p>`; return; }
     const {invite,rsvps,hidden,totals}=r, t=byId(invite.theme), P=planOf(invite.plan), d={...t.d,...invite.data};
@@ -1411,7 +1413,7 @@ async function renderOwner(id){
     const guestUrl=`${location.origin}/u/${invite.id}`;
     // after paying, wait until the plan has changed (a top-up of cards changes "kaart:10" into "kaart:25")
     let before=""; try{ before=sessionStorage.getItem("kp-voor-betaling:"+invite.id)??""; }catch(e){}
-    const confirmed=invite.plan&&invite.plan!==before, waiting=paidReturn&&!confirmed&&tries<8;
+    const confirmed=invite.plan&&invite.plan!==before, waiting=paidReturn&&!confirmed&&tries<12; if(confirmed) settled=true;
     if(confirmed) try{ sessionStorage.removeItem("kp-voor-betaling:"+invite.id); }catch(e){}
     $(".dash",app).innerHTML=`
       <div class="dash-head"><div><p class="kicker">${esc(t.name)} · ${fmtLong(d.d)||"geen datum"}</p><h1>${esc(d.h)}</h1></div>

@@ -190,3 +190,43 @@ test("a payment for a different amount does not unlock the plan", async () => {
     assert.equal((await api(`/api/invites/${id}`, { token })).json.invite.plan, "");
   } finally { globalThis.fetch = realFetch; }
 });
+
+test("after paying, the owner's page confirms the payment with Mollie even without a webhook", async () => {
+  const { id, token } = await newInvite();
+  process.env.MOLLIE_API_KEY = "test_dummy";
+  const state = { status: "open" }, restore = fakeMollie(id, state);
+  try {
+    assert.equal((await api(`/api/invites/${id}/checkout`, { method: "POST", body: { plan: "kaart", cards: 12 }, token })).status, 201);
+    assert.equal((await api(`/api/invites/${id}/checkout`, { token })).json.plan, "", "still open at Mollie");
+    assert.equal((await api(`/api/invites/${id}/checkout`)).status, 403, "only the owner");
+    state.status = "paid";
+    assert.equal((await api(`/api/invites/${id}/checkout`, { token })).json.plan, "kaart:12");
+    await api("/api/mollie-webhook", { method: "POST", form: { id: "tr_fake1" } });
+    assert.equal((await api(`/api/invites/${id}/checkout`, { token })).json.plan, "kaart:12", "the late webhook does not count it again");
+  } finally { restore(); }
+});
+
+test("a refused Mollie payment gives a clear message", async () => {
+  const { id, token } = await newInvite();
+  process.env.MOLLIE_API_KEY = "test_dummy";
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => String(url).startsWith("https://api.mollie.com")
+    ? new Response(JSON.stringify({ status: 422, title: "Unprocessable Entity", detail: "The payment method is not enabled in your website profile" }), { status: 422 })
+    : realFetch(url, init);
+  try {
+    const r = await api(`/api/invites/${id}/checkout`, { method: "POST", body: { plan: "feest", method: "applepay" }, token });
+    assert.equal(r.status, 502);
+    assert.match(r.json.message, /betaalmethode staat nog niet aan/);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test("on Vercel without Supabase the site says the database is missing", async () => {
+  const saved = process.env.DATA_FILE;
+  process.env.VERCEL = "1"; delete process.env.DATA_FILE; resetStore();
+  try {
+    const r = await api("/api/invites", { method: "POST", body: sample });
+    assert.equal(r.status, 503);
+    assert.match(r.json.message, /database/);
+    assert.equal((await api("/api/config")).json.storage, "missing");
+  } finally { delete process.env.VERCEL; process.env.DATA_FILE = saved; resetStore(); }
+});

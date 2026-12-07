@@ -7,7 +7,7 @@ create table if not exists invites (
   token_hash  text not null,            -- sha-256 of the owner's edit token; the token itself is never stored
   theme       text not null,
   data        jsonb not null,
-  plan        text not null default '', -- '', 'feest', 'groot' or 'bruiloft'; set only by the payment webhook
+  plan        text not null default '', -- '' (not paid yet), 'kaart:<number>' (single cards), 'feest', 'groot' or 'bruiloft'; set only by the payment webhook
   owner_email text not null default '', -- optional; gets the owner link and a note on every reply. Never shown to guests
   emails_sent integer not null default 0, -- invitations emailed from the site, capped by the plan
   created_at  timestamptz not null default now(),

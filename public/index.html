@@ -125,6 +125,11 @@ textarea{min-height:96px;resize:vertical;line-height:1.45}
 .plan .occ{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sh-gold);margin:0}
 .plan .price{font-family:var(--f-display);font-size:2.4rem;line-height:1;margin:4px 0 6px}
 .plan .price small{font-family:var(--f-ui);font-size:.8rem;color:var(--sh-muted)}
+.price s,.pick-row em s{font-size:.55em;color:var(--sh-muted);text-decoration-thickness:1.5px;margin-right:.15em;vertical-align:.25em}
+.deal{justify-self:start;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#1B201D;background:var(--sh-gold);border-radius:999px;padding:4px 10px;margin:0}
+.deal-banner{display:inline-block;margin:0 0 14px;font-weight:600;color:var(--sh-gold);border:1px solid var(--sh-gold);border-radius:999px;padding:6px 14px;font-size:.9rem}
+.plans.price-wait .price{visibility:hidden}
+.pick-row em s{font-size:.7em;vertical-align:.1em}
 .plan ul{margin:0;padding-left:18px;color:var(--sh-muted);font-size:.93rem;display:grid;gap:4px}
 .fine{color:var(--sh-muted);font-size:.85rem;margin:16px 0 64px}
 .planbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding:12px 16px;border:1px dashed var(--sh-gold);border-radius:14px;font-size:.95rem}
@@ -137,6 +142,12 @@ textarea{min-height:96px;resize:vertical;line-height:1.45}
 .pick{display:grid;gap:8px}
 .pick-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;border:1px solid var(--sh-line);border-radius:12px;padding:10px 12px;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--sh-fg);font-size:.95rem}
 .pick-row:has(input:checked){border-color:var(--sh-gold)}
+.pick-row em small{font-style:normal;font-size:.75em;color:var(--sh-muted)}
+.qty{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.95rem}
+.qty-ctl{display:flex;align-items:center;gap:6px}
+.qty-ctl input{width:72px;text-align:center;padding:8px}
+.qty-ctl .mini{min-width:38px;font-size:1.1rem}
+.plan .per-card{margin:-4px 0 4px}
 .pick-row input{accent-color:var(--sh-gold);width:18px;height:18px}
 .pick-row span{display:grid}
 .pick-row small{color:var(--sh-muted);font-size:.8rem}
@@ -146,7 +157,6 @@ textarea{min-height:96px;resize:vertical;line-height:1.45}
 select{width:100%;border:1px solid var(--sh-line);background:var(--sh-bg);border-radius:10px;padding:10px 12px;color:var(--sh-fg);font-size:1rem;text-transform:none;letter-spacing:0}
 .muted-s{color:var(--sh-muted);font-size:.9rem;margin:0}
 .pay-wait{margin:10px 0;color:var(--sh-muted)}
-.site .wm{font-family:var(--f-caps);text-transform:uppercase;letter-spacing:.2em;font-size:.6rem;opacity:.6;margin:0;padding:0 0 26px}
 @media (max-width:980px){ .plans{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:620px){ .plans{grid-template-columns:minmax(0,1fr)} .topnav{gap:14px} }
 footer{border-top:1px solid var(--sh-line);padding-block:22px 36px;color:var(--sh-muted);font-size:.85rem;font-weight:300}
@@ -227,6 +237,9 @@ footer{border-top:1px solid var(--sh-line);padding-block:22px 36px;color:var(--s
 .radio label{display:flex;align-items:center;gap:10px;font-family:var(--f-serif);font-size:1rem;letter-spacing:0;text-transform:none;color:var(--ink)}
 .radio input{width:16px;height:16px;accent-color:var(--accent)}
 .rsvp-out{display:grid;gap:10px;text-align:center}
+/* an unpaid invitation is a preview: a diagonal "VOORBEELD" pattern over the whole page, and a small note */
+.preview-wm{position:fixed;inset:0;z-index:95;pointer-events:none;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='170'%3E%3Ctext x='120' y='92' text-anchor='middle' transform='rotate(-30 120 85)' font-family='Jost,Arial,sans-serif' font-size='22' letter-spacing='5' font-weight='600' fill='%23ffffff' stroke='%23000000' stroke-opacity='.35' stroke-width='.6'%3EVOORBEELD%3C/text%3E%3C/svg%3E");background-size:240px 170px}
+.preview-note{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:96;margin:0;width:max-content;max-width:calc(100% - 32px);text-align:center;background:rgba(20,22,21,.86);color:#F4EFE6;font:500 .82rem/1.4 Jost,system-ui,sans-serif;padding:8px 14px;border-radius:999px;pointer-events:none}
 .rsvp-out pre{white-space:pre-wrap;font-family:var(--f-serif);font-size:.95rem;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:12px;border-radius:10px;margin:0;text-align:left;color:var(--ink)}
 
 /* ornaments */
@@ -659,7 +672,6 @@ function siteHTML(t, data, {heroOnly=false}={}){
       </form></div></section>`;
   h += `<section class="sec rv" style="padding-bottom:84px"><div class="stack">${t.orn==="botanical"||t.orn==="lace"?WREATH:sepr(t)}<p class="script" style="font-size:calc(2.2rem * var(--sc))">Tot dan!</p>
       <p class="script names" style="font-size:calc(3rem * var(--sc))!important;color:var(--accent)">${esc(data.f)}</p><p class="caps date" style="opacity:.8">${fmtDots(data.d)}</p></div></section>`;
-  if(!data.pl) h += `<p class="wm">Gemaakt met Kaartpost</p>`;
   return h + `</div>`;
 }
 
@@ -676,7 +688,7 @@ function bindSite(root, t, data, opts={}){
           out.innerHTML=`<p class="script" style="font-size:calc(1.8rem * var(--sc))">${ja?"Wat fijn!":"Jammer!"}</p><p>${ja?`Je antwoord is binnen. ${esc(data.f||"De organisator")} weet nu dat je komt.`:`Je antwoord is binnen. ${esc(data.f||"De organisator")} weet nu dat je er niet bij kunt zijn.`}</p>`;
           btn.textContent="Antwoord aanpassen"; btn.disabled=false;
           try{ localStorage.setItem("kaartpost-antwoord-"+opts.inviteId,"1"); }catch(_){}
-        }catch(err){ btn.disabled=false; out.innerHTML=`<p>${esc(err.message||"Versturen lukte niet.")} Probeer het nog een keer.</p>`; }
+        }catch(err){ btn.disabled=false; out.innerHTML=`<p>${esc(err.message||"Versturen lukte niet.")}${err.status===402?"":" Probeer het nog een keer."}</p>`; }
         return;
       }
       const msg = `Hoi ${data.f||""}! Dit is ${naam}. ` + (ja? `Ik kom graag${+n>1?` met ${n} personen`:""} naar ${data.h}.` : `Helaas kan ik er niet bij zijn op ${fmtLong(data.d)}.`) + (noot? ` Opmerking: ${noot}`:"");
@@ -851,37 +863,79 @@ const saveMine=()=>{ try{ localStorage.setItem("kaartpost-mijn",JSON.stringify(m
 function remember(id,token,inv){ mine[id]={...(mine[id]||{}),token,theme:inv?.theme||mine[id]?.theme,title:inv?.data?.h||mine[id]?.title||"",date:inv?.data?.d||mine[id]?.date||"",plan:inv?.plan??mine[id]?.plan??"",saved:new Date().toISOString()}; saveMine(); }
 
 /* ---------- plans and checkout (Mollie) ---------- */
+// There is no free plan: you pay per card (one card is one guest) or for a package. The server decides the prices; these are what the page shows before it hears from the server.
+const CARD_PRICE=2.49, MAX_CARDS=500;
 const PLANS=[
-  {id:"",name:"Proef",price:"Gratis",gasten:10,lines:["Alle ontwerpen en animaties","Tot 10 persoonlijke links","Antwoordenlijst tot 10 gasten","Met watermerk \"Gemaakt met Kaartpost\""]},
-  {id:"feest",name:"Feestje",price:"€7,95",gasten:50,lines:["Tot 50 gasten","Geen watermerk","Volledige antwoordenlijst","Export als afbeelding"]},
-  {id:"groot",name:"Groot feest",price:"€14,95",gasten:150,lines:["Tot 150 gasten","Alles van Feestje","Herinnering voor wie nog niet reageerde (binnenkort)"]},
-  {id:"bruiloft",name:"Bruiloft",price:"€29,95",gasten:Infinity,lines:["Onbeperkt gasten","Save-the-date en bedankkaart (binnenkort)","Eigen foto's en muziek (binnenkort)","12 maanden online"]},
+  {id:"",name:"Nog niet betaald",price:"",gasten:0,lines:[]},
+  {id:"kaart",name:"Per kaart",price:"€2,49",unit:"per kaart",gasten:0,lines:["Betaal alleen voor de gasten die je uitnodigt","Alle ontwerpen en animaties","Volledige antwoordenlijst","Later altijd kaarten bijkopen"]},
+  {id:"feest",name:"Feestje",price:"€59,95",gasten:50,lines:["Tot 50 gasten","Alle ontwerpen en animaties","Volledige antwoordenlijst","Export als afbeelding"]},
+  {id:"groot",name:"Groot feest",price:"€124,95",gasten:150,lines:["Tot 150 gasten","Alles van Feestje","Herinnering voor wie nog niet reageerde (binnenkort)"]},
+  {id:"bruiloft",name:"Bruiloft",price:"€224,95",gasten:Infinity,lines:["Onbeperkt gasten","Save-the-date en bedankkaart (binnenkort)","Eigen foto's en muziek (binnenkort)","12 maanden online"]},
 ];
-const planOf=id=>PLANS.find(p=>p.id===(id||""))||PLANS[0];
-const planRank=id=>PLANS.indexOf(planOf(id));
-const nextPlan=id=>PLANS[Math.min(PLANS.length-1,planRank(id)+1)].id;
-function pricingHTML(){ return `<div class="plans">${PLANS.map(p=>`<div class="plan${p.id==="bruiloft"?" featured":""}"><p class="occ">${esc(p.name)}</p><p class="price">${p.price}${p.id?`<small> per uitnodiging</small>`:""}</p><ul>${p.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`).join("")}</div>`; }
+const cardsIn=id=>{ const m=/^kaart:(\d+)$/.exec(String(id||"")); return m?Number(m[1]):0; };
+/** "kaart:12" is 12 single cards; a package id is that package; "" is not paid yet. */
+const planOf=id=>{ const n=cardsIn(id); if(n) return {...PLANS[1],id:"kaart",cards:n,gasten:n,name:`${n} ${n===1?"losse kaart":"losse kaarten"}`};
+  return PLANS.find(p=>p.id===(id||""))||PLANS[0]; };
+const isPkg=id=>["feest","groot","bruiloft"].includes(id);
+/** what to suggest next: single cards while you have no package, else the next bigger package */
+const nextPlan=id=>isPkg(id)?(id==="feest"?"groot":"bruiloft"):"kaart";
+const euro=v=>"€"+Number(v).toFixed(2).replace(".",",");
+/** A plan's price as the server sets it (the discount lives only on the server): the normal price struck through, then what you pay. */
+function priceTag(p,cfg){ const pr=cfg?.prices?.[p.id];
+  if(!pr) return esc(p.price); return pr.discount&&pr.value!==pr.was ? `<s>${euro(pr.was)}</s>${euro(pr.value)}` : euro(pr.value); }
+const cardPrice=cfg=>Number(cfg?.prices?.kaart?.value||CARD_PRICE);
+/** Fills in the current prices and the discount labels once the server has said what they are. */
+function applyPrices(root,cfg){
+  root.querySelectorAll("[data-price]").forEach(el=>{ const p=planOf(el.dataset.price); el.innerHTML=priceTag(p,cfg)+`<small> ${p.unit||"per uitnodiging"}</small>`; });
+  root.querySelectorAll("[data-deal]").forEach(el=>{ el.hidden=!(cfg?.discount>0); el.textContent=el.dataset.deal==="banner"?`Nu ${cfg.discount}% korting op alle pakketten`:`${cfg.discount}% korting`; });
+  root.querySelectorAll("[data-per-card]").forEach(el=>{ const pr=cfg?.prices?.[el.dataset.perCard], n=planOf(el.dataset.perCard).gasten; if(pr&&Number.isFinite(n)) el.textContent=`Dat is ${euro(pr.value/n)} per kaart`; });
+  root.querySelectorAll(".price-wait").forEach(el=>el.classList.remove("price-wait"));
+}
+function pricingHTML(){ return `<p class="deal-banner" data-deal="banner" hidden></p><div class="plans price-wait">${PLANS.filter(p=>p.id).map(p=>`<div class="plan${p.id==="bruiloft"?" featured":""}"><p class="occ">${esc(p.name)}</p>${isPkg(p.id)?`<p class="deal" data-deal hidden></p>`:""}<p class="price" data-price="${p.id}">${p.price}<small> ${p.unit||"per uitnodiging"}</small></p>${isPkg(p.id)&&p.id!=="bruiloft"?`<p class="muted-s per-card" data-per-card="${p.id}"></p>`:""}<ul>${p.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`).join("")}</div>`; }
+/** One line about what this invitation has paid for, and the button to buy (more). */
+function planLine(id){ const P=planOf(id);
+  if(!P.id) return `<span><b>Nog niet betaald.</b> Gasten zien nu een voorbeeld met watermerk. Om echt te versturen kies je losse kaarten (${esc(PLANS[1].price)} per gast) of een pakket.</span><button class="btn small" type="button" data-plan>Kies kaarten of pakket</button>`;
+  if(P.cards) return `<span><b>${esc(P.name)}</b> actief: voor ${P.cards} ${P.cards===1?"gast":"gasten"}.</span><button class="back" type="button" data-plan>Kaarten bijkopen</button>`;
+  return `<span><b>Pakket ${esc(P.name)}</b> is actief.</span>${P.id==="bruiloft"?"":`<button class="back" type="button" data-plan>Groter pakket</button>`}`; }
 /** ensureSaved(): saves the invitation if needed and resolves to {id, token}. Then we go to Mollie's payment page. */
-async function openCheckout(preselect,ensureSaved,currentPlan=""){
+async function openCheckout(preselect,ensureSaved,currentPlan="",opts={}){
   const el=document.createElement("div"); el.className="modal"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Afrekenen");
-  const cfg=await config(), choices=PLANS.filter(p=>p.id&&planRank(p.id)>planRank(currentPlan));
+  const cfg=await config(), have=planOf(currentPlan);
+  // single cards can be bought (or topped up) while there is no package; a package must be bigger than what you have
+  const choices=PLANS.filter(p=>p.id==="kaart"?!isPkg(currentPlan):isPkg(p.id)&&p.gasten>have.gasten);
   let plan=choices.some(p=>p.id===preselect)?preselect:(choices[0]?.id||"bruiloft"), method="ideal", busy=false, msg="";
-  const banner=cfg.payments==="test"?`<div class="test-banner">Testmodus. Er wordt niets afgeschreven.</div>`:cfg.payments==="off"?`<div class="test-banner">Betalen is nog niet aangezet op deze site.</div>`:"";
-  const draw=()=>{ const P=planOf(plan);
-    el.innerHTML=`<div class="modal-card">${banner}
-      <h3 class="panel-h">Kies je pakket</h3>
-      <div class="pick">${choices.map(p=>`<label class="pick-row"><input type="radio" name="plan" value="${p.id}" ${p.id===plan?"checked":""}><span><b>${esc(p.name)}</b><small>${esc(p.lines.slice(0,2).join(" · "))}</small></span><em>${p.price}</em></label>`).join("")}</div>
+  let cards=Math.max(1,Math.min(MAX_CARDS-(have.cards||0),opts.cards||(have.cards?10:20)));
+  const banner=cfg.payments==="test"?`<div class="test-banner">Testmodus. Er wordt niets afgeschreven.</div>`:cfg.payments==="off"?`<div class="test-banner">Betalen is nog niet aangezet op deze site.</div>`:""
+  const deal=cfg.discount>0?`<p class="deal-banner" style="margin:4px 0 0">Nu ${cfg.discount}% korting op alle pakketten</p>`:"";
+  const total=()=>plan==="kaart"?euro(Math.round(cardPrice(cfg)*100)*cards/100):euro(cfg?.prices?.[plan]?.value??0);
+  // the cheapest package that covers this many cards, when that is cheaper than buying them one by one
+  const tip=()=>{ const n=cards+(have.cards||0), pk=PLANS.find(p=>isPkg(p.id)&&p.gasten>=n&&cfg?.prices?.[p.id]); if(!pk) return "";
+    const cost=Number(cfg.prices[pk.id].value); return cost<cardPrice(cfg)*cards?`Tip: voor ${n} gasten is ${pk.name} goedkoper (${euro(cost)} voor tot ${Number.isFinite(pk.gasten)?pk.gasten:"onbeperkt"} gasten).`:""; };
+  const draw=()=>{
+    el.innerHTML=`<div class="modal-card">${banner}${deal}
+      <h3 class="panel-h">${have.cards?"Kaarten bijkopen of een pakket kiezen":"Kies losse kaarten of een pakket"}</h3>
+      ${have.cards?`<p class="muted-s" style="margin:0">Je hebt nu ${have.cards} ${have.cards===1?"kaart":"kaarten"}.</p>`:""}
+      <div class="pick">${choices.map(p=>`<label class="pick-row"><input type="radio" name="plan" value="${p.id}" ${p.id===plan?"checked":""}><span><b>${esc(p.id==="kaart"?(have.cards?"Extra kaarten":"Losse kaarten"):p.name)}</b><small>${esc(p.id==="kaart"?"Eén kaart per gast, je betaalt alleen wat je nodig hebt":p.lines[0])}</small></span><em>${priceTag(p,cfg)}${p.id==="kaart"?"<small> /kaart</small>":""}</em></label>`).join("")}</div>
+      ${plan==="kaart"?`<div class="qty"><span>Aantal kaarten</span><div class="qty-ctl"><button type="button" class="mini" data-q="-1" aria-label="Eén kaart minder" ${cards<=1?"disabled":""}>−</button><input type="number" inputmode="numeric" min="1" max="${MAX_CARDS-(have.cards||0)}" value="${cards}" aria-label="Aantal kaarten" data-cards><button type="button" class="mini" data-q="1" aria-label="Eén kaart meer">+</button></div></div>
+        <p class="muted-s" data-tip style="margin:0">${esc(tip())}</p>`:""}
       <h3 class="panel-h">Betaalmethode</h3>
       <div class="methods">${[["ideal","iDEAL"],["creditcard","Creditcard"],["bancontact","Bancontact"],["applepay","Apple Pay"]].map(([k,l])=>`<button type="button" class="mini${k===method?" on":""}" data-m="${k}">${l}</button>`).join("")}</div>
-      <p class="muted-s">Je rondt de betaling af op de beveiligde pagina van Mollie${method==="ideal"?", waar je ook je bank kiest":""}. Kaartpost ziet nooit je bank- of kaartgegevens. Het pakket geldt voor deze ene uitnodiging.</p>
+      <p class="muted-s">Je rondt de betaling af op de beveiligde pagina van Mollie${method==="ideal"?", waar je ook je bank kiest":""}. Kaartpost ziet nooit je bank- of kaartgegevens. ${plan==="kaart"?"De kaarten gelden":"Het pakket geldt"} voor deze ene uitnodiging.</p>
       ${msg?`<p class="muted-s" role="alert" style="color:var(--sh-gold)">${esc(msg)}</p>`:""}
-      <div class="row" style="justify-content:space-between;align-items:center;margin-top:6px"><button class="back" type="button" data-cancel>Annuleren</button><button class="btn" type="button" data-pay ${cfg.payments==="off"||busy?"disabled":""}>${busy?"Even geduld…":"Betaal "+P.price}</button></div>
+      <div class="row" style="justify-content:space-between;align-items:center;margin-top:6px"><button class="back" type="button" data-cancel>Annuleren</button><button class="btn" type="button" data-pay ${cfg.payments==="off"||busy?"disabled":""}>${busy?"Even geduld…":"Betaal "+total()}</button></div>
     </div>`;
     el.querySelectorAll('input[name="plan"]').forEach(r=>r.addEventListener("change",()=>{ plan=r.value; draw(); }));
+    // the number of cards is updated in place (no redraw), so typing and the +/- buttons never lose focus
+    const q=el.querySelector("[data-cards]"), setCards=(v,typing)=>{ cards=Math.max(1,Math.min(MAX_CARDS-(have.cards||0),Math.floor(Number(v))||1));
+      if(!typing) q.value=cards; el.querySelector('[data-q="-1"]').disabled=cards<=1;
+      if(!busy) el.querySelector("[data-pay]").textContent="Betaal "+total(); el.querySelector("[data-tip]").textContent=tip(); };
+    q?.addEventListener("input",()=>setCards(q.value,true)); q?.addEventListener("change",()=>setCards(q.value,false));
+    el.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>setCards(cards+Number(b.dataset.q),false)));
     el.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{ method=b.dataset.m; draw(); }));
     el.querySelector("[data-cancel]").addEventListener("click",close);
     el.querySelector("[data-pay]").addEventListener("click",async()=>{ busy=true; msg=""; draw();
-      try{ const {id,token}=await ensureSaved(); const r=await api(`/api/invites/${id}/checkout`,{method:"POST",token,body:{plan,method}}); location.href=r.checkoutUrl; }
+      try{ const {id,token}=await ensureSaved(); const r=await api(`/api/invites/${id}/checkout`,{method:"POST",token,body:plan==="kaart"?{plan,cards,method}:{plan,method}});
+        try{ sessionStorage.setItem("kp-voor-betaling:"+id,currentPlan||""); }catch(e){} location.href=r.checkoutUrl; }
       catch(e){ busy=false; msg=e.message||"Betalen lukte niet."; draw(); }
     });
   };
@@ -951,7 +1005,6 @@ async function renderCardPNG(t,d){
   // below the arch: who it's for, and the seal
   ctx.font=font(28,t.f.caps); ctx.fillStyle=c.onbg; ctx.globalAlpha=.85; spaced(("Voor "+(d.a||"jou")).toUpperCase(),W/2,1590,8); ctx.globalAlpha=1;
   drawSeal(ctx,W/2,1740,92,t,initials(d.h));
-  if(!d.pl){ ctx.font=`500 26px "Jost", system-ui, sans-serif`; ctx.fillStyle=c.onbg; ctx.globalAlpha=.6; spaced("GEMAAKT MET KAARTPOST",W/2,1885,6); ctx.globalAlpha=1; }
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 
@@ -1110,11 +1163,12 @@ function renderGallery(){
       </button>`).join("")}</div>
     </section>
     <section class="wrap" id="prijzen">
-      <div class="sec-head"><h2>Prijzen</h2><span>Eenmalig per uitnodiging, geen abonnement</span></div>
+      <div class="sec-head"><h2>Prijzen</h2><span>Per kaart of per pakket, eenmalig, geen abonnement</span></div>
       ${pricingHTML()}
       <p class="fine">Betalen met iDEAL, creditcard, Bancontact of Apple Pay, veilig via Mollie. Prijzen zijn inclusief btw. Herinneringen, foto's en muziek komen binnenkort.</p>
     </section>`);
   bindShell();
+  config().then(c=>applyPrices(app,c));
   app.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>{ current.tid=b.dataset.pick; renderEditor(); scrollTo(0,0); }));
   $("[data-demo]",app).addEventListener("click",()=>openPreview(demo,demo.d));
   app.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>{ current.cat=b.dataset.cat;
@@ -1157,9 +1211,7 @@ function renderEditor(){
           </fieldset>
           <fieldset><legend>Wat laat je zien?</legend><div class="checks">${SECTIONS.map(([k,l])=>`<label><input type="checkbox" id="s-${k}" ${String(data.s??"LCTPDWR").includes(k)?"checked":""}> ${l}</label>`).join("")}</div></fieldset>
         </form>
-        <div class="planbar">${(()=>{ const P=planOf(data.pl); return P.id
-            ? `<span><b>Pakket ${esc(P.name)}</b> is actief</span>${P.id==="bruiloft"?"":`<button class="back" type="button" data-plan>Groter pakket</button>`}`
-            : `<span><b>Gratis proef.</b> Met watermerk en tot ${P.gasten} gasten.</span><button class="btn small" type="button" data-plan>Kies een pakket</button>`; })()}</div>
+        <div class="planbar">${planLine(data.pl)}</div>
         <div class="ed-actions">
           <button class="btn" type="button" data-play>Speel de opening af</button>
           <button class="btn ghost" type="button" data-share>Versturen</button>
@@ -1229,7 +1281,7 @@ function renderEditor(){
     else { r=await api("/api/invites",{method:"POST",body:{theme:t.id,data:toServer(d),ownerEmail:d._mail}}); remember(r.invite.id,r.editToken,r.invite); drafts[t.id]={...d,_id:r.invite.id,pl:r.invite.plan}; }
     lastMailed=!!r.mailed; saveDrafts(); const id=drafts[t.id]._id; return {id,token:mine[id].token}; };
   $("[data-plan]",app)?.addEventListener("click",()=>openCheckout(nextPlan(data.pl),save,data.pl));
-  if(data._id&&mine[data._id]) api(`/api/invites/${data._id}`).then(r=>{ if(r.invite.plan!==(data.pl||"")&&$("#form")){ drafts[t.id]={...read(),pl:r.invite.plan}; saveDrafts(); renderEditor(); } }).catch(()=>{});
+  if(data._id&&mine[data._id]) api(`/api/invites/${data._id}`,{token:mine[data._id].token}).then(r=>{ if(r.invite.plan!==(data.pl||"")&&$("#form")){ drafts[t.id]={...read(),pl:r.invite.plan}; saveDrafts(); renderEditor(); } }).catch(()=>{});
   $("[data-play]",app).addEventListener("click",()=>openPreview(t,read()));
   let guestUrl="";
   const linkFor = (d,name) => location.origin+"/u/"+d._id+(name?"?voor="+encodeURIComponent(name):"");
@@ -1246,7 +1298,10 @@ function renderEditor(){
   $("[data-share]",app).addEventListener("click",async e=>{ const btn=e.currentTarget; btn.disabled=true; $("#export").hidden=true; $("#share").hidden=false; $("#save-note").textContent="Je uitnodiging wordt bewaard…";
     try{ const {id,token}=await save(); const d=read(); guestUrl=linkFor(d); $("#share-link").value=guestUrl; refreshSend();
       const owner=`${location.origin}/beheer/${id}#sleutel=${token}`; $("#owner-link").value=owner; $("#owner-open").href=owner; $("#owner-box").hidden=false;
-      $("#save-note").textContent="Bewaard. Wijzig je later nog iets, druk dan opnieuw op Versturen: de link blijft hetzelfde."+(lastMailed?` Je beheerlink is ook gemaild naar ${read()._mail}.`:""); }
+      $("#save-note").textContent="Bewaard. Wijzig je later nog iets, druk dan opnieuw op Versturen: de link blijft hetzelfde."+(lastMailed?` Je beheerlink is ook gemaild naar ${read()._mail}.`:"")
+        +(read().pl?"":" Tot je kaarten of een pakket kiest, zien gasten een voorbeeld met watermerk en kunnen ze nog niet reageren.");
+      // nothing is free: the first time you send, you pick cards or a package
+      if(!read().pl) openCheckout("kaart",save,""); }
     catch(err){ $("#save-note").textContent=(err.message||"Bewaren lukte niet.")+" Probeer het zo nog eens."; }
     finally{ btn.disabled=false; $("#share").scrollIntoView({block:"nearest",behavior:"smooth"}); } });
   $("#mail-to").addEventListener("input",refreshSend);
@@ -1258,7 +1313,10 @@ function renderEditor(){
     if(!base._id){ out.innerHTML=`<p>Druk eerst op Versturen, dan maken we de links.</p>`; return; }
     const rows=$("#guest-list").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,200);
     if(!rows.length){ out.innerHTML=`<p>Vul eerst minstens één naam in.</p>`; return; }
-    const P=planOf(base.pl); if(rows.length>P.gasten){ rows.length=P.gasten; const note=document.createElement("div"); note.className="limit"; note.innerHTML=`<p>Met ${esc(P.name)} maak je links voor maximaal ${P.gasten} gasten. Hieronder staan de eerste ${P.gasten}.</p><button class="btn small" type="button">Kies een groter pakket</button>`; note.querySelector("button").addEventListener("click",()=>openCheckout(nextPlan(P.id),save,P.id)); out.appendChild(note); }
+    const P=planOf(base.pl); if(rows.length>P.gasten){ rows.length=P.gasten; const note=document.createElement("div"); note.className="limit";
+      note.innerHTML=P.gasten?`<p>Je hebt ${P.gasten} ${P.gasten===1?"kaart":"kaarten"}, dus hieronder staan de eerste ${P.gasten} gasten. Koop extra kaarten voor de rest.</p><button class="btn small" type="button">Kaarten bijkopen</button>`
+        :`<p>Kies eerst losse kaarten of een pakket. Daarna maken we hier voor elke gast een eigen link.</p><button class="btn small" type="button">Kies kaarten of pakket</button>`;
+      note.querySelector("button").addEventListener("click",()=>openCheckout(nextPlan(P.id&&!P.cards?P.id:base.pl),save,base.pl,{cards:Math.max(1,$("#guest-list").value.split("\n").filter(x=>x.trim()).length-(P.cards||0))})); out.appendChild(note); }
     for(const r of rows){ const m=r.match(/^(.*?)[,;\s]+([^\s,;]+@[^\s,;]+)$/); const name=(m?m[1]:r).trim(), to=m?m[2]:"";
       const d={...base,a:name}, link=linkFor(base,name), L=sendLinks(d,link,to);
       const row=document.createElement("div"); row.className="guest-row";
@@ -1279,10 +1337,10 @@ function renderEditor(){
           const r=await api(`/api/invites/${id}/send`,{method:"POST",token,body:{guests:withMail.map(x=>JSON.parse(x.dataset.mail))}});
           const ok=new Map(r.results.map(x=>[x.email,x.ok]));
           withMail.forEach(x=>{ const e=JSON.parse(x.dataset.mail).email.toLowerCase(); if(!ok.has(e)) return; const tag=document.createElement("span"); tag.className="sent-tag"+(ok.get(e)?"":" bad"); tag.textContent=ok.get(e)?"Gemaild":"Niet gelukt"; x.querySelector("b").after(tag); });
-          note.textContent=`${r.sent} ${r.sent===1?"mail":"mails"} verstuurd.`+(r.sent<r.results.length?" Controleer de adressen die niet lukten.":"")+(Number.isFinite(r.remaining)&&r.remaining<1e6?` Je kunt er met je pakket nog ${Math.max(0,r.remaining)} versturen.`:"");
+          note.textContent=`${r.sent} ${r.sent===1?"mail":"mails"} verstuurd.`+(r.sent<r.results.length?" Controleer de adressen die niet lukten.":"")+(Number.isFinite(r.remaining)&&r.remaining<1e6?` Je kunt er nog ${Math.max(0,r.remaining)} versturen.`:"");
           b.textContent="Opnieuw mailen"; }
         catch(err){ note.textContent=err.message||"Mailen lukte niet.";
-          if(err.code==="plan_limit"){ const up=document.createElement("button"); up.className="btn small"; up.type="button"; up.textContent="Kies een groter pakket"; up.addEventListener("click",()=>openCheckout(nextPlan(base.pl),save,base.pl)); note.after(up); } }
+          if(err.code==="plan_limit"){ const up=document.createElement("button"); up.className="btn small"; up.type="button"; up.textContent=isPkg(base.pl)?"Kies een groter pakket":"Kaarten bijkopen"; up.addEventListener("click",()=>openCheckout(nextPlan(base.pl),save,base.pl)); note.after(up); } }
         finally{ b.disabled=false; } });
     }
   });
@@ -1320,11 +1378,13 @@ const message=(title,text,btn="Naar Kaartpost")=>`<div class="wrap" style="min-h
 async function renderGuest(id){
   app.innerHTML=`<div class="wrap" style="min-height:80svh;display:grid;place-items:center"><p class="muted-s">Je post wordt opgehaald…</p></div>`;
   try{
-    const {invite}=await api(`/api/invites/${encodeURIComponent(id)}`);
+    const {invite}=await api(`/api/invites/${encodeURIComponent(id)}`,{token:mine[id]?.token});
     const t=byId(invite.theme), voor=new URLSearchParams(location.search).get("voor")?.slice(0,80)||"";
     const data={...t.d,...invite.data,pl:invite.plan}; if(voor) data.a=voor;
     document.body.style.background=t.c.bgDeep; app.innerHTML=`<div id="inv"></div>`;
     mountInvite($("#inv"),t,data,{inviteId:invite.id,guestName:voor}); document.title="Post voor "+(data.a||"jou");
+    // not paid yet: guests can look, but it is a preview, with a watermark over everything
+    if(!invite.plan) document.body.insertAdjacentHTML("beforeend",`<div class="preview-wm" aria-hidden="true"></div><p class="preview-note" role="note">Voorbeeld. De afzender heeft deze uitnodiging nog niet verstuurd.</p>`);
   }catch(e){
     app.innerHTML= e.status===404 ? message("Deze envelop bestaat niet (meer)","Controleer de link, of vraag de afzender om hem nog een keer te sturen.")
       : message("De envelop kon niet worden opgehaald",e.message+" Probeer het over een momentje nog eens.");
@@ -1342,29 +1402,34 @@ async function renderOwner(id){
   document.title="Antwoorden · Kaartpost";
   if(!token){ app.innerHTML=shell(message("Je beheerlink is nodig","Open de beheerlink die je kreeg toen je je uitnodiging verstuurde. Die bevat je persoonlijke sleutel.")); bindShell(); return; }
   app.innerHTML=shell(`<section class="wrap dash"><p class="muted-s">Antwoorden ophalen…</p></section>`); bindShell();
-  let tries=0;
+  let tries=0, settled=false;
   const load=async()=>{
+    // back from Mollie: ask the server to check the payment with Mollie itself, so we do not depend on the webhook alone
+    if(paidReturn&&!settled) await api(`/api/invites/${encodeURIComponent(id)}/checkout`,{token}).catch(()=>{});
     const cfg=await config(); let r; try{ r=await api(`/api/invites/${encodeURIComponent(id)}/rsvps`,{token}); }
     catch(e){ $(".dash",app).innerHTML= e.status===403? `<p>Deze beheerlink klopt niet. Gebruik de link die je kreeg bij het versturen.</p>` : e.status===404? `<p>Deze uitnodiging bestaat niet (meer).</p>` : `<p>${esc(e.message)}</p>`; return; }
     const {invite,rsvps,hidden,totals}=r, t=byId(invite.theme), P=planOf(invite.plan), d={...t.d,...invite.data};
     remember(invite.id,token,invite);
     const guestUrl=`${location.origin}/u/${invite.id}`;
-    const waiting=paidReturn&&!invite.plan&&tries<8;
+    // after paying, wait until the plan has changed (a top-up of cards changes "kaart:10" into "kaart:25")
+    let before=""; try{ before=sessionStorage.getItem("kp-voor-betaling:"+invite.id)??""; }catch(e){}
+    const confirmed=invite.plan&&invite.plan!==before, waiting=paidReturn&&!confirmed&&tries<12; if(confirmed) settled=true;
+    if(confirmed) try{ sessionStorage.removeItem("kp-voor-betaling:"+invite.id); }catch(e){}
     $(".dash",app).innerHTML=`
       <div class="dash-head"><div><p class="kicker">${esc(t.name)} · ${fmtLong(d.d)||"geen datum"}</p><h1>${esc(d.h)}</h1></div>
         <div class="row"><a class="btn small" href="${guestUrl}" target="_blank" rel="noopener">Bekijk uitnodiging</a><button class="btn small ghost" type="button" data-edit>Bewerken</button><button class="btn small ghost" type="button" data-copy-guest>Kopieer gastlink</button></div></div>
-      ${paidReturn?`<div class="planbar" role="status">${invite.plan?`<span><b>Betaling gelukt.</b> Pakket ${esc(P.name)} is actief.</span>`:waiting?`<span>We wachten op de bevestiging van je betaling…</span>`:`<span>We hebben nog geen bevestiging van je betaling. Ververs de pagina over een minuut, of kies opnieuw een pakket als je de betaling hebt afgebroken.</span>`}</div>`:""}
+      ${paidReturn?`<div class="planbar" role="status">${confirmed?`<span><b>Betaling gelukt.</b> ${P.cards?`Je hebt nu ${P.cards} ${P.cards===1?"kaart":"kaarten"}.`:`Pakket ${esc(P.name)} is actief.`}</span>`:waiting?`<span>We wachten op de bevestiging van je betaling…</span>`:`<span>We hebben nog geen bevestiging van je betaling. Ververs de pagina over een minuut, of kies opnieuw als je de betaling hebt afgebroken.</span>`}</div>`:""}
       <div class="stats">
         <div><b>${totals.replies}</b><span>antwoorden</span></div>
         <div><b>${totals.coming}</b><span>komen</span></div>
         <div><b>${totals.notComing}</b><span>komen niet</span></div>
         <div><b>${totals.people}</b><span>personen in totaal</span></div>
       </div>
-      <div class="planbar"><span>${P.id?`<b>Pakket ${esc(P.name)}</b> is actief.`:`<b>Gratis proef.</b> Je ziet de eerste ${planOf("").gasten} antwoorden.`}</span>${P.id==="bruiloft"?"":`<button class="btn small${P.id?" ghost":""}" type="button" data-plan>${P.id?"Groter pakket":"Kies een pakket"}</button>`}</div>
+      <div class="planbar">${planLine(invite.plan)}</div>
       <div class="table-wrap">${rsvps.length?`<table class="rsvps"><thead><tr><th>Naam</th><th>Komt</th><th>Personen</th><th>Opmerking</th><th>Wanneer</th></tr></thead><tbody>
         ${rsvps.map(x=>`<tr><td>${esc(x.name)}</td><td><span class="yn ${x.coming?"y":"n"}">${x.coming?"ja":"nee"}</span></td><td>${x.coming?x.count:"–"}</td><td>${esc(x.note)}</td><td>${fmtWhen(x.created_at)}</td></tr>`).join("")}</tbody></table>`
         :`<p class="muted-s" style="padding:18px">Nog geen antwoorden. Zodra een gast reageert, staat het hier.</p>`}</div>
-      ${hidden?`<div class="limit"><p>Er ${hidden===1?"is nog 1 antwoord":`zijn nog ${hidden} antwoorden`} die je met de gratis proef niet ziet. Ze tellen wel mee in de getallen hierboven.</p><button class="btn small" type="button" data-plan>Zie alle antwoorden</button></div>`:""}
+
       ${cfg.mail==="gmail"?`<form class="planbar" data-notify><span>${r.ownerEmail?`Je krijgt een mail bij elk nieuw antwoord op <b>${esc(r.ownerEmail)}</b>.`:"Wil je een mail bij elk nieuw antwoord?"}${r.emailsSent?` Er ${r.emailsSent===1?"is 1 uitnodiging":`zijn ${r.emailsSent} uitnodigingen`} gemaild vanaf Kaartpost.`:""}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><input type="email" name="mail" required placeholder="jij@voorbeeld.nl" value="${esc(r.ownerEmail)}" aria-label="Jouw e-mailadres" style="min-width:0;width:220px"><button class="btn small ghost" type="submit">${r.ownerEmail?"Wijzig":"Zet aan"}</button></span></form>`:""}
       <div class="row"><button class="btn small ghost" type="button" data-refresh>Verversen</button>${rsvps.length?`<button class="btn small ghost" type="button" data-csv>Download als Excel-bestand (CSV)</button>`:""}</div>`;
     const ensure=async()=>({id:invite.id,token});

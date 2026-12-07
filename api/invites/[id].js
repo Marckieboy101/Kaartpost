@@ -6,7 +6,10 @@ import { store } from "../_lib/store.js";
 import { cleanInvite, cleanOwnerEmail, cleanTheme } from "../_lib/validate.js";
 
 export default handle({
-  /** GET /api/invites/:id — what a guest needs to see the invitation. */
+  /**
+   * GET /api/invites/:id — what a guest needs to see the invitation.
+   * Before anything is paid guests can still look, but the page shows it as a preview with a watermark and replying is off.
+   */
   async GET(req, res) {
     const row = await loadInvite(req, res);
     if (row) send(res, 200, { invite: publicInvite(row) });

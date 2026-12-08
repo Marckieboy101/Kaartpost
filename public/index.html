@@ -354,8 +354,11 @@ footer{border-top:1px solid var(--sh-line);padding-block:22px 36px;color:var(--s
   .phone.live .phone-inner{overflow-y:auto}
 }
 @media (max-width:400px){ .phone.live{--s:.76} }
+/* With "reduce motion" switched on (on many computers: Windows "Animation effects" off, macOS "Reduce motion"),
+   only the endless background loops stop. The opening and the celebration are the card itself and start only when
+   someone breaks the seal, so they still play. */
 @media (prefers-reduced-motion: reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.2s!important;transition-delay:0s!important}
+  .intro .seal,.scroll-hint svg,.sparkles svg{animation:none!important}
 }
 /* server-backed pages */
 .owner-box{display:grid;gap:8px;border-top:1px solid var(--sh-line);padding-top:12px}
@@ -742,7 +745,7 @@ function bindIntro(root, t, onOpen){
   const finish=()=>{ intro.classList.add("gone"); setTimeout(()=>{ intro.remove(); onOpen&&onOpen(); },700); };
   const open=async()=>{
     if(done) return; done=true; seal.disabled=true; $(".tap",intro).style.opacity=0;
-    if(REDUCED || !env.animate){ FX.start(t.fx,t.fxCols); finish(); return; }
+    if(!env.animate){ FX.start(t.fx,t.fxCols); finish(); return; }
     const H=env.offsetHeight; env.style.setProperty("--fh",flap.offsetHeight+"px");
     // One continuous movement: every step starts while the one before is still finishing, nothing stops or waits.
     // 1. a thumb presses the wax and it cracks; the flap already starts to lift with it
@@ -1063,7 +1066,7 @@ const FX=(()=>{
     rocket:()=>parts.push({k:"r",x:R(.15,.85)*W,y:H,ty:R(.12,.4)*H,vy:-R(9,12),c:pick(colors)}),
   };
   function explode(x,y,c){ for(let i=0;i<70;i++){ const a=i/70*6.283, sp=R(1.5,5.5); parts.push({k:"f",x,y,px:x,py:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,c:Math.random()<.25?"#FFFFFF":c,life:1}); } }
-  function start(k,cols){ if(REDUCED) return; cancelAnimationFrame(raf); size(); parts=[]; kind=k; colors=cols; t0=performance.now()+(k==="newyear"?400:0); rockets=0; popped=false;
+  function start(k,cols){ cancelAnimationFrame(raf); size(); parts=[]; kind=k; colors=cols; t0=performance.now()+(k==="newyear"?400:0); rockets=0; popped=false;
     spawnUntil=t0+({petals:5500,stars:4000,fireworks:4300,snow:7000,balloons:0,newyear:6500,fifty:5200}[k]||0);
     if(k==="fifty"){ add.confetti(W/2,H*.62,110,9); // on a computer the invitation is a column in the middle: the balloons float beside its centre, not at the window edges
       const cw=Math.min(W,480); add.digit("5",W/2-cw*.19,0,cols[0]); add.digit("0",W/2+cw*.19,70,cols[2]||cols[0]); }

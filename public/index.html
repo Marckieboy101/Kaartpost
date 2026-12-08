@@ -21,7 +21,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-body{background:var(--sh-bg);color:var(--sh-fg);font-family:var(--f-ui);font-size:16px;line-height:1.55;font-weight:400}
+body{margin:0;background:var(--sh-bg);color:var(--sh-fg);font-family:var(--f-ui);font-size:16px;line-height:1.55;font-weight:400}
 button,input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--sh-gold);outline-offset:3px}
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
@@ -115,7 +115,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.45}
 .mini:hover{border-color:var(--sh-gold);color:var(--sh-gold)}
 #exp-img{max-width:240px;border-radius:12px;border:1px solid var(--sh-line)}
 .preview-col{position:sticky;top:20px;display:grid;justify-items:center;gap:12px}
-.preview-col p{margin:0;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--sh-muted)}
+.preview-col>p{margin:0;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--sh-muted)}
 .topnav{display:flex;gap:22px}
 .topnav a{color:var(--sh-muted);text-decoration:none;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase}
 .topnav a:hover{color:var(--sh-gold)}
@@ -835,6 +835,15 @@ function bindIntro(root, t, onOpen){
       // the ink turns light exactly as fast as the paper turns dark, so the words stay readable all the way
       anim(el,[{transform:"none",color:getComputedStyle(el).color,letterSpacing:ls0==="normal"?"0px":ls0,opacity:1},...(fade?[{opacity:1,offset:.55},{color:st.color,offset:.6}]:[{color:st.color,offset:.6},{opacity:1,offset:.9}]),{...end,opacity:fade?0:1}],{duration:D,easing:ease});
     });
+    // on a wide screen the invitation is a column with the darker table around it: that table and the column's shadow come in
+    // during the same motion, so nothing changes when the envelope screen goes away
+    if(sr.left>1||sr.right<innerWidth-1){
+      const rc=getComputedStyle(root), table=document.createElement("div");
+      Object.assign(table.style,{position:"fixed",inset:"0",zIndex:6,pointerEvents:"none",backgroundImage:rc.backgroundImage,backgroundColor:rc.backgroundColor,backgroundSize:rc.backgroundSize});
+      intro.insertBefore(table,under);
+      anim(table,[{opacity:0},{opacity:0,offset:.25},{opacity:1}],{duration:D,easing:ease});
+      anim(under,[{boxShadow:"0 0 0 rgba(0,0,0,0)"},{boxShadow:getComputedStyle(site).boxShadow}],{duration:D,easing:ease});
+    }
     setTimeout(()=>{ FX.start(t.fx,t.fxCols); finish(); },D*.66);
   };
   seal.addEventListener("click", open);
@@ -1049,14 +1058,15 @@ const FX=(()=>{
     oliebol:()=>parts.push({k:"o",x:R(-20,W+20),y:R(-120,-30),vy:R(2.2,4),vx:R(-.6,.6),r:R(14,22),rot:R(0,6.3),vr:R(-.06,.06),bumps:Array.from({length:7},()=>[R(0,6.3),R(.7,.95),R(.25,.4)]),sugar:Array.from({length:10},()=>[R(-.7,.7),R(-.9,-.1),R(.8,1.8)]),raisins:Array.from({length:3},()=>[R(-.5,.5),R(-.3,.5)])}),
     bubble:(x,y)=>parts.push({k:"u",x:x??R(0,W),y:y??H+10,vy:R(-3.2,-1.4),r:R(2,6),ph:R(0,6.3)}),
     // 50 jaar: the two digits as big foil balloons, and tumbling pots of mustard
-    digit:(ch,x,delay,c)=>parts.push({k:"d",ch,x,y:H+Math.min(W*.46,240)*.6+delay,vy:-3.1,ph:R(0,6.3),c,size:Math.min(W*.46,240)}),
+    digit:(ch,x,delay,c)=>{ const size=Math.min(Math.min(W,480)*.46,240); parts.push({k:"d",ch,x,y:H+size*.6+delay,vy:-3.1,ph:R(0,6.3),c,size}); },
     mustard:()=>parts.push({k:"m",x:R(0,W),y:R(-120,-30),vy:R(3.2,5.2),vx:R(-.8,.8),s:R(22,32),rot:R(-.6,.6),vr:R(-.08,.08)}),
     rocket:()=>parts.push({k:"r",x:R(.15,.85)*W,y:H,ty:R(.12,.4)*H,vy:-R(9,12),c:pick(colors)}),
   };
   function explode(x,y,c){ for(let i=0;i<70;i++){ const a=i/70*6.283, sp=R(1.5,5.5); parts.push({k:"f",x,y,px:x,py:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,c:Math.random()<.25?"#FFFFFF":c,life:1}); } }
   function start(k,cols){ if(REDUCED) return; cancelAnimationFrame(raf); size(); parts=[]; kind=k; colors=cols; t0=performance.now()+(k==="newyear"?400:0); rockets=0; popped=false;
     spawnUntil=t0+({petals:5500,stars:4000,fireworks:4300,snow:7000,balloons:0,newyear:6500,fifty:5200}[k]||0);
-    if(k==="fifty"){ add.confetti(W/2,H*.62,110,9); add.digit("5",W*.31,0,cols[0]); add.digit("0",W*.69,70,cols[2]||cols[0]); }
+    if(k==="fifty"){ add.confetti(W/2,H*.62,110,9); // on a computer the invitation is a column in the middle: the balloons float beside its centre, not at the window edges
+      const cw=Math.min(W,480); add.digit("5",W/2-cw*.19,0,cols[0]); add.digit("0",W/2+cw*.19,70,cols[2]||cols[0]); }
     if(k==="confetti"){ add.confetti(W/2,H*.55,140,9); setTimeout(()=>{ add.confetti(W*.08,H*.9,60,6); add.confetti(W*.92,H*.9,60,6); },350); }
     if(k==="snow") for(let i=0;i<60;i++){ add.flake(); parts[parts.length-1].y=R(-H*.6,0); }
     if(k==="balloons") for(let i=0;i<18;i++) add.balloon(i);
@@ -1259,6 +1269,10 @@ function renderEditor(){
       <div class="preview-col"><p>Live voorbeeld</p><div id="preview">${phone(siteHTML(t,data),1,true)}</div></div>
     </section>`);
   bindShell(); bindSite($("#preview"),t,data);
+  // on a computer the live preview sits beside the form: shrink the phone so it always fits the window, top to bottom
+  const fitPreview=()=>{ const ph=$("#preview .phone"); if(!ph) return;
+    if(innerWidth>980) ph.style.setProperty("--s",Math.max(.55,Math.min(1,(innerHeight-170)/804)).toFixed(3)); else ph.style.removeProperty("--s"); };
+  fitPreview(); removeEventListener("resize",window.__fitPreview||(()=>{})); window.__fitPreview=fitPreview; addEventListener("resize",fitPreview);
   $("[data-home2]",app).addEventListener("click",()=>{ renderGallery(); scrollTo(0,0); });
   app.querySelectorAll("[data-sw]").forEach(b=>b.addEventListener("click",()=>{ current.tid=b.dataset.sw; renderEditor(); }));
   const read=()=>{ const d={}; FIELDS.forEach(k=>{ const el=$("#f-"+k); if(el) d[k]=el.value; });

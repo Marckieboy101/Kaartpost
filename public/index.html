@@ -300,21 +300,21 @@ html[lang="en"] .preview-wm{background-image:url("data:image/svg+xml,%3Csvg xmln
 }
 
 /* ---------- envelope intro ---------- */
-.intro{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+.intro{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(26px * var(--z,1));
   padding:calc(24px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   background:var(--noise),radial-gradient(100% 70% at 50% 20%,rgba(255,255,255,.1),transparent 60%),var(--bg);color:var(--onbg);font-family:var(--f-serif);text-align:center;transition:opacity .9s ease, visibility .9s}
 .intro.gone{opacity:0;visibility:hidden;transition:opacity .6s ease .1s, visibility .7s}
-.intro .script{font-family:var(--f-script);font-size:calc(3rem * var(--sc));line-height:1;margin:0}
-.intro .caps{font-family:var(--f-caps);text-transform:uppercase;letter-spacing:.28em;font-size:.72rem;margin:0;opacity:.85}
-.intro .tap{font-family:var(--f-caps);text-transform:uppercase;letter-spacing:.22em;font-size:.66rem;opacity:.7;margin:0;transition:opacity .3s}
-.env{position:relative;width:min(84vw,440px);aspect-ratio:7/5;perspective:1200px;perspective-origin:50% 30%}
+.intro .script{font-family:var(--f-script);font-size:calc(3rem * var(--sc) * var(--z,1));line-height:1;margin:0}
+.intro .caps{font-family:var(--f-caps);text-transform:uppercase;letter-spacing:.28em;font-size:calc(.72rem * var(--z,1));margin:0;opacity:.85}
+.intro .tap{font-family:var(--f-caps);text-transform:uppercase;letter-spacing:.22em;font-size:calc(.66rem * var(--z,1));opacity:.7;margin:0;transition:opacity .3s}
+.env{position:relative;width:min(84vw,calc(440px * var(--z,1)));aspect-ratio:7/5;perspective:1200px;perspective-origin:50% 30%}
 .env > div{position:absolute}
 .env-shadow{left:3%;right:3%;bottom:-5%;height:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.42),transparent);filter:blur(5px);z-index:0}
 .env-back{inset:0;z-index:1;border-radius:4px;background:var(--liner);box-shadow:0 1px 1px rgba(0,0,0,.2),0 22px 40px -22px rgba(0,0,0,.65)}
 .env{--liner:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent) 22%,var(--e1)) 0 6px,var(--e1) 6px 14px)}
-.letter{left:6%;right:6%;top:6%;height:86%;z-index:2;border-radius:3px;background:var(--noise),var(--panel);color:var(--ink);display:grid;align-content:center;justify-items:center;gap:6px;padding:8%;box-shadow:0 1px 3px rgba(0,0,0,.2);overflow:hidden;will-change:transform}
-.letter .script{font-size:calc(2.1rem * var(--sc));color:var(--ink);margin:0}
-.letter .caps{font-size:.55rem;color:var(--ink2)}
+.letter{left:6%;right:6%;top:6%;height:86%;z-index:2;border-radius:3px;background:var(--noise),var(--panel);color:var(--ink);display:grid;align-content:center;justify-items:center;gap:calc(6px * var(--z,1));padding:8%;box-shadow:0 1px 3px rgba(0,0,0,.2);overflow:hidden;will-change:transform}
+.letter .script{font-size:calc(2.1rem * var(--sc) * var(--z,1));color:var(--ink);margin:0}
+.letter .caps{font-size:calc(.55rem * var(--z,1));color:var(--ink2)}
 .letter .rule{width:38%;height:1px;background:var(--accent);opacity:.6}
 .letter > *{position:relative}
 .letter [data-n]{display:inline-block}
@@ -337,7 +337,7 @@ html[lang="en"] .preview-wm{background-image:url("data:image/svg+xml,%3Csvg xmln
 /* a soft shadow the lifted flap casts on the letter */
 .flap-shade{left:0;right:0;top:0;height:60%;z-index:3;transform-origin:50% 0;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.08));filter:blur(3px);opacity:0;pointer-events:none}
 /* the wax seal; when it cracks, the top half stays on the flap and the bottom half on the envelope */
-.seal,.seal-top,.seal-bot{width:clamp(64px,22%,92px);aspect-ratio:1}
+.seal,.seal-top,.seal-bot{width:clamp(64px,22%,calc(92px * var(--z,1)));aspect-ratio:1}
 .seal{position:absolute;left:50%;top:60%;z-index:6;transform:translate(-50%,-50%);border:0;padding:0;background:none;cursor:pointer;border-radius:50%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));-webkit-tap-highlight-color:transparent}
 .seal svg,.seal-top svg,.seal-bot svg{width:100%;height:100%;display:block}
 .intro .seal{animation:breathe 3.2s ease-in-out infinite}
@@ -354,10 +354,30 @@ html[lang="en"] .preview-wm{background-image:url("data:image/svg+xml,%3Csvg xmln
 
 /* full-page invite + editor overlay */
 .invite-page{min-height:100svh;background:var(--noise),var(--bg-deep)}
-.invite-page .site{max-width:480px;margin:0 auto;box-shadow:0 0 120px rgba(0,0,0,.5);min-height:100svh}
+.invite-page .site{max-width:480px;margin:0 auto;box-shadow:0 0 120px rgba(0,0,0,.5);min-height:var(--vh)}
 .overlay{position:fixed;inset:0;z-index:50;overflow:auto}
 .close{position:fixed;top:calc(14px + env(safe-area-inset-top, 0px));right:calc(14px + env(safe-area-inset-right, 0px));z-index:70}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
+
+/* Big computer screens: the envelope and the invitation grow with the screen (--z), so the card fills a monitor or a
+   full-screen view instead of sitting as a small phone strip in the middle. Phones and tablets keep --z:1. */
+.invite-page{--z:1}
+/* zoom also enlarges screen heights, so the hero's "one screen tall" is divided back by it */
+.invite-page .site{zoom:var(--z);--vh:calc(100svh / var(--z))}
+@media (hover:hover) and (pointer:fine) and (min-width:1000px) and (min-height:820px){ .invite-page{--z:1.15} }
+@media (hover:hover) and (pointer:fine) and (min-width:1200px) and (min-height:930px){ .invite-page{--z:1.3} }
+@media (hover:hover) and (pointer:fine) and (min-width:1500px) and (min-height:1100px){ .invite-page{--z:1.5} }
+@media (hover:hover) and (pointer:fine) and (min-width:1900px) and (min-height:1350px){ .invite-page{--z:1.8} }
+/* the full-screen button: only on computers (a mouse), and only where the browser can do it */
+.fs-btn{position:fixed;right:calc(16px + env(safe-area-inset-right, 0px));bottom:calc(16px + env(safe-area-inset-bottom, 0px));z-index:97;display:none;align-items:center;gap:8px;
+  padding:9px 14px 9px 11px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(20,22,21,.55);color:#F4EFE6;font:500 .8rem/1 Jost,system-ui,sans-serif;letter-spacing:.04em;
+  cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .2s,opacity .4s}
+.fs-btn:hover,.fs-btn:focus-visible{background:rgba(20,22,21,.8)}
+.fs-btn svg{width:16px;height:16px;flex:none}
+@media (hover:hover) and (pointer:fine){ .fs-btn.can{display:inline-flex} }
+/* once you're in full screen the button steps back, so nothing sits on top of the card */
+.fs-btn.on{opacity:.35}
+.fs-btn.on:hover,.fs-btn.on:focus-visible{opacity:1}
 
 @media (max-width:980px){
   .lead{grid-template-columns:1fr}
@@ -930,6 +950,8 @@ function bindIntro(root, t, onOpen, lg=LANG){
     pairs.push([$(".rule",letter), date?.previousElementSibling, null, true], [[...letter.querySelectorAll("p.caps")].pop(), date]);
     // where the lines would sit in the full-size card, without any movement of their own
     Object.assign(letter.style,{...box(to),transform:"none"}); const natural=pairs.map(([el])=>el&&(el.classList.contains("rule")?el.getBoundingClientRect():textRect(el))); Object.assign(letter.style,{...box(from),transform:`scale(${s0})`});
+    // on a big screen the invitation is zoomed (--z): its text looks bigger than the font size it reports, by exactly that much
+    const zoom=sr.width/(parseFloat(cs.width)||sr.width)||1;
     const D=1100, ease="cubic-bezier(.45,0,.2,1)";
     anim(letter,[{...box(from),transform:`scale(${s0})`,borderRadius:"3px",boxShadow:"0 18px 40px -12px rgba(0,0,0,.5)"},{boxShadow:"0 0 0 rgba(0,0,0,0)",offset:.5},{...box(to),transform:"none",borderRadius:"0px",boxShadow:"0 0 0 rgba(0,0,0,0)"}],{duration:D,easing:ease});
     anim(under,[{opacity:0},{opacity:1,offset:.6},{opacity:1}],{duration:D,easing:ease});
@@ -938,9 +960,9 @@ function bindIntro(root, t, onOpen, lg=LANG){
       const n=natural[i], r=target.nodeType===3?textRect(target):target.getBoundingClientRect(), st=getComputedStyle(styleEl||target);
       if(!n.width||!r.width) return;
       // a line in another typeface on the invitation cannot match letter for letter: it is fitted to the box and crossfades
-      const rule=el.classList.contains("rule"), k=fade&&!rule?Math.min(r.width/n.width,r.height/n.height):parseFloat(st.fontSize)/parseFloat(getComputedStyle(el).fontSize);
+      const rule=el.classList.contains("rule"), k=fade&&!rule?Math.min(r.width/n.width,r.height/n.height):parseFloat(st.fontSize)*zoom/parseFloat(getComputedStyle(el).fontSize);
       // letter spacing is matched too (divided by the scale, which multiplies it), so the words are exactly as wide as on the invitation
-      const ls0=getComputedStyle(el).letterSpacing, ls1=rule||fade?(ls0==="normal"?"0px":ls0):((parseFloat(st.letterSpacing)||0)/k)+"px";
+      const ls0=getComputedStyle(el).letterSpacing, ls1=rule||fade?(ls0==="normal"?"0px":ls0):((parseFloat(st.letterSpacing)||0)*zoom/k)+"px";
       const end={transform:`translate(${r.left+r.width/2-(n.left+n.width/2)}px,${r.top+r.height/2-(n.top+n.height/2)}px) ${rule?`scale(${r.width/n.width},1)`:`scale(${k})`}`,color:st.color,letterSpacing:ls1};
       // the ink turns light exactly as fast as the paper turns dark, so the words stay readable all the way
       anim(el,[{transform:"none",color:getComputedStyle(el).color,letterSpacing:ls0==="normal"?"0px":ls0,opacity:1},...(fade?[{opacity:1,offset:.55},{color:st.color,offset:.6}]:[{color:st.color,offset:.6},{opacity:1,offset:.9}]),{...end,opacity:fade?0:1}],{duration:D,easing:ease});
@@ -1211,6 +1233,8 @@ const saveDrafts=()=>{ try{ localStorage.setItem("kaartpost-concepten",JSON.stri
 const draftFor=t=>({...t.d,lg:LANG,...(drafts[t.id]||{})});
 
 /* ---------- particles ---------- */
+// how wide the invitation column is on screen (480px, or more on a big screen where it is zoomed)
+const colW=()=>{ const s=document.querySelector(".invite-page .site"); return s&&s.getBoundingClientRect().width||480; };
 const FX=(()=>{
   const cv=document.getElementById("fx"), ctx=cv.getContext("2d");
   let parts=[],raf=0,t0=0,kind="",colors=[],W=0,H=0,spawnUntil=0,rockets=0,popped=false,cheer="Proost!";
@@ -1228,7 +1252,7 @@ const FX=(()=>{
     oliebol:()=>parts.push({k:"o",x:R(-20,W+20),y:R(-120,-30),vy:R(2.2,4),vx:R(-.6,.6),r:R(14,22),rot:R(0,6.3),vr:R(-.06,.06),bumps:Array.from({length:7},()=>[R(0,6.3),R(.7,.95),R(.25,.4)]),sugar:Array.from({length:10},()=>[R(-.7,.7),R(-.9,-.1),R(.8,1.8)]),raisins:Array.from({length:3},()=>[R(-.5,.5),R(-.3,.5)])}),
     bubble:(x,y)=>parts.push({k:"u",x:x??R(0,W),y:y??H+10,vy:R(-3.2,-1.4),r:R(2,6),ph:R(0,6.3)}),
     // 50 jaar: the two digits as big foil balloons, and tumbling pots of mustard
-    digit:(ch,x,delay,c)=>{ const size=Math.min(Math.min(W,480)*.46,240); parts.push({k:"d",ch,x,y:H+size*.6+delay,vy:-3.1,ph:R(0,6.3),c,size}); },
+    digit:(ch,x,delay,c)=>{ const cw=colW(), size=Math.min(Math.min(W,cw)*.46,240*cw/480); parts.push({k:"d",ch,x,y:H+size*.6+delay,vy:-3.1,ph:R(0,6.3),c,size}); },
     mustard:()=>parts.push({k:"m",x:R(0,W),y:R(-120,-30),vy:R(3.2,5.2),vx:R(-.8,.8),s:R(22,32),rot:R(-.6,.6),vr:R(-.08,.08)}),
     rocket:()=>parts.push({k:"r",x:R(.15,.85)*W,y:H,ty:R(.12,.4)*H,vy:-R(9,12),c:pick(colors)}),
   };
@@ -1236,7 +1260,7 @@ const FX=(()=>{
   function start(k,cols,word){ cheer=word||"Proost!"; cancelAnimationFrame(raf); size(); parts=[]; kind=k; colors=cols; t0=performance.now()+(k==="newyear"?400:0); rockets=0; popped=false;
     spawnUntil=t0+({petals:5500,stars:4000,fireworks:4300,snow:7000,balloons:0,newyear:6500,fifty:5200}[k]||0);
     if(k==="fifty"){ add.confetti(W/2,H*.62,110,9); // on a computer the invitation is a column in the middle: the balloons float beside its centre, not at the window edges
-      const cw=Math.min(W,480); add.digit("5",W/2-cw*.19,0,cols[0]); add.digit("0",W/2+cw*.19,70,cols[2]||cols[0]); }
+      const cw=Math.min(W,colW()); add.digit("5",W/2-cw*.19,0,cols[0]); add.digit("0",W/2+cw*.19,70,cols[2]||cols[0]); }
     if(k==="confetti"){ add.confetti(W/2,H*.55,140,9); setTimeout(()=>{ add.confetti(W*.08,H*.9,60,6); add.confetti(W*.92,H*.9,60,6); },350); }
     if(k==="snow") for(let i=0;i<60;i++){ add.flake(); parts[parts.length-1].y=R(-H*.6,0); }
     if(k==="balloons") for(let i=0;i<18;i++) add.balloon(i);
@@ -1604,9 +1628,26 @@ function mountInvite(container,t,data,{closable=false,...opts}={}){
   const lock=closable? container : document.body; lock.style.overflow="hidden";
   bindIntro(container,t,()=>{ lock.style.overflow= closable? "auto" : ""; },data.lg||LANG);
   $("[data-close]",container)?.addEventListener("click",closePreview);
+  container.appendChild(fsButton());
+}
+/* Full screen on a computer: one button at the bottom right. Esc (or the button again) leaves full screen. */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsCan=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+function fsButton(){
+  const b=document.createElement("button"); b.type="button"; b.className="fs-btn"+(fsCan()?" can":"");
+  const icon=on=>on?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>`
+    :`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>`;
+  const sync=()=>{ const on=!!fsEl(); b.classList.toggle("on",on);
+    b.innerHTML=icon(on)+`<span>${on?L("Volledig scherm sluiten","Exit full screen"):L("Volledig scherm","Full screen")}</span>`;
+    b.title=on?L("Sluiten met Esc","Press Esc to exit"):L("Speel de uitnodiging af op je hele scherm","Play the invitation on your whole screen"); };
+  b.addEventListener("click",()=>{ const d=document, el=d.documentElement;
+    try{ if(fsEl()) (d.exitFullscreen||d.webkitExitFullscreen).call(d);
+      else { const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:"hide"}); r&&r.catch&&r.catch(()=>{}); } }catch(e){} });
+  ["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>b.isConnected&&sync()));
+  sync(); return b;
 }
 function openPreview(t,data){ overlayEl=document.createElement("div"); document.body.appendChild(overlayEl); document.body.style.overflow="hidden"; mountInvite(overlayEl,t,data,{closable:true}); }
-function closePreview(){ FX.stop(); if(overlayEl){ overlayEl.remove(); overlayEl=null; document.body.style.overflow=""; } }
+function closePreview(){ FX.stop(); if(fsEl()) try{ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){} if(overlayEl){ overlayEl.remove(); overlayEl=null; document.body.style.overflow=""; } }
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&overlayEl) closePreview(); });
 
 const message=(title,text,btn=L("Naar Mimo","Go to Mimo"))=>`<div class="wrap" style="min-height:80svh;display:grid;place-items:center;text-align:center"><div><h1 style="font-family:var(--f-display);font-weight:400;font-size:2.4rem;margin:0 0 10px">${esc(title)}</h1><p style="color:var(--sh-muted);margin:0 0 20px">${esc(text)}</p><a class="btn" href="/">${esc(btn)}</a></div></div>`;

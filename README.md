@@ -1,4 +1,4 @@
-# Kaartpost
+# Mimo
 
 Digitale uitnodigingen met een lakzegel dat je gasten zelf openbreken. Kies een ontwerp, vul je verhaal in en stuur één link. Gasten openen de envelop, zien de hele uitnodiging en laten weten of ze komen. Jij ziet de antwoorden op je eigen beheerpagina.
 
@@ -80,12 +80,12 @@ Dit kost niets zolang het klein blijft: Vercel en Supabase hebben allebei een gr
 
    3. Deploy opnieuw. Op `/api/config` zie je dan `"storage":"supabase"` en `"payments":"test"`.
 4. **Gmail** (mailen)
-   1. Gebruik een Google-account voor de site, bijvoorbeeld een nieuw adres als `kaartpost.uitnodigingen@gmail.com`. Mails komen van dat adres.
+   1. Gebruik een Google-account voor de site, bijvoorbeeld een nieuw adres als `mimo.uitnodigingen@gmail.com`. Mails komen van dat adres.
    2. Zet in dat account [verificatie in twee stappen](https://myaccount.google.com/signinoptions/twosv) aan.
-   3. Maak een [app-wachtwoord](https://myaccount.google.com/apppasswords) met de naam "Kaartpost". Je krijgt 16 letters.
+   3. Maak een [app-wachtwoord](https://myaccount.google.com/apppasswords) met de naam "Mimo". Je krijgt 16 letters.
    4. Zet in Vercel `GMAIL_USER` (het Gmail-adres) en `GMAIL_APP_PASSWORD` (de 16 letters). Op `/api/config` staat dan `"mail":"gmail"`.
 
-   Gmail verstuurt zo'n 500 mails per dag. Wordt Kaartpost groter, stap dan over op een mailbezorger als Resend of Postmark; alleen `api/_lib/mail.js` hoeft dan te veranderen.
+   Gmail verstuurt zo'n 500 mails per dag. Wordt Mimo groter, stap dan over op een mailbezorger als Resend of Postmark; alleen `api/_lib/mail.js` hoeft dan te veranderen.
 5. **Eigen domein** (optioneel): koppel het onder *Settings → Domains* en pas `PUBLIC_BASE_URL` aan.
 
 Mollie stuurt na een betaling een melding naar `/api/mollie-webhook`. Dat werkt alleen op een adres dat vanaf internet bereikbaar is, dus test betalen op Vercel en niet op localhost.

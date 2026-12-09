@@ -1,4 +1,4 @@
-const FIELDS = ["e", "h", "a", "m", "d", "u", "v", "l", "p", "c", "k", "w", "r", "n", "f", "s"];
+const FIELDS = ["e", "h", "a", "m", "d", "u", "v", "l", "p", "c", "k", "w", "r", "n", "f", "s", "lg"];
 const bad = (msg) => Object.assign(new Error("invalid"), { status: 400, detail: msg });
 
 export function cleanTheme(theme) {
@@ -18,6 +18,8 @@ export function cleanInvite(data) {
     out[k] = v;
   }
   if (!out.h) throw bad("h");
+  // the invitation's language: Dutch or English (an unknown value is dropped, and Dutch is assumed)
+  if (out.lg !== undefined && out.lg !== "nl" && out.lg !== "en") delete out.lg;
   return out;
 }
 

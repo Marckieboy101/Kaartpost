@@ -98,7 +98,7 @@ export async function sendMails(messages) {
   const results = [];
   try {
     await cmd(null, [220]);
-    await cmd("EHLO kaartpost", [250]);
+    await cmd("EHLO mimo", [250]);
     await cmd("AUTH PLAIN " + Buffer.from(`\0${user}\0${pass}`).toString("base64"), [235]);
     for (const msg of messages) {
       try {

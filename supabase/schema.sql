@@ -1,4 +1,4 @@
--- Kaartpost database. Run once in the Supabase SQL editor.
+-- Mimo database. Run once in the Supabase SQL editor.
 -- The site talks to these tables only from the server (api/), with the service role key.
 -- Row level security is on with no policies, so the public anon key can read or write nothing.
 

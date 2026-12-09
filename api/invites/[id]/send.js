@@ -29,7 +29,7 @@ export default handle({
   async POST(req, res) {
     const row = await loadInvite(req, res, { owner: true });
     if (!row) return;
-    if (mailMode() === "off") return fail(res, 503, "mail_off", "Mailen vanaf Kaartpost staat nog uit. Gebruik de knoppen voor Gmail of Outlook.");
+    if (mailMode() === "off") return fail(res, 503, "mail_off", "Mailen vanaf Mimo staat nog uit. Gebruik de knoppen voor Gmail of Outlook.");
     if (rateLimited(`send:${row.id}`, 20, 10 * 60 * 1000)) return fail(res, 429, "rate_limited", "Je hebt net veel mails verstuurd. Probeer het over tien minuten opnieuw.");
     const body = await readBody(req, 4_000_000);
     const preview = fileFrom(body.preview, Buffer.from([0xff, 0xd8, 0xff]), MAX_PREVIEW, "preview");
@@ -48,7 +48,7 @@ export default handle({
         ? `Je kunt nog ${left} ${left === 1 ? "mail" : "mails"} versturen. Koop extra kaarten of kies een pakket voor meer gasten.`
         : `Je hebt al ${plan.guests} ${plan.guests === 1 ? "mail" : "mails"} verstuurd, evenveel als je kaarten. Koop extra kaarten of kies een pakket voor meer gasten.`);
     const base = baseUrl(req), name = slug(row.data?.h);
-    const inline = preview ? [{ cid: `kaart-${row.id}@kaartpost`, filename: `${name}.jpg`, type: "image/jpeg", data: preview }] : [];
+    const inline = preview ? [{ cid: `kaart-${row.id}@mimo`, filename: `${name}.jpg`, type: "image/jpeg", data: preview }] : [];
     const attachments = pdf ? [{ filename: `${name}.pdf`, type: "application/pdf", data: pdf }] : [];
     const results = await sendMails(guests.map((g) => ({
       ...invitationMail({ invite: row, guestName: g.name, link: `${base}/u/${row.id}${g.name ? "?voor=" + encodeURIComponent(g.name) : ""}`, replyTo: row.owner_email || undefined, previewCid: inline[0]?.cid, withPdf: !!pdf }),

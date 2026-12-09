@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kaartpost</title>
+<title>Mimo</title>
 <meta name="description" content="Digitale uitnodigingen met een lakzegel dat je gasten zelf openbreken. Voor bruiloften, verjaardagen, kinderfeestjes en meer.">
 <meta name="theme-color" content="#1B201D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect x='2' y='7' width='26' height='17' rx='1.5' fill='%231B201D' stroke='%23CBAE72' stroke-width='1.2'/%3E%3Cpath d='M2.5 8 15 17 27.5 8' fill='none' stroke='%23CBAE72' stroke-width='1.2'/%3E%3Ccircle cx='15' cy='17' r='4.2' fill='%238E1F35'/%3E%3C/svg%3E">
@@ -124,6 +124,19 @@ textarea{min-height:96px;resize:vertical;line-height:1.45}
 .topnav{display:flex;gap:22px}
 .topnav a{color:var(--sh-muted);text-decoration:none;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase}
 .topnav a:hover{color:var(--sh-gold)}
+.topnav{align-items:center}
+.lang-sw{display:inline-flex;border:1px solid var(--sh-line);border-radius:999px;padding:2px}
+.lang-sw button{border:0;background:none;color:var(--sh-muted);font-size:.72rem;letter-spacing:.14em;padding:4px 9px;border-radius:999px;cursor:pointer}
+.lang-sw button[aria-pressed="true"]{background:var(--sh-gold);color:#1B201D}
+.lang-sw button:hover:not([aria-pressed="true"]){color:var(--sh-gold)}
+.lang-pick .modal-card{gap:18px;text-align:center}
+.lang-pick .panel-h{font-size:1.5rem}
+.lang-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lang-opt{display:grid;gap:4px;border:1px solid var(--sh-line);background:var(--sh-bg);border-radius:14px;padding:18px 12px;cursor:pointer;transition:border-color .2s, transform .2s}
+.lang-opt b{font-family:var(--f-display);font-weight:500;font-size:1.5rem}
+.lang-opt small{color:var(--sh-muted);font-size:.85rem}
+.lang-opt:hover,.lang-opt.on{border-color:var(--sh-gold)}
+.lang-opt:hover{transform:translateY(-2px)}
 .plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .plan{border:1px solid var(--sh-line);border-radius:16px;padding:22px;background:var(--sh-surface);display:grid;align-content:start;gap:8px}
 .plan.featured{border-color:var(--sh-gold)}
@@ -244,6 +257,7 @@ footer{border-top:1px solid var(--sh-line);padding-block:22px 36px;color:var(--s
 .rsvp-out{display:grid;gap:10px;text-align:center}
 /* an unpaid invitation is a preview: a diagonal "VOORBEELD" pattern over the whole page, and a small note */
 .preview-wm{position:fixed;inset:0;z-index:95;pointer-events:none;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='170'%3E%3Ctext x='120' y='92' text-anchor='middle' transform='rotate(-30 120 85)' font-family='Jost,Arial,sans-serif' font-size='22' letter-spacing='5' font-weight='600' fill='%23ffffff' stroke='%23000000' stroke-opacity='.35' stroke-width='.6'%3EVOORBEELD%3C/text%3E%3C/svg%3E");background-size:240px 170px}
+html[lang="en"] .preview-wm{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='170'%3E%3Ctext x='120' y='92' text-anchor='middle' transform='rotate(-30 120 85)' font-family='Jost,Arial,sans-serif' font-size='22' letter-spacing='5' font-weight='600' fill='%23ffffff' stroke='%23000000' stroke-opacity='.35' stroke-width='.6'%3EPREVIEW%3C/text%3E%3C/svg%3E")}
 .preview-note{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:96;margin:0;width:max-content;max-width:calc(100% - 32px);text-align:center;background:rgba(20,22,21,.86);color:#F4EFE6;font:500 .82rem/1.4 Jost,system-ui,sans-serif;padding:8px 14px;border-radius:999px;pointer-events:none}
 .rsvp-out pre{white-space:pre-wrap;font-family:var(--f-serif);font-size:.95rem;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:12px;border-radius:10px;margin:0;text-align:left;color:var(--ink)}
 
@@ -397,7 +411,7 @@ footer{border-top:1px solid var(--sh-line);padding-block:22px 36px;color:var(--s
 .sent-tag{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#9FD3A8;border:1px solid #9FD3A8;border-radius:999px;padding:1px 8px}
 .sent-tag.bad{color:#E8A0A0;border-color:#E8A0A0}
 [data-notify] input{padding:7px 10px;font-size:.9rem}
-@media (max-width:720px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr))} .top{flex-wrap:wrap;row-gap:10px} .topnav{gap:16px;flex-wrap:wrap} .topnav a{font-size:.68rem;letter-spacing:.12em} .mine-row em{display:none} }
+@media (max-width:720px){ .top{position:relative} .lang-sw{position:absolute;top:20px;right:max(16px, env(safe-area-inset-right, 0px))} .stats{grid-template-columns:repeat(2,minmax(0,1fr))} .top{flex-wrap:wrap;row-gap:10px} .topnav{gap:16px;flex-wrap:wrap} .topnav a{font-size:.68rem;letter-spacing:.12em} .mine-row em{display:none} }
 </style>
 </head>
 <body>
@@ -406,6 +420,23 @@ footer{border-top:1px solid var(--sh-line);padding-block:22px 36px;color:var(--s
 
 <script>
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- language: Dutch or English ----------
+   The visitor picks once (a small window on the first visit); the choice is kept in this browser and can be changed
+   at any time with the NL / EN button at the top. An invitation has its own language (data.lg), chosen in the editor,
+   so a guest always sees the envelope and the reply form in the language the invitation was written in. */
+const LANGS=["nl","en"];
+let LANG="", LANG_CHOSEN=false;
+try{ const s=localStorage.getItem("kaartpost-taal"); if(LANGS.includes(s)){ LANG=s; LANG_CHOSEN=true; } }catch(e){}
+if(!LANG) LANG=/^nl\b/i.test(navigator.language||"")?"nl":"en";
+document.documentElement.lang=LANG;
+/** L("Dutch","English"): the text in the language of the site */
+const L=(nl,en)=>LANG==="en"?en:nl;
+/** V(lg,"Dutch","English"): the text in the language of one invitation */
+const V=(lg,nl,en)=>lg==="en"?en:nl;
+const locale=(lg=LANG)=>lg==="en"?"en-GB":"nl-NL";
+function setLang(l,{remember=true}={}){ LANG=LANGS.includes(l)?l:"nl"; document.documentElement.lang=LANG;
+  if(remember){ LANG_CHOSEN=true; try{ localStorage.setItem("kaartpost-taal",LANG); }catch(e){} } }
 
 function isoAfter(days, weekday){ const d=new Date(); d.setDate(d.getDate()+days); if(weekday!=null) while(d.getDay()!==weekday) d.setDate(d.getDate()+1); return d.toISOString().slice(0,10); }
 function nye(){ return new Date().getFullYear()+"-12-31"; }
@@ -557,16 +588,82 @@ const THEMES = [
        c:"Gewoon zoals altijd.",k:"#4C4A6E,#E8C9A6,#9C7A5A,#F7F4F1",
        w:"Ik spaar voor een fietsvakantie naar Italië.",r:"twee weken vooraf",n:"",f:"Henk",s:"LCTPDWR"} },
 ];
-const CATS=[["alle","Alle"],["liefde","Liefde"],["verjaardag","Verjaardag"],["kind","Baby & kind"],["feest","Feestdagen"],["mijlpaal","Mijlpalen"]];
-const byId = id => THEMES.find(t=>t.id===id) || THEMES[0];
+/* The same designs in English: name, occasion, description and the example text. Dates, colours and the rest come from THEMES. */
+const THEMES_EN = {
+  salie:{name:"Sage & Gold",occ:"Wedding",blurb:"Dark green velvet, ivory paper and golden line drawings of sprigs.",fxLabel:"Petals",
+    d:{e:"We're getting married",a:"family and friends",m:"After nine years, two house moves and one very nerve-racking question, we're saying yes. We would love for you to be there.",
+       v:"Landgoed Oud Poelgeest",p:"13:30 Welcome with coffee\n14:00 Ceremony in the garden\n15:30 Toast and cake\n18:00 Dinner\n21:00 Party until the early hours",
+       c:"Festive, in natural tones. Please leave white to the bride.",w:"Your presence is the best present. If you'd still like to give something, a contribution to our honeymoon would make us very happy.",r:"1 April 2027"}},
+  bordeaux:{name:"Bordeaux",occ:"Anniversary or dinner",blurb:"Deep wine red with lace edges, warm gold and graceful handwriting.",fxLabel:"Rose petals",
+    d:{e:"Celebrating 25 years together",a:"guests",m:"Twenty-five years, two children and one stubborn dog later. We're celebrating with a long table, good wine and the people who were there all along.",
+       v:"Restaurant De Wijnkelder",p:"18:30 Bubbles in the cellar\n19:30 Four-course dinner\n21:30 Speeches (short, promise)\n22:30 Dancing",
+       c:"Chic, with a touch of red or gold.",w:"A card with a lovely memory of us is what we'd like most.",r:"two weeks before"}},
+  parel:{name:"Pearl",occ:"Birthday",blurb:"Ivory and taupe, crisp capitals and strings of pearls as lines.",fxLabel:"Sparkle",
+    d:{e:"turns thirty",a:"friends",m:"Thirty years calls for bubbles, good music and all my favourite people in one room. Will you come and raise a glass?",
+       v:"Hotel Arena, Dome Hall",p:"20:00 Welcome with bubbles\n21:00 Cake and a short speech\n22:00 DJ and dancing\n01:00 Last round",
+       c:"Something in sand, pearl or chocolate tones.",w:"You are the present. If you'd like to bring something, a bottle of bubbly is always welcome.",r:"1 March"}},
+  nacht:{name:"Night & Gold",occ:"New Year's Eve or party",blurb:"Midnight blue, glittering stars and fireworks as soon as the envelope opens.",fxLabel:"Fireworks",
+    d:{e:"ringing in the new year",h:"New Year's Eve",m:"Doughnuts, bubbles and counting down together on the roof at midnight. It only becomes a real party when you're there too.",
+       v:"Schiekade Roof Terrace",p:"21:00 Drop in with mulled wine\n22:00 Dutch doughnuts and apple turnovers\n23:59 Countdown on the roof\n00:30 Dancing until dawn",
+       c:"Anything that sparkles. Bring a warm coat for the roof.",w:"Bring a bottle to toast the new year, we'll take care of the rest.",r:"20 December"}},
+  oliebol:{name:"Doughnuts & Bubbles",occ:"New Year's Eve",blurb:"Festive purple with gold. First the countdown, then the cork pops, fireworks go off and it rains Dutch doughnuts.",fxLabel:"Countdown + fireworks",
+    d:{e:"Cheers to the new year!",h:"BIG BANG PARTY",m:"The doughnuts are steaming, the bubbles are chilled and the neighbour has bought far too many fireworks again. The only thing missing is you. Will you count down with us?",
+       v:"At our place (and out on the street at midnight)",p:"21:00 Come in, coat off, doughnut in\n22:00 Pub quiz: who remembers what happened this year?\n23:30 Write down resolutions (and forget them right away)\n23:59 Countdown!\n00:00 Cheers, kisses and fireworks\n01:00 One more doughnut",
+       c:"Glitter allowed, ugly jumpers too. Powdered sugar on your clothes is part of it.",w:"Bring a bottle of bubbly or your very worst New Year's resolution.",r:"27 December"}},
+  abraham:{name:"Over the Hill",occ:"50th birthday",blurb:"Mustard yellow with navy blue. Two big 50 balloons float up and it rains jars of mustard.",fxLabel:"Balloons + mustard",
+    d:{e:"turns 50 and meets Abraham",a:"friends and family",m:"Half a century old and still no idea where Abraham gets his mustard. Will you help me look? There will be bitterballen, there will be beer and there will be silly jokes about grey hair.",
+       v:"Café De Vergulde Pop",p:"16:00 Abraham arrives (no spoilers!)\n16:30 Bitterballen with lots of mustard\n17:30 Speech by my brother (sorry in advance)\n19:00 Buffet\n21:00 Dancing to hits from 1976",
+       c:"Come in something from your younger days. The tackier, the better.",w:"Gift idea: a good jar of mustard. Or something for grey hair.",r:"a week before"}},
+  sarah:{name:"Fabulous Fifty",occ:"50th birthday",blurb:"Fuchsia and gold, with big 50 balloons, confetti and a dash of mustard.",fxLabel:"Balloons + confetti",
+    d:{e:"turns 50 and meets Sarah",a:"lovely people",m:"Fifty, fabulous and nowhere near done dancing. I've invited Sarah, but of course the party is only complete with you there. Put on your dancing shoes!",
+       v:"De Harmonie",p:"20:00 Welcome with bubbles\n20:30 Sarah makes her entrance\n21:00 Cake (with 50 candles, fire brigade on standby)\n21:30 DJ and dancing\n00:30 Last dance",
+       c:"Something with glitter or pink. Fifty is the new thirty.",w:"You are the present. A contribution to a weekend away is welcome too, of course.",r:"two weeks before"}},
+  ballon:{name:"Balloon Party",occ:"Kids' party",blurb:"Soft sky blue, bunting and balloons that float up after opening.",fxLabel:"Balloons",
+    d:{e:"Hooray, a party!",h:"Noor turns 6",m:"Will you come to my party? We're going to do crafts, play games and of course eat pancakes.",
+       v:"De Vlinder Playground",p:"14:00 Everyone's here!\n14:30 Crafts\n15:30 Pancakes\n16:15 Treasure hunt\n17:00 Pick-up",
+       c:"Dress up as your favourite animal!",w:"Noor loves dinosaurs, drawing and anything that sparkles.",r:"a week before"}},
+  dauw:{name:"Dew",occ:"Baby shower or birth",blurb:"Soft sage green with powder pink, delicate sprigs and twinkling little stars.",fxLabel:"Little stars",
+    d:{e:"Baby shower for",m:"A little one is on the way! Will you celebrate with us with tea, cake, a few silly games and lots of fun?",
+       v:"At Femke's place",p:"13:30 Drop in with tea and cake\n14:30 Guess the baby photo\n15:30 Opening presents\n17:00 Wrap-up",
+       c:"Soft pastel tones.",w:"Lotte and Bram have a baby registry, but a cuddly toy or a homemade card is just as welcome.",r:"15 December"}},
+  verloving:{name:"Champagne Pink",occ:"Engagement",blurb:"Powder pink and champagne, strings of pearls and petals drifting down.",fxLabel:"Petals",
+    d:{e:"She said yes!",a:"friends",m:"On a bench by the sea Thomas asked, and after a few seconds of silence Julia said yes. Will you celebrate with us?",
+       v:"Strandpaviljoen Zuid",p:"17:00 Champagne at sunset\n18:00 Dinner by the sea\n21:00 Music and dancing",
+       c:"Summery and chic, in soft tones.",w:"There's no gift list yet. You being there is enough.",r:"a month before"}},
+  kerst:{name:"Pine Green",occ:"Christmas dinner",blurb:"Pine green and Christmas red with gold. After opening it gently snows.",fxLabel:"Snow",
+    d:{e:"Will you join us at the table?",h:"Christmas Eve",a:"family",m:"A long table, candles lit and the turkey in the oven since the morning. Will you celebrate Christmas with us?",
+       v:"At our place",p:"18:00 Mulled wine by the fire\n19:00 Starter\n20:00 Main course\n21:30 Gift game\n22:30 Christmas pudding",
+       c:"An ugly Christmas jumper is allowed, but not required.",w:"For the gift game, bring a present of ten euros at most.",r:"18 December"}},
+  sint:{name:"Gift Night",occ:"Sinterklaas",blurb:"Warm Sinterklaas red with gold, crisp letters and confetti on opening.",fxLabel:"Confetti",
+    d:{e:"with surprises and poems",h:"Gift Night",a:"everyone",m:"Sinterklaas has let us know he's stopping by this year. Bring your surprise and don't forget your poem!",
+       v:"At Grandma's",p:"19:00 Hot chocolate and pepernoten\n19:30 Singing by the chimney\n20:00 Surprises and poems\n22:00 Almond pastry",
+       c:"Something red or a mitre is always fine.",w:"Names have been drawn: a surprise of twenty euros at most, with a poem.",r:"1 December",f:"Grandma Ria"}},
+  thuis:{name:"New Home",occ:"Housewarming",blurb:"Olive green with warm terracotta, sprigs in the corners and confetti for the new address.",fxLabel:"Confetti",
+    d:{e:"We've got the keys",a:"friends",m:"After months of DIY the boxes are finally (almost) unpacked. Come and see the new place and raise a glass with us to our new home.",
+       v:"Our new house",p:"15:00 House tour\n16:00 Drinks in the garden\n18:00 Pizza from the oven",
+       c:"Come as you are. Shoes can stay on.",w:"A plant for the windowsill would make us very happy.",r:"a week before"}},
+  geslaagd:{name:"Graduated",occ:"Diploma or graduation",blurb:"Navy blue and gold, big capitals and an explosion of confetti.",fxLabel:"Confetti",
+    d:{e:"Daan has graduated",h:"Graduated!",a:"friends and family",m:"Four years of lectures, two resits and one thesis later: it's done! That calls for a celebration.",
+       v:"Café De Zaak",p:"16:00 Drinks\n17:30 A short speech (promise)\n18:30 Bar snacks\n20:00 Dancing",
+       c:"No dress code, but a party hat is welcome.",w:"A contribution to my first racing bike would be great.",r:"a week before"}},
+  afscheid:{name:"Twilight",occ:"Farewell or retirement",blurb:"Twilight purple with soft apricot, delicate sprigs and little stars that light up.",fxLabel:"Little stars",
+    d:{e:"Retiring after 38 years",h:"Farewell, Henk",a:"colleagues",m:"After 38 years, some nine thousand cups of coffee and countless meetings, I'm saying goodbye. I would love to celebrate that with you.",
+       v:"The Canteen, head office",p:"16:00 Welcome\n16:30 Speeches\n17:30 Drinks and nibbles",
+       c:"Just as always.",w:"I'm saving up for a cycling holiday to Italy.",r:"two weeks before"}},
+};
+/** A design in the given language (Dutch is how THEMES is written). */
+function loc(t,lg=LANG){ const x=lg==="en"&&THEMES_EN[t.id]; return x? {...t,...x,d:{...t.d,...x.d}} : t; }
+const themes=(lg=LANG)=>THEMES.map(t=>loc(t,lg));
+const cats=()=>[["alle",L("Alle","All")],["liefde",L("Liefde","Love")],["verjaardag",L("Verjaardag","Birthday")],["kind",L("Baby & kind","Baby & kids")],["feest",L("Feestdagen","Holidays")],["mijlpaal",L("Mijlpalen","Milestones")]];
+const byId = (id,lg=LANG) => loc(THEMES.find(t=>t.id===id) || THEMES[0], lg);
 
 /* ---------- helpers ---------- */
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = (sel,root=document) => root.querySelector(sel);
 function parseISO(iso){ const [y,m,d]=(iso||"").split("-").map(Number); return y? new Date(y,m-1,d) : null; }
-function fmtLong(iso){ const d=parseISO(iso); return d? d.toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",year:"numeric"}) : ""; }
+function fmtLong(iso,lg=LANG){ const d=parseISO(iso); return d? d.toLocaleDateString(locale(lg),{weekday:"long",day:"numeric",month:"long",year:"numeric"}) : ""; }
 function fmtDots(iso){ const d=parseISO(iso); if(!d) return ""; const p=n=>String(n).padStart(2,"0"); return `${p(d.getDate())} · ${p(d.getMonth()+1)} · ${d.getFullYear()}`; }
-function weekday(iso){ const d=parseISO(iso); return d? d.toLocaleDateString("nl-NL",{weekday:"long"}) : ""; }
+function weekday(iso,lg=LANG){ const d=parseISO(iso); return d? d.toLocaleDateString(locale(lg),{weekday:"long"}) : ""; }
 function themeVars(t){ const c=t.c,f=t.f; return `--bg:${c.bg};--bg-deep:${c.bgDeep};--panel:${c.panel};--ink:${c.ink};--ink2:${c.ink2};--accent:${c.accent};--accp:${c.accP||c.accent};--onbg:${c.onbg};--e1:${c.e1};--e2:${c.e2};--e3:${c.e3};--f-script:${f.script},cursive;--f-serif:${f.serif},Georgia,serif;--f-caps:${f.caps},Georgia,serif;--f-big:${f.big},Georgia,serif;--sc:${f.sc}`; }
 function initials(h){ const parts=String(h||"").split(/\s*(?:&|en|\+)\s*/i).filter(Boolean); const L=parts.slice(0,2).map(p=>p.trim().charAt(0).toUpperCase()); return L.join(L.length>1?"·":"") || "♥"; }
 let uid=0;
@@ -619,14 +716,14 @@ const lace = t => t.orn==="lace" ? `<div class="lace-edge top"></div><div class=
 const sepr = t => t.orn==="pearls" ? `<div class="pearls-h"></div>` : DIVIDER;
 
 /* ---------- the invitation site ---------- */
-function calendarHTML(iso){
+function calendarHTML(iso,lg=LANG){
   const d=parseISO(iso); if(!d) return "";
   const y=d.getFullYear(), m=d.getMonth(), first=new Date(y,m,1), days=new Date(y,m+1,0).getDate(), lead=(first.getDay()+6)%7;
-  let cells=["ma","di","wo","do","vr","za","zo"].map(w=>`<span class="wd">${w}</span>`).join("");
+  let cells=(lg==="en"?["mo","tu","we","th","fr","sa","su"]:["ma","di","wo","do","vr","za","zo"]).map(w=>`<span class="wd">${w}</span>`).join("");
   for(let i=0;i<lead;i++) cells+="<span></span>";
   for(let i=1;i<=days;i++) cells+= i===d.getDate()? `<span class="on">${i}${CIRCLE}</span>` : `<span>${i}</span>`;
-  const month=first.toLocaleDateString("nl-NL",{month:"long"});
-  return `<div class="cal"><p class="script cal-month accent" style="color:var(--ink)">${esc(month)}</p><p class="caps">${y}</p><div class="cal-grid" role="img" aria-label="Kalender, ${esc(fmtLong(iso))} is gemarkeerd">${cells}</div></div>`;
+  const month=first.toLocaleDateString(locale(lg),{month:"long"});
+  return `<div class="cal"><p class="script cal-month accent" style="color:var(--ink)">${esc(month)}</p><p class="caps">${y}</p><div class="cal-grid" role="img" aria-label="${V(lg,"Kalender","Calendar")}, ${esc(fmtLong(iso,lg))} ${V(lg,"is gemarkeerd","is marked")}">${cells}</div></div>`;
 }
 function programHTML(p){
   const items=String(p||"").split("\n").map(s=>s.trim()).filter(Boolean).map(line=>{ const m=line.match(/^(\d{1,2}[:.]\d{2})\s*[-–]?\s*(.*)$/); return m? {t:m[1].replace(".",":"),l:m[2]} : {t:"",l:line}; });
@@ -635,6 +732,7 @@ function programHTML(p){
 function startTime(data){ const m=String(data.u||"").match(/(\d{1,2})[:.](\d{2})/); const d=parseISO(data.d); if(!d) return null; if(m) d.setHours(+m[1],+m[2]); else d.setHours(12,0); return d; }
 
 function heroHTML(t,data){
+  const lg=data.lg||LANG;
   const names = t.hero==="script"
     ? (()=>{ const parts=String(data.h||"").split(/\s+&\s+/); return parts.length===2
         ? `<h1 class="script names">${esc(parts[0])}<span class="amp">&amp;</span>${esc(parts[1])}</h1>`
@@ -642,70 +740,73 @@ function heroHTML(t,data){
     : (()=>{ const L=Math.max(4,...String(data.h||"").split(/\s+/).map(w=>w.length)); return `<h1 class="big-caps" style="font-size:${Math.min(58,Math.floor(270/(L*.76)))}px">${esc(data.h)}</h1>`; })();
   const eyebrow = t.hero==="script" ? `<p class="caps">${esc(data.e)}</p>${names}` : `${names}<p class="script" style="font-size:calc(2.4rem * var(--sc))">${esc(data.e)}</p>`;
   return `<section class="sec hero">${heroOrn(t)}
-    <div class="arch">${eyebrow}${sepr(t)}<p class="caps date">${fmtDots(data.d)}</p><p class="onbg-muted" style="font-style:italic">${esc(weekday(data.d))}${data.u?` · ${esc(data.u)}`:""}</p></div>
-    <div class="scroll-hint"><span class="caps" style="font-size:.6rem">Scroll naar beneden</span><svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></div>
+    <div class="arch">${eyebrow}${sepr(t)}<p class="caps date">${fmtDots(data.d)}</p><p class="onbg-muted" style="font-style:italic">${esc(weekday(data.d,lg))}${data.u?` · ${esc(data.u)}`:""}</p></div>
+    <div class="scroll-hint"><span class="caps" style="font-size:.6rem">${V(lg,"Scroll naar beneden","Scroll down")}</span><svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></div>
   </section>`;
 }
 
 function siteHTML(t, data, {heroOnly=false}={}){
-  const on = k => String(data.s ?? "LCTPDWR").includes(k);
+  const on = k => String(data.s ?? "LCTPDWR").includes(k), lg=data.lg||LANG, v=(nl,en)=>V(lg,nl,en);
   const cols = String(data.k||"").split(",").filter(c=>/^#[0-9a-f]{3,8}$/i.test(c.trim()));
   const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([data.v,data.l].filter(Boolean).join(", "))}`;
   let h = `<div class="site" data-orn="${t.orn}" style="${themeVars(t)}">` + heroHTML(t,data);
   if(heroOnly) return h+"</div>";
   h += `<section class="sec paper arch-top rv">${lace(t)}<div class="stack">${panelTop(t)}
-      <h2 class="script greet">Lieve ${esc(data.a||"gast")},</h2><p class="msg">${esc(data.m)}</p>
-      ${on("C")? `${sepr(t)}<p class="script" style="font-size:calc(1.9rem * var(--sc));color:var(--ink2)">Save the date</p>${calendarHTML(data.d)}` : ""}
+      <h2 class="script greet">${v("Lieve","Dear")} ${esc(data.a||v("gast","guest"))},</h2><p class="msg">${esc(data.m)}</p>
+      ${on("C")? `${sepr(t)}<p class="script" style="font-size:calc(1.9rem * var(--sc));color:var(--ink2)">Save the date</p>${calendarHTML(data.d,lg)}` : ""}
     </div></section>`;
-  if(on("T")){ const st=startTime(data); if(st) h += `<section class="sec rv"><div class="stack"><p class="caps">Nog even geduld</p>
-      <div class="cd" data-cd="${st.getTime()}"><div><b>–</b><small>dagen</small></div><div><b>–</b><small>uur</small></div><div><b>–</b><small>min</small></div><div><b>–</b><small>sec</small></div></div>
-      <p class="script" style="font-size:calc(1.9rem * var(--sc))">tot het zover is</p></div></section>`; }
+  if(on("T")){ const st=startTime(data); if(st) h += `<section class="sec rv"><div class="stack"><p class="caps">${v("Nog even geduld","Not long now")}</p>
+      <div class="cd" data-cd="${st.getTime()}" data-done="${v("Het is zover!","It's time!")}"><div><b>–</b><small>${v("dagen","days")}</small></div><div><b>–</b><small>${v("uur","hours")}</small></div><div><b>–</b><small>min</small></div><div><b>–</b><small>sec</small></div></div>
+      <p class="script" style="font-size:calc(1.9rem * var(--sc))">${v("tot het zover is","until the big day")}</p></div></section>`; }
   if(on("L") && (data.v||data.l)) h += `<section class="sec rv" style="padding-top:${on("T")?20:64}px"><div class="stack">
-      <h2 class="script">Locatie</h2>${sepr(t)}<p class="caps" style="font-size:.85rem">${esc(data.v)}</p><p class="onbg-muted">${esc(data.l)}</p>
-      ${data.u?`<p class="onbg-muted" style="font-style:italic">Aanvang ${esc(data.u)}</p>`:""}
-      <a class="ibtn" href="${maps}" target="_blank" rel="noopener">Bekijk op de kaart</a></div></section>`;
-  if(on("P") && data.p) h += `<section class="sec paper pill rv">${lace(t)}<div class="stack">${panelTop(t)}<h2 class="script">Programma</h2><p class="caps">${esc(fmtLong(data.d))}</p>${programHTML(data.p)}</div></section>`;
+      <h2 class="script">${v("Locatie","Location")}</h2>${sepr(t)}<p class="caps" style="font-size:.85rem">${esc(data.v)}</p><p class="onbg-muted">${esc(data.l)}</p>
+      ${data.u?`<p class="onbg-muted" style="font-style:italic">${v("Aanvang","Starts at")} ${esc(data.u)}</p>`:""}
+      <a class="ibtn" href="${maps}" target="_blank" rel="noopener">${v("Bekijk op de kaart","View on the map")}</a></div></section>`;
+  if(on("P") && data.p) h += `<section class="sec paper pill rv">${lace(t)}<div class="stack">${panelTop(t)}<h2 class="script">${v("Programma","Programme")}</h2><p class="caps">${esc(fmtLong(data.d,lg))}</p>${programHTML(data.p)}</div></section>`;
   if(on("D") && (data.c||cols.length)) h += `<section class="sec rv"><div class="stack"><h2 class="script">Dresscode</h2>${sepr(t)}<p class="msg onbg-muted">${esc(data.c)}</p>
       ${cols.length?`<div class="swatches">${cols.map(c=>`<span style="background:${c}" aria-hidden="true"></span>`).join("")}</div>`:""}</div></section>`;
   if(on("W") && data.w) h += `<section class="sec rv" style="padding-top:8px"><div class="paper card-p" style="margin:0;padding:40px 26px">${lace(t)}<div class="stack">
-      <p class="caps">Cadeautip</p><h2 class="script" style="font-size:calc(2.2rem * var(--sc))">Een kleine wens</h2><p class="msg">${esc(data.w)}</p></div></div></section>`;
-  if(on("R")) h += `<section class="sec rv"><div class="stack"><h2 class="script">Ben je erbij?</h2>${data.r?`<p class="onbg-muted">Laat het ons weten vóór ${esc(data.r)}.</p>`:""}
+      <p class="caps">${v("Cadeautip","Gift idea")}</p><h2 class="script" style="font-size:calc(2.2rem * var(--sc))">${v("Een kleine wens","A little wish")}</h2><p class="msg">${esc(data.w)}</p></div></div></section>`;
+  if(on("R")) h += `<section class="sec rv"><div class="stack"><h2 class="script">${v("Ben je erbij?","Will you be there?")}</h2>${data.r?`<p class="onbg-muted">${v("Laat het ons weten vóór","Please let us know by")} ${esc(data.r)}.</p>`:""}
       <form class="paper card-p rsvp-card" style="margin:8px 0 0" data-rsvp>${lace(t)}
-        <label>Je naam<input name="naam" required autocomplete="name"></label>
-        <div class="radio" role="radiogroup" aria-label="Kom je?"><label><input type="radio" name="komt" value="ja" checked> Ja, ik kom graag</label><label><input type="radio" name="komt" value="nee"> Helaas, ik kan niet</label></div>
-        <label>Met hoeveel personen<input name="aantal" type="number" min="1" max="20" value="1"></label>
-        <label>Opmerking of dieetwens<textarea name="noot" rows="2"></textarea></label>
-        <button class="ibtn solid" type="submit" style="justify-self:center">Verstuur antwoord</button>
+        <label>${v("Je naam","Your name")}<input name="naam" required autocomplete="name"></label>
+        <div class="radio" role="radiogroup" aria-label="${v("Kom je?","Are you coming?")}"><label><input type="radio" name="komt" value="ja" checked> ${v("Ja, ik kom graag","Yes, I'd love to come")}</label><label><input type="radio" name="komt" value="nee"> ${v("Helaas, ik kan niet","Sorry, I can't make it")}</label></div>
+        <label>${v("Met hoeveel personen","Number of people")}<input name="aantal" type="number" min="1" max="20" value="1"></label>
+        <label>${v("Opmerking of dieetwens","Note or dietary wishes")}<textarea name="noot" rows="2"></textarea></label>
+        <button class="ibtn solid" type="submit" style="justify-self:center">${v("Verstuur antwoord","Send reply")}</button>
         <div class="rsvp-out" hidden></div>
       </form></div></section>`;
-  h += `<section class="sec rv" style="padding-bottom:84px"><div class="stack">${t.orn==="botanical"||t.orn==="lace"?WREATH:sepr(t)}<p class="script" style="font-size:calc(2.2rem * var(--sc))">Tot dan!</p>
+  h += `<section class="sec rv" style="padding-bottom:84px"><div class="stack">${t.orn==="botanical"||t.orn==="lace"?WREATH:sepr(t)}<p class="script" style="font-size:calc(2.2rem * var(--sc))">${v("Tot dan!","See you there!")}</p>
       <p class="script names" style="font-size:calc(3rem * var(--sc))!important;color:var(--accent)">${esc(data.f)}</p><p class="caps date" style="opacity:.8">${fmtDots(data.d)}</p></div></section>`;
   return h + `</div>`;
 }
 
 function bindSite(root, t, data, opts={}){
+  const v=(nl,en)=>V(data.lg||LANG,nl,en), lg=data.lg||LANG;
   root.querySelectorAll("[data-rsvp]").forEach(form=>{
     if(opts.guestName && form.naam) form.naam.value=opts.guestName;
     form.addEventListener("submit", async e=>{
       e.preventDefault(); const fd=new FormData(form), out=$(".rsvp-out",form);
       const naam=(fd.get("naam")||"").trim(), ja=fd.get("komt")==="ja", n=fd.get("aantal")||"1", noot=(fd.get("noot")||"").trim();
       if(opts.inviteId){
-        const btn=$('button[type="submit"]',form); btn.disabled=true; out.hidden=false; out.innerHTML=`<p>Even versturen…</p>`;
+        const btn=$('button[type="submit"]',form); btn.disabled=true; out.hidden=false; out.innerHTML=`<p>${v("Even versturen…","Sending…")}</p>`;
         try{
           await api(`/api/invites/${opts.inviteId}/rsvp`,{method:"POST",body:{name:naam,coming:ja,count:+n||1,note:noot}});
-          out.innerHTML=`<p class="script" style="font-size:calc(1.8rem * var(--sc))">${ja?"Wat fijn!":"Jammer!"}</p><p>${ja?`Je antwoord is binnen. ${esc(data.f||"De organisator")} weet nu dat je komt.`:`Je antwoord is binnen. ${esc(data.f||"De organisator")} weet nu dat je er niet bij kunt zijn.`}</p>`;
-          btn.textContent="Antwoord aanpassen"; btn.disabled=false;
+          const host=esc(data.f||v("De organisator","The host"));
+          out.innerHTML=`<p class="script" style="font-size:calc(1.8rem * var(--sc))">${ja?v("Wat fijn!","Wonderful!"):v("Jammer!","What a pity!")}</p><p>${ja?v(`Je antwoord is binnen. ${host} weet nu dat je komt.`,`Your reply is in. ${host} now knows you're coming.`):v(`Je antwoord is binnen. ${host} weet nu dat je er niet bij kunt zijn.`,`Your reply is in. ${host} now knows you can't make it.`)}</p>`;
+          btn.textContent=v("Antwoord aanpassen","Change reply"); btn.disabled=false;
           try{ localStorage.setItem("kaartpost-antwoord-"+opts.inviteId,"1"); }catch(_){}
-        }catch(err){ btn.disabled=false; out.innerHTML=`<p>${esc(err.message||"Versturen lukte niet.")}${err.status===402?"":" Probeer het nog een keer."}</p>`; }
+        }catch(err){ btn.disabled=false; out.innerHTML=`<p>${esc(err.message||v("Versturen lukte niet.","Sending failed."))}${err.status===402?"":v(" Probeer het nog een keer."," Please try again.")}</p>`; }
         return;
       }
-      const msg = `Hoi ${data.f||""}! Dit is ${naam}. ` + (ja? `Ik kom graag${+n>1?` met ${n} personen`:""} naar ${data.h}.` : `Helaas kan ik er niet bij zijn op ${fmtLong(data.d)}.`) + (noot? ` Opmerking: ${noot}`:"");
+      const msg = v(`Hoi ${data.f||""}! Dit is ${naam}. ` + (ja? `Ik kom graag${+n>1?` met ${n} personen`:""} naar ${data.h}.` : `Helaas kan ik er niet bij zijn op ${fmtLong(data.d,lg)}.`) + (noot? ` Opmerking: ${noot}`:""),
+        `Hi ${data.f||""}! This is ${naam}. ` + (ja? `I'd love to come to ${data.h}${+n>1?` with ${n} people`:""}.` : `Unfortunately I can't make it on ${fmtLong(data.d,lg)}.`) + (noot? ` Note: ${noot}`:""));
       const digits=String(data.n||"").replace(/\D/g,""); const intl = digits.startsWith("00")? digits.slice(2) : digits.startsWith("0")? "31"+digits.slice(1) : digits;
       out.hidden=false;
       out.innerHTML = intl.length>=9
-        ? `<p class="script" style="font-size:calc(1.8rem * var(--sc))">${ja?"Wat fijn!":"Jammer!"}</p><a class="ibtn solid" href="https://wa.me/${intl}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Stuur via WhatsApp</a><p style="font-size:.85rem;color:var(--ink2)">Je antwoord staat klaar in WhatsApp. Druk daar nog op versturen.</p>`
-        : `<p class="script" style="font-size:calc(1.8rem * var(--sc))">${ja?"Wat fijn!":"Jammer!"}</p><pre>${esc(msg)}</pre><button class="ibtn" type="button" data-cp>Kopieer antwoord</button><p style="font-size:.85rem;color:var(--ink2)">Stuur dit bericht naar ${esc(data.f||"de organisator")}.</p>`;
-      $("[data-cp]",out)?.addEventListener("click", ev=>{ navigator.clipboard.writeText(msg).then(()=>ev.target.textContent="Gekopieerd").catch(()=>{ const r=document.createRange(); r.selectNodeContents($("pre",out)); getSelection().removeAllRanges(); getSelection().addRange(r); }); });
+        ? `<p class="script" style="font-size:calc(1.8rem * var(--sc))">${ja?v("Wat fijn!","Wonderful!"):v("Jammer!","What a pity!")}</p><a class="ibtn solid" href="https://wa.me/${intl}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${v("Stuur via WhatsApp","Send via WhatsApp")}</a><p style="font-size:.85rem;color:var(--ink2)">${v("Je antwoord staat klaar in WhatsApp. Druk daar nog op versturen.","Your reply is ready in WhatsApp. Just press send there.")}</p>`
+        : `<p class="script" style="font-size:calc(1.8rem * var(--sc))">${ja?v("Wat fijn!","Wonderful!"):v("Jammer!","What a pity!")}</p><pre>${esc(msg)}</pre><button class="ibtn" type="button" data-cp>${v("Kopieer antwoord","Copy reply")}</button><p style="font-size:.85rem;color:var(--ink2)">${v("Stuur dit bericht naar","Send this message to")} ${esc(data.f||v("de organisator","the host"))}.</p>`;
+      $("[data-cp]",out)?.addEventListener("click", ev=>{ navigator.clipboard.writeText(msg).then(()=>ev.target.textContent=v("Gekopieerd","Copied")).catch(()=>{ const r=document.createRange(); r.selectNodeContents($("pre",out)); getSelection().removeAllRanges(); getSelection().addRange(r); }); });
     });
   });
   tickCountdowns();
@@ -713,7 +814,7 @@ function bindSite(root, t, data, opts={}){
 function tickCountdowns(){
   document.querySelectorAll("[data-cd]").forEach(el=>{
     let ms=+el.dataset.cd - Date.now(); const b=el.querySelectorAll("b");
-    if(ms<=0){ el.innerHTML=`<div><b style="font-size:1.6rem">Het is zover!</b></div>`; el.removeAttribute("data-cd"); return; }
+    if(ms<=0){ el.innerHTML=`<div><b style="font-size:1.6rem">${esc(el.dataset.done||"")}</b></div>`; el.removeAttribute("data-cd"); return; }
     const s=Math.floor(ms/1000); [Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].forEach((v,i)=>b[i].textContent=i? String(v).padStart(2,"0") : v);
   });
 }
@@ -721,10 +822,10 @@ setInterval(tickCountdowns, 1000);
 
 /* ---------- envelope intro ---------- */
 function introHTML(t,data){
-  const seal = sealSVG(t, initials(data.h));
-  return `<div class="intro" style="${themeVars(t)}" role="dialog" aria-label="Envelop">
-    <div><p class="caps">Voor ${esc(data.a||"jou")}</p></div>
-    <p class="script">Je hebt post</p>
+  const seal = sealSVG(t, initials(data.h)), v=(nl,en)=>V(data.lg||LANG,nl,en);
+  return `<div class="intro" style="${themeVars(t)}" role="dialog" aria-label="${v("Envelop","Envelope")}">
+    <div><p class="caps">${v("Voor","For")} ${esc(data.a||v("jou","you"))}</p></div>
+    <p class="script">${v("Je hebt post","You've got mail")}</p>
     <div class="env">
       <div class="env-shadow"></div>
       <div class="env-back"></div>
@@ -734,15 +835,16 @@ function introHTML(t,data){
       <span class="seal-bot" aria-hidden="true">${seal}</span>
       <div class="flap"><i class="fu f"></i><i class="fu b"></i></div>
       <div class="flap-tip"><div class="tip-in"><i class="f"></i><i class="b"></i><span class="seal-top" aria-hidden="true">${seal}</span></div></div>
-      <button class="seal" type="button" aria-label="Breek het zegel en open de uitnodiging">${seal}</button>
+      <button class="seal" type="button" aria-label="${v("Breek het zegel en open de uitnodiging","Break the seal and open the invitation")}">${seal}</button>
     </div>
-    <p class="tap">Tik op het zegel om te openen</p>
+    <p class="tap">${v("Tik op het zegel om te openen","Tap the seal to open")}</p>
   </div>`;
 }
 // the names on the letter, split like the invitation splits them, so each part can glide to its own place
 function letterNames(t,h){ const p=String(h||"").split(/\s+&\s+/);
   return t.hero==="script"&&p.length===2 ? `<span data-n>${esc(p[0])}</span> <span data-n>&amp;</span> <span data-n>${esc(p[1])}</span>` : esc(h); }
-function bindIntro(root, t, onOpen){
+function bindIntro(root, t, onOpen, lg=LANG){
+  const cheer=V(lg,"Proost!","Cheers!");
   const intro=$(".intro",root), env=$(".env",intro), seal=$(".seal",intro), letter=$(".letter",intro); let done=false;
   const flap=$(".flap",env), tipBox=$(".flap-tip",env), tip=$(".tip-in",env), shade=$(".flap-shade",env), sealBot=$(".seal-bot",env);
   const anim=(el,kf,o)=>el.animate(kf,{fill:"forwards",...o});
@@ -750,7 +852,7 @@ function bindIntro(root, t, onOpen){
   const finish=()=>{ intro.classList.add("gone"); setTimeout(()=>{ intro.remove(); onOpen&&onOpen(); },700); };
   const open=async()=>{
     if(done) return; done=true; seal.disabled=true; $(".tap",intro).style.opacity=0;
-    if(!env.animate){ FX.start(t.fx,t.fxCols); finish(); return; }
+    if(!env.animate){ FX.start(t.fx,t.fxCols,cheer); finish(); return; }
     const H=env.offsetHeight; env.style.setProperty("--fh",flap.offsetHeight+"px");
     // One continuous movement: every step starts while the one before is still finishing, nothing stops or waits.
     // 1. a thumb presses the wax and it cracks; the flap already starts to lift with it
@@ -800,7 +902,7 @@ function bindIntro(root, t, onOpen){
   };
   const morph=(s0=1)=>{
     const site=$(".site",root), arch=site&&$(".hero .arch",site);
-    if(!site||!arch){ FX.start(t.fx,t.fxCols); finish(); return; }
+    if(!site||!arch){ FX.start(t.fx,t.fxCols,cheer); finish(); return; }
     // its size without the growing it did on the way, centred where it is now; the growing is carried on in the same motion
     const lb=letter.getBoundingClientRect(), fw=lb.width/s0, fh=lb.height/s0, sr=site.getBoundingClientRect();
     const from={left:lb.left+(lb.width-fw)/2,top:lb.top+(lb.height-fh)/2,width:fw,height:fh};
@@ -852,7 +954,7 @@ function bindIntro(root, t, onOpen){
       anim(table,[{opacity:0},{opacity:0,offset:.25},{opacity:1}],{duration:D,easing:ease});
       anim(under,[{boxShadow:"0 0 0 rgba(0,0,0,0)"},{boxShadow:getComputedStyle(site).boxShadow}],{duration:D,easing:ease});
     }
-    setTimeout(()=>{ FX.start(t.fx,t.fxCols); finish(); },D*.66);
+    setTimeout(()=>{ FX.start(t.fx,t.fxCols,cheer); finish(); },D*.66);
   };
   seal.addEventListener("click", open);
   env.addEventListener("click", open);
@@ -860,21 +962,37 @@ function bindIntro(root, t, onOpen){
 }
 
 
-/* ---------- talking to the Kaartpost server ---------- */
+/* ---------- talking to the Mimo server ---------- */
 async function api(path,{method="GET",body,token}={}){
   let r;
   try{ r=await fetch(path,{method,headers:{...(body?{"Content-Type":"application/json"}:{}),...(token?{Authorization:"Bearer "+token}:{})},body:body?JSON.stringify(body):undefined}); }
-  catch(e){ throw Object.assign(new Error("Geen verbinding met Kaartpost."),{status:0}); }
+  catch(e){ throw Object.assign(new Error(L("Geen verbinding met Mimo.","No connection to Mimo.")),{status:0}); }
   const j=await r.json().catch(()=>({}));
-  if(!r.ok) throw Object.assign(new Error(j.message||"Er ging iets mis."),{status:r.status,code:j.error});
+  if(!r.ok) throw Object.assign(new Error((LANG==="en"&&API_EN[j.error])||j.message||L("Er ging iets mis.","Something went wrong.")),{status:r.status,code:j.error});
   return j;
 }
+/* The server answers in Dutch; in English the page shows its own text for each kind of error. */
+const API_EN={
+  not_found:"This invitation doesn't exist (anymore).", forbidden:"This management link isn't right.",
+  no_database:"The Mimo database hasn't been set up yet. Please try again later.", server_error:"Something went wrong on the server. Please try again shortly.",
+  method_not_allowed:"This action isn't supported.", too_large:"The request is too large.", bad_json:"The request isn't valid.", invalid:"The request isn't valid.",
+  payments_off:"Payments haven't been set up on this site yet.", bad_cards:"Choose between 1 and 500 cards.", bad_plan:"Choose single cards or an existing package.",
+  already_has_plan:"This invitation already has this package or a bigger one, or you've reached the maximum of single cards. Choose a package for more guests.",
+  mollie_error:"Mollie couldn't start the payment. Try again shortly, or choose another payment method such as iDEAL.",
+  rate_limited:"That was a lot in a short time. Please try again a little later.",
+  not_active:"This is still a preview. You can reply as soon as the sender really sends the invitation.",
+  full:"No more replies can be added. Please let the sender know personally.",
+  mail_off:"Sending mail from Mimo is still switched off. Use the Gmail or Outlook buttons.",
+  no_guests:"Enter a valid email address for at least one guest.", too_many:"Too many emails at once. Send them in smaller groups.",
+  plan_limit:"You've used all your cards. Buy extra cards or choose a package for more guests.",
+  bad_pdf:"The PDF couldn't be attached. Try again or send without the PDF.", bad_preview:"The picture of the card couldn't be attached.",
+};
 let CONFIG=null;
 const config=()=>CONFIG||(CONFIG=api("/api/config").catch(()=>({payments:"off",storage:"none"})));
 // Only the fields the server stores; the plan is set by the server after payment.
 // k (dress code colours) is kept even when empty: no colours is a choice, not a missing value that falls back to the template's
 const toServer=d=>{ const o={}; FIELDS.forEach(k=>{ if(d[k]!=null&&(d[k]!==""||k==="k")) o[k]=String(d[k]); }); return o; };
-// Invitations made on this device, with the secret edit token. The token never leaves this browser except to Kaartpost itself.
+// Invitations made on this device, with the secret edit token. The token never leaves this browser except to Mimo itself.
 let mine={}; try{ mine=JSON.parse(localStorage.getItem("kaartpost-mijn")||"{}")||{}; }catch(e){ mine={}; }
 const saveMine=()=>{ try{ localStorage.setItem("kaartpost-mijn",JSON.stringify(mine)); }catch(e){} };
 function remember(id,token,inv){ mine[id]={...(mine[id]||{}),token,theme:inv?.theme||mine[id]?.theme,title:inv?.data?.h||mine[id]?.title||"",date:inv?.data?.d||mine[id]?.date||"",plan:inv?.plan??mine[id]?.plan??"",saved:new Date().toISOString()}; saveMine(); }
@@ -882,78 +1000,83 @@ function remember(id,token,inv){ mine[id]={...(mine[id]||{}),token,theme:inv?.th
 /* ---------- plans and checkout (Mollie) ---------- */
 // There is no free plan: you pay per card (one card is one guest) or for a package. The server decides the prices; these are what the page shows before it hears from the server.
 const CARD_PRICE=2.49, MAX_CARDS=500;
-const PLANS=[
-  {id:"",name:"Nog niet betaald",price:"",gasten:0,lines:[]},
-  {id:"kaart",name:"Per kaart",price:"€2,49",unit:"per kaart",gasten:0,lines:["Betaal alleen voor de gasten die je uitnodigt","Alle ontwerpen en animaties","Volledige antwoordenlijst","Later altijd kaarten bijkopen"]},
-  {id:"feest",name:"Feestje",price:"€59,95",gasten:50,lines:["Tot 50 gasten","Alle ontwerpen en animaties","Volledige antwoordenlijst","Export als afbeelding"]},
-  {id:"groot",name:"Groot feest",price:"€124,95",gasten:150,lines:["Tot 150 gasten","Alles van Feestje","Herinnering voor wie nog niet reageerde (binnenkort)"]},
-  {id:"bruiloft",name:"Bruiloft",price:"€224,95",gasten:Infinity,lines:["Onbeperkt gasten","Save-the-date en bedankkaart (binnenkort)","Eigen foto's en muziek (binnenkort)","12 maanden online"]},
+// a function, so the names and lines follow the chosen language
+const plans=()=>[
+  {id:"",name:L("Nog niet betaald","Not paid yet"),price:"",gasten:0,lines:[]},
+  {id:"kaart",name:L("Per kaart","Per card"),price:"€2,49",unit:L("per kaart","per card"),gasten:0,lines:L(["Betaal alleen voor de gasten die je uitnodigt","Alle ontwerpen en animaties","Volledige antwoordenlijst","Later altijd kaarten bijkopen"],["Pay only for the guests you invite","All designs and animations","Full reply list","Buy more cards any time"])},
+  {id:"feest",name:L("Feestje","Party"),price:"€59,95",gasten:50,lines:L(["Tot 50 gasten","Alle ontwerpen en animaties","Volledige antwoordenlijst","Export als afbeelding"],["Up to 50 guests","All designs and animations","Full reply list","Export as image"])},
+  {id:"groot",name:L("Groot feest","Big party"),price:"€124,95",gasten:150,lines:L(["Tot 150 gasten","Alles van Feestje","Herinnering voor wie nog niet reageerde (binnenkort)"],["Up to 150 guests","Everything in Party","Reminder for guests who haven't replied (coming soon)"])},
+  {id:"bruiloft",name:L("Bruiloft","Wedding"),price:"€224,95",gasten:Infinity,lines:L(["Onbeperkt gasten","Save-the-date en bedankkaart (binnenkort)","Eigen foto's en muziek (binnenkort)","12 maanden online"],["Unlimited guests","Save-the-date and thank-you card (coming soon)","Your own photos and music (coming soon)","12 months online"])},
 ];
 const cardsIn=id=>{ const m=/^kaart:(\d+)$/.exec(String(id||"")); return m?Number(m[1]):0; };
 /** "kaart:12" is 12 single cards; a package id is that package; "" is not paid yet. */
-const planOf=id=>{ const n=cardsIn(id); if(n) return {...PLANS[1],id:"kaart",cards:n,gasten:n,name:`${n} ${n===1?"losse kaart":"losse kaarten"}`};
-  return PLANS.find(p=>p.id===(id||""))||PLANS[0]; };
+const planOf=id=>{ const P=plans(), n=cardsIn(id); if(n) return {...P[1],id:"kaart",cards:n,gasten:n,name:`${n} ${n===1?L("losse kaart","single card"):L("losse kaarten","single cards")}`};
+  return P.find(p=>p.id===(id||""))||P[0]; };
 const isPkg=id=>["feest","groot","bruiloft"].includes(id);
 /** what to suggest next: single cards while you have no package, else the next bigger package */
 const nextPlan=id=>isPkg(id)?(id==="feest"?"groot":"bruiloft"):"kaart";
-const euro=v=>"€"+Number(v).toFixed(2).replace(".",",");
+const euro=v=>"€"+(LANG==="en"?Number(v).toFixed(2):Number(v).toFixed(2).replace(".",","));
+const priceText=p=>LANG==="en"?p.replace(",","."):p;
 /** A plan's price as the server sets it (the discount lives only on the server): the normal price struck through, then what you pay. */
 function priceTag(p,cfg){ const pr=cfg?.prices?.[p.id];
-  if(!pr) return esc(p.price); return pr.discount&&pr.value!==pr.was ? `<s>${euro(pr.was)}</s>${euro(pr.value)}` : euro(pr.value); }
+  if(!pr) return esc(priceText(p.price)); return pr.discount&&pr.value!==pr.was ? `<s>${euro(pr.was)}</s>${euro(pr.value)}` : euro(pr.value); }
 const cardPrice=cfg=>Number(cfg?.prices?.kaart?.value||CARD_PRICE);
 /** Fills in the current prices and the discount labels once the server has said what they are. */
 function applyPrices(root,cfg){
-  root.querySelectorAll("[data-price]").forEach(el=>{ const p=planOf(el.dataset.price); el.innerHTML=priceTag(p,cfg)+`<small> ${p.unit||"per uitnodiging"}</small>`; });
-  root.querySelectorAll("[data-deal]").forEach(el=>{ el.hidden=!(cfg?.discount>0); el.textContent=el.dataset.deal==="banner"?`Nu ${cfg.discount}% korting op alle pakketten`:`${cfg.discount}% korting`; });
-  root.querySelectorAll("[data-per-card]").forEach(el=>{ const pr=cfg?.prices?.[el.dataset.perCard], n=planOf(el.dataset.perCard).gasten; if(pr&&Number.isFinite(n)) el.textContent=`Dat is ${euro(pr.value/n)} per kaart`; });
+  root.querySelectorAll("[data-price]").forEach(el=>{ const p=planOf(el.dataset.price); el.innerHTML=priceTag(p,cfg)+`<small> ${p.unit||L("per uitnodiging","per invitation")}</small>`; });
+  root.querySelectorAll("[data-deal]").forEach(el=>{ el.hidden=!(cfg?.discount>0); el.textContent=el.dataset.deal==="banner"?L(`Nu ${cfg.discount}% korting op alle pakketten`,`Now ${cfg.discount}% off all packages`):L(`${cfg.discount}% korting`,`${cfg.discount}% off`); });
+  root.querySelectorAll("[data-per-card]").forEach(el=>{ const pr=cfg?.prices?.[el.dataset.perCard], n=planOf(el.dataset.perCard).gasten; if(pr&&Number.isFinite(n)) el.textContent=L(`Dat is ${euro(pr.value/n)} per kaart`,`That's ${euro(pr.value/n)} per card`); });
   root.querySelectorAll(".price-wait").forEach(el=>el.classList.remove("price-wait"));
 }
-function pricingHTML(){ return `<p class="deal-banner" data-deal="banner" hidden></p><div class="plans price-wait">${PLANS.filter(p=>p.id).map(p=>`<div class="plan${p.id==="bruiloft"?" featured":""}"><p class="occ">${esc(p.name)}</p>${isPkg(p.id)?`<p class="deal" data-deal hidden></p>`:""}<p class="price" data-price="${p.id}">${p.price}<small> ${p.unit||"per uitnodiging"}</small></p>${isPkg(p.id)&&p.id!=="bruiloft"?`<p class="muted-s per-card" data-per-card="${p.id}"></p>`:""}<ul>${p.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`).join("")}</div>`; }
+function pricingHTML(){ return `<p class="deal-banner" data-deal="banner" hidden></p><div class="plans price-wait">${plans().filter(p=>p.id).map(p=>`<div class="plan${p.id==="bruiloft"?" featured":""}"><p class="occ">${esc(p.name)}</p>${isPkg(p.id)?`<p class="deal" data-deal hidden></p>`:""}<p class="price" data-price="${p.id}">${priceText(p.price)}<small> ${p.unit||L("per uitnodiging","per invitation")}</small></p>${isPkg(p.id)&&p.id!=="bruiloft"?`<p class="muted-s per-card" data-per-card="${p.id}"></p>`:""}<ul>${p.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`).join("")}</div>`; }
 /** One line about what this invitation has paid for, and the button to buy (more). */
 function planLine(id){ const P=planOf(id);
-  if(!P.id) return `<span><b>Nog niet betaald.</b> Gasten zien nu een voorbeeld met watermerk. Om echt te versturen kies je losse kaarten (${esc(PLANS[1].price)} per gast) of een pakket.</span><button class="btn small" type="button" data-plan>Kies kaarten of pakket</button>`;
-  if(P.cards) return `<span><b>${esc(P.name)}</b> actief: voor ${P.cards} ${P.cards===1?"gast":"gasten"}.</span><button class="back" type="button" data-plan>Kaarten bijkopen</button>`;
-  return `<span><b>Pakket ${esc(P.name)}</b> is actief.</span>${P.id==="bruiloft"?"":`<button class="back" type="button" data-plan>Groter pakket</button>`}`; }
+  if(!P.id) return L(`<span><b>Nog niet betaald.</b> Gasten zien nu een voorbeeld met watermerk. Om echt te versturen kies je losse kaarten (${esc(priceText(plans()[1].price))} per gast) of een pakket.</span><button class="btn small" type="button" data-plan>Kies kaarten of pakket</button>`,
+    `<span><b>Not paid yet.</b> Guests now see a preview with a watermark. To really send it, choose single cards (${esc(priceText(plans()[1].price))} per guest) or a package.</span><button class="btn small" type="button" data-plan>Choose cards or package</button>`);
+  if(P.cards) return L(`<span><b>${esc(P.name)}</b> actief: voor ${P.cards} ${P.cards===1?"gast":"gasten"}.</span><button class="back" type="button" data-plan>Kaarten bijkopen</button>`,
+    `<span><b>${esc(P.name)}</b> active: for ${P.cards} ${P.cards===1?"guest":"guests"}.</span><button class="back" type="button" data-plan>Buy more cards</button>`);
+  return L(`<span><b>Pakket ${esc(P.name)}</b> is actief.</span>`,`<span><b>${esc(P.name)} package</b> is active.</span>`)+(P.id==="bruiloft"?"":`<button class="back" type="button" data-plan>${L("Groter pakket","Bigger package")}</button>`); }
 /** ensureSaved(): saves the invitation if needed and resolves to {id, token}. Then we go to Mollie's payment page. */
 async function openCheckout(preselect,ensureSaved,currentPlan="",opts={}){
-  const el=document.createElement("div"); el.className="modal"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Afrekenen");
+  const el=document.createElement("div"); el.className="modal"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label",L("Afrekenen","Checkout"));
   const cfg=await config(), have=planOf(currentPlan);
   // single cards can be bought (or topped up) while there is no package; a package must be bigger than what you have
-  const choices=PLANS.filter(p=>p.id==="kaart"?!isPkg(currentPlan):isPkg(p.id)&&p.gasten>have.gasten);
+  const choices=plans().filter(p=>p.id==="kaart"?!isPkg(currentPlan):isPkg(p.id)&&p.gasten>have.gasten);
   let plan=choices.some(p=>p.id===preselect)?preselect:(choices[0]?.id||"bruiloft"), method="ideal", busy=false, msg="";
   let cards=Math.max(1,Math.min(MAX_CARDS-(have.cards||0),opts.cards||(have.cards?10:20)));
-  const banner=cfg.payments==="test"?`<div class="test-banner">Testmodus. Er wordt niets afgeschreven.</div>`:cfg.payments==="off"?`<div class="test-banner">Betalen is nog niet aangezet op deze site.</div>`:""
-  const deal=cfg.discount>0?`<p class="deal-banner" style="margin:4px 0 0">Nu ${cfg.discount}% korting op alle pakketten</p>`:"";
+  const banner=cfg.payments==="test"?`<div class="test-banner">${L("Testmodus. Er wordt niets afgeschreven.","Test mode. Nothing will be charged.")}</div>`:cfg.payments==="off"?`<div class="test-banner">${L("Betalen is nog niet aangezet op deze site.","Payments haven't been switched on for this site yet.")}</div>`:""
+  const deal=cfg.discount>0?`<p class="deal-banner" style="margin:4px 0 0">${L(`Nu ${cfg.discount}% korting op alle pakketten`,`Now ${cfg.discount}% off all packages`)}</p>`:"";
   const total=()=>plan==="kaart"?euro(Math.round(cardPrice(cfg)*100)*cards/100):euro(cfg?.prices?.[plan]?.value??0);
   // the cheapest package that covers this many cards, when that is cheaper than buying them one by one
-  const tip=()=>{ const n=cards+(have.cards||0), pk=PLANS.find(p=>isPkg(p.id)&&p.gasten>=n&&cfg?.prices?.[p.id]); if(!pk) return "";
-    const cost=Number(cfg.prices[pk.id].value); return cost<cardPrice(cfg)*cards?`Tip: voor ${n} gasten is ${pk.name} goedkoper (${euro(cost)} voor tot ${Number.isFinite(pk.gasten)?pk.gasten:"onbeperkt"} gasten).`:""; };
+  const tip=()=>{ const n=cards+(have.cards||0), pk=plans().find(p=>isPkg(p.id)&&p.gasten>=n&&cfg?.prices?.[p.id]); if(!pk) return "";
+    const cost=Number(cfg.prices[pk.id].value); return cost<cardPrice(cfg)*cards?L(`Tip: voor ${n} gasten is ${pk.name} goedkoper (${euro(cost)} voor tot ${Number.isFinite(pk.gasten)?pk.gasten:"onbeperkt"} gasten).`,`Tip: for ${n} guests ${pk.name} is cheaper (${euro(cost)} for up to ${Number.isFinite(pk.gasten)?pk.gasten:"unlimited"} guests).`):""; };
   const draw=()=>{
     el.innerHTML=`<div class="modal-card">${banner}${deal}
-      <h3 class="panel-h">${have.cards?"Kaarten bijkopen of een pakket kiezen":"Kies losse kaarten of een pakket"}</h3>
-      ${have.cards?`<p class="muted-s" style="margin:0">Je hebt nu ${have.cards} ${have.cards===1?"kaart":"kaarten"}.</p>`:""}
-      <div class="pick">${choices.map(p=>`<label class="pick-row"><input type="radio" name="plan" value="${p.id}" ${p.id===plan?"checked":""}><span><b>${esc(p.id==="kaart"?(have.cards?"Extra kaarten":"Losse kaarten"):p.name)}</b><small>${esc(p.id==="kaart"?"Eén kaart per gast, je betaalt alleen wat je nodig hebt":p.lines[0])}</small></span><em>${priceTag(p,cfg)}${p.id==="kaart"?"<small> /kaart</small>":""}</em></label>`).join("")}</div>
-      ${plan==="kaart"?`<div class="qty"><span>Aantal kaarten</span><div class="qty-ctl"><button type="button" class="mini" data-q="-1" aria-label="Eén kaart minder" ${cards<=1?"disabled":""}>−</button><input type="number" inputmode="numeric" min="1" max="${MAX_CARDS-(have.cards||0)}" value="${cards}" aria-label="Aantal kaarten" data-cards><button type="button" class="mini" data-q="1" aria-label="Eén kaart meer">+</button></div></div>
+      <h3 class="panel-h">${have.cards?L("Kaarten bijkopen of een pakket kiezen","Buy more cards or choose a package"):L("Kies losse kaarten of een pakket","Choose single cards or a package")}</h3>
+      ${have.cards?`<p class="muted-s" style="margin:0">${L(`Je hebt nu ${have.cards} ${have.cards===1?"kaart":"kaarten"}.`,`You now have ${have.cards} ${have.cards===1?"card":"cards"}.`)}</p>`:""}
+      <div class="pick">${choices.map(p=>`<label class="pick-row"><input type="radio" name="plan" value="${p.id}" ${p.id===plan?"checked":""}><span><b>${esc(p.id==="kaart"?(have.cards?L("Extra kaarten","Extra cards"):L("Losse kaarten","Single cards")):p.name)}</b><small>${esc(p.id==="kaart"?L("Eén kaart per gast, je betaalt alleen wat je nodig hebt","One card per guest, you only pay for what you need"):p.lines[0])}</small></span><em>${priceTag(p,cfg)}${p.id==="kaart"?`<small> /${L("kaart","card")}</small>`:""}</em></label>`).join("")}</div>
+      ${plan==="kaart"?`<div class="qty"><span>${L("Aantal kaarten","Number of cards")}</span><div class="qty-ctl"><button type="button" class="mini" data-q="-1" aria-label="${L("Eén kaart minder","One card fewer")}" ${cards<=1?"disabled":""}>−</button><input type="number" inputmode="numeric" min="1" max="${MAX_CARDS-(have.cards||0)}" value="${cards}" aria-label="${L("Aantal kaarten","Number of cards")}" data-cards><button type="button" class="mini" data-q="1" aria-label="${L("Eén kaart meer","One more card")}">+</button></div></div>
         <p class="muted-s" data-tip style="margin:0">${esc(tip())}</p>`:""}
-      <h3 class="panel-h">Betaalmethode</h3>
-      <div class="methods">${[["ideal","iDEAL"],["creditcard","Creditcard"],["bancontact","Bancontact"],["applepay","Apple Pay"]].map(([k,l])=>`<button type="button" class="mini${k===method?" on":""}" data-m="${k}">${l}</button>`).join("")}</div>
-      <p class="muted-s">Je rondt de betaling af op de beveiligde pagina van Mollie${method==="ideal"?", waar je ook je bank kiest":""}. Kaartpost ziet nooit je bank- of kaartgegevens. ${plan==="kaart"?"De kaarten gelden":"Het pakket geldt"} voor deze ene uitnodiging.</p>
+      <h3 class="panel-h">${L("Betaalmethode","Payment method")}</h3>
+      <div class="methods">${[["ideal","iDEAL"],["creditcard",L("Creditcard","Credit card")],["bancontact","Bancontact"],["applepay","Apple Pay"]].map(([k,l])=>`<button type="button" class="mini${k===method?" on":""}" data-m="${k}">${l}</button>`).join("")}</div>
+      <p class="muted-s">${L(`Je rondt de betaling af op de beveiligde pagina van Mollie${method==="ideal"?", waar je ook je bank kiest":""}. Mimo ziet nooit je bank- of kaartgegevens. ${plan==="kaart"?"De kaarten gelden":"Het pakket geldt"} voor deze ene uitnodiging.`,
+        `You complete the payment on Mollie's secure page${method==="ideal"?", where you also choose your bank":""}. Mimo never sees your bank or card details. ${plan==="kaart"?"The cards apply":"The package applies"} to this one invitation.`)}</p>
       ${msg?`<p class="muted-s" role="alert" style="color:var(--sh-gold)">${esc(msg)}</p>`:""}
-      <div class="row" style="justify-content:space-between;align-items:center;margin-top:6px"><button class="back" type="button" data-cancel>Annuleren</button><button class="btn" type="button" data-pay ${cfg.payments==="off"||busy?"disabled":""}>${busy?"Even geduld…":"Betaal "+total()}</button></div>
+      <div class="row" style="justify-content:space-between;align-items:center;margin-top:6px"><button class="back" type="button" data-cancel>${L("Annuleren","Cancel")}</button><button class="btn" type="button" data-pay ${cfg.payments==="off"||busy?"disabled":""}>${busy?L("Even geduld…","One moment…"):L("Betaal ","Pay ")+total()}</button></div>
     </div>`;
     el.querySelectorAll('input[name="plan"]').forEach(r=>r.addEventListener("change",()=>{ plan=r.value; draw(); }));
     // the number of cards is updated in place (no redraw), so typing and the +/- buttons never lose focus
     const q=el.querySelector("[data-cards]"), setCards=(v,typing)=>{ cards=Math.max(1,Math.min(MAX_CARDS-(have.cards||0),Math.floor(Number(v))||1));
       if(!typing) q.value=cards; el.querySelector('[data-q="-1"]').disabled=cards<=1;
-      if(!busy) el.querySelector("[data-pay]").textContent="Betaal "+total(); el.querySelector("[data-tip]").textContent=tip(); };
+      if(!busy) el.querySelector("[data-pay]").textContent=L("Betaal ","Pay ")+total(); el.querySelector("[data-tip]").textContent=tip(); };
     q?.addEventListener("input",()=>setCards(q.value,true)); q?.addEventListener("change",()=>setCards(q.value,false));
     el.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>setCards(cards+Number(b.dataset.q),false)));
     el.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{ method=b.dataset.m; draw(); }));
     el.querySelector("[data-cancel]").addEventListener("click",close);
     el.querySelector("[data-pay]").addEventListener("click",async()=>{ busy=true; msg=""; draw();
-      try{ const {id,token}=await ensureSaved(); const r=await api(`/api/invites/${id}/checkout`,{method:"POST",token,body:plan==="kaart"?{plan,cards,method}:{plan,method}});
+      try{ const {id,token}=await ensureSaved(); const r=await api(`/api/invites/${id}/checkout`,{method:"POST",token,body:plan==="kaart"?{plan,cards,method,lang:LANG}:{plan,method,lang:LANG}});
         try{ sessionStorage.setItem("kp-voor-betaling:"+id,currentPlan||""); }catch(e){} location.href=r.checkoutUrl; }
-      catch(e){ busy=false; msg=e.message||"Betalen lukte niet."; draw(); }
+      catch(e){ busy=false; msg=e.message||L("Betalen lukte niet.","Payment failed."); draw(); }
     });
   };
   const close=()=>{ el.remove(); removeEventListener("keydown",esc_); };
@@ -1016,12 +1139,12 @@ async function renderCardCanvas(t,d){
     if(d.e) script(d.e,90); }
   blocks.push({h:70,draw:y=>{ ctx.strokeStyle=ink; ctx.fillStyle=ink; ctx.lineWidth=2; const m=y+35; ctx.beginPath(); ctx.moveTo(W/2-180,m); ctx.lineTo(W/2-40,m); ctx.moveTo(W/2+40,m); ctx.lineTo(W/2+180,m); ctx.stroke(); ctx.beginPath(); ctx.moveTo(W/2,m-14); ctx.lineTo(W/2+14,m); ctx.lineTo(W/2,m+14); ctx.lineTo(W/2-14,m); ctx.closePath(); ctx.stroke(); }});
   caps(fmtDots(d.d).replace(/ · /g,"  ·  "),40,10);
-  const wk=[weekday(d.d),d.u].filter(Boolean).join(" · "); if(wk) blocks.push({h:70,draw:y=>{ ctx.font=font(40,t.f.serif,"italic"); ctx.fillStyle=c.onbg; ctx.globalAlpha=.85; ctx.fillText(wk,W/2,y+48); ctx.globalAlpha=1; }});
+  const wk=[weekday(d.d,d.lg||LANG),d.u].filter(Boolean).join(" · "); if(wk) blocks.push({h:70,draw:y=>{ ctx.font=font(40,t.f.serif,"italic"); ctx.fillStyle=c.onbg; ctx.globalAlpha=.85; ctx.fillText(wk,W/2,y+48); ctx.globalAlpha=1; }});
   if(d.v){ const vs=fit(d.v.toUpperCase(),26,t.f.caps,"",maxW-60); caps(d.v,vs,5,.85); }
   const total=blocks.reduce((a,b)=>a+b.h,0), top=aTop+ar*.55, room=aBot-60-top; let y=top+Math.max(0,(room-total)/2);
   blocks.forEach(b=>{ b.draw(y); y+=b.h; });
   // below the arch: who it's for, and the seal
-  ctx.font=font(28,t.f.caps); ctx.fillStyle=c.onbg; ctx.globalAlpha=.85; spaced(("Voor "+(d.a||"jou")).toUpperCase(),W/2,1590,8); ctx.globalAlpha=1;
+  ctx.font=font(28,t.f.caps); ctx.fillStyle=c.onbg; ctx.globalAlpha=.85; spaced((V(d.lg||LANG,"Voor ","For ")+(d.a||V(d.lg||LANG,"jou","you"))).toUpperCase(),W/2,1590,8); ctx.globalAlpha=1;
   drawSeal(ctx,W/2,1740,92,t,initials(d.h));
   return cv;
 }
@@ -1045,7 +1168,7 @@ function pdfFromJPEG({bytes,w,h},{link="",title=""}={}){
   obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R${link?" /Annots [7 0 R]":""} >>`);
   obj(4,`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`,bytes,"\nendstream");
   obj(5,`<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`);
-  obj(6,`<< /Title ${utf16(title||"Uitnodiging")} /Creator (Kaartpost) /Producer (Kaartpost) >>`);
+  obj(6,`<< /Title ${utf16(title||L("Uitnodiging","Invitation"))} /Creator (Mimo) /Producer (Mimo) >>`);
   if(link) obj(7,`<< /Type /Annot /Subtype /Link /Rect [0 0 ${pw} ${ph}] /Border [0 0 0] /A << /S /URI /URI (${uri}) >> >>`);
   const n=link?8:7, xref=len;
   put(`xref\n0 ${n}\n0000000000 65535 f \n`+offs.slice(1,n).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join(""));
@@ -1053,7 +1176,7 @@ function pdfFromJPEG({bytes,w,h},{link="",title=""}={}){
   return new Blob(parts,{type:"application/pdf"});
 }
 async function renderCardPDF(t,d,link=""){ return pdfFromJPEG(await canvasJPEG(await renderCardCanvas(t,d),1080,.9),{link,title:d.h}); }
-const fileSlug=d=>String(d.h||"kaartpost").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"kaartpost";
+const fileSlug=d=>String(d.h||"mimo").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"mimo";
 const download=(blob,name)=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); };
 const b64of=async blob=>{ const u=new Uint8Array(await blob.arrayBuffer()); let s=""; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode(...u.subarray(i,i+0x8000)); return btoa(s); };
 /* "Sanne, sanne@x.nl" / "Sanne <sanne@x.nl>" / "a@x.nl, b@y.nl" -> [{name,email}] */
@@ -1076,20 +1199,21 @@ async function encodeInvite(tid, data){
 async function decodeInvite(code){
   const mode=code.charAt(6); let bytes=b32dec(code.slice(7).toLowerCase());
   if(mode==="z") bytes=await pipe(bytes,new DecompressionStream("deflate-raw")); else if(mode!=="r") throw new Error("bad");
-  const obj=JSON.parse(new TextDecoder().decode(bytes)); const t=byId(obj.t); delete obj.t;
-  return {t, data:{...t.d, ...obj}};
+  const obj=JSON.parse(new TextDecoder().decode(bytes)); const t=byId(obj.t,"nl"); delete obj.t;
+  return {t, data:{...t.d, lg:"nl", ...obj}};
 }
 
 /* ---------- drafts ---------- */
-const FIELDS=["e","h","a","m","d","u","v","l","p","c","k","w","r","n","f","s"];
+const FIELDS=["e","h","a","m","d","u","v","l","p","c","k","w","r","n","f","s","lg"];
 let drafts={}; try{ drafts=JSON.parse(localStorage.getItem("kaartpost-concepten")||"{}")||{}; }catch(e){ drafts={}; }
 const saveDrafts=()=>{ try{ localStorage.setItem("kaartpost-concepten",JSON.stringify(drafts)); }catch(e){} };
-const draftFor=t=>({...t.d,...(drafts[t.id]||{})});
+// a new invitation starts in the language of the site; one you are already working on keeps its own
+const draftFor=t=>({...t.d,lg:LANG,...(drafts[t.id]||{})});
 
 /* ---------- particles ---------- */
 const FX=(()=>{
   const cv=document.getElementById("fx"), ctx=cv.getContext("2d");
-  let parts=[],raf=0,t0=0,kind="",colors=[],W=0,H=0,spawnUntil=0,rockets=0,popped=false;
+  let parts=[],raf=0,t0=0,kind="",colors=[],W=0,H=0,spawnUntil=0,rockets=0,popped=false,cheer="Proost!";
   const R=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
   const rrect=(x,y,w,h,r)=>{ ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x,y,w,h,r); else ctx.rect(x,y,w,h); };
   function size(){ const dpr=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
@@ -1109,7 +1233,7 @@ const FX=(()=>{
     rocket:()=>parts.push({k:"r",x:R(.15,.85)*W,y:H,ty:R(.12,.4)*H,vy:-R(9,12),c:pick(colors)}),
   };
   function explode(x,y,c){ for(let i=0;i<70;i++){ const a=i/70*6.283, sp=R(1.5,5.5); parts.push({k:"f",x,y,px:x,py:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,c:Math.random()<.25?"#FFFFFF":c,life:1}); } }
-  function start(k,cols){ cancelAnimationFrame(raf); size(); parts=[]; kind=k; colors=cols; t0=performance.now()+(k==="newyear"?400:0); rockets=0; popped=false;
+  function start(k,cols,word){ cheer=word||"Proost!"; cancelAnimationFrame(raf); size(); parts=[]; kind=k; colors=cols; t0=performance.now()+(k==="newyear"?400:0); rockets=0; popped=false;
     spawnUntil=t0+({petals:5500,stars:4000,fireworks:4300,snow:7000,balloons:0,newyear:6500,fifty:5200}[k]||0);
     if(k==="fifty"){ add.confetti(W/2,H*.62,110,9); // on a computer the invitation is a column in the middle: the balloons float beside its centre, not at the window edges
       const cw=Math.min(W,480); add.digit("5",W/2-cw*.19,0,cols[0]); add.digit("0",W/2+cw*.19,70,cols[2]||cols[0]); }
@@ -1175,7 +1299,7 @@ const FX=(()=>{
       if(keep) next.push(p); }
     parts=next; ctx.globalAlpha=1;
     if(kind==="newyear"&&el>=0&&el<2700){ // the countdown, big over the invitation
-      const step=Math.floor(el/450), ph=(el%450)/450, txt=step<3?String(3-step):"Proost!", q=step<3?ph:Math.min(1,(el-1350)/1350);
+      const step=Math.floor(el/450), ph=(el%450)/450, txt=step<3?String(3-step):cheer, q=step<3?ph:Math.min(1,(el-1350)/1350);
       const sc=step<3?.55+ph*.6:Math.min(1,.4+q*3)*(1+q*.08), a=step<3?1-ph*ph:(q<.7?1:1-(q-.7)/.3);
       ctx.save(); ctx.translate(W/2,H*.45); ctx.scale(sc,sc); ctx.globalAlpha=Math.max(0,a);
       ctx.font=`600 ${Math.min(W,H)*(step<3?.5:.2)}px Fredoka, sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle";
@@ -1191,37 +1315,38 @@ const FX=(()=>{
 const app=document.getElementById("app");
 let current={tid:"salie",cat:"alle"};
 const LOGO=`<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="7" width="26" height="17" rx="1.5" fill="none" stroke="#CBAE72" stroke-width="1.2"/><path d="M2.5 8 15 17 27.5 8" fill="none" stroke="#CBAE72" stroke-width="1.2"/><circle cx="15" cy="17" r="4.2" fill="#8E1F35"/></svg>`;
-const shell=inner=>`<header class="wrap top"><button class="logo" type="button" data-home>${LOGO}Kaartpost</button><nav class="topnav"><a href="/#kaarten">Ontwerpen</a><a href="/#prijzen">Prijzen</a><a href="/#mijn">Mijn uitnodigingen</a></nav></header>${inner}
-  <footer class="wrap">Kaartpost bewaart je uitnodiging en de antwoorden van je gasten. Alleen wie de beheerlink heeft, ziet de antwoorden.</footer>
+const shell=inner=>`<header class="wrap top"><button class="logo" type="button" data-home>${LOGO}Mimo</button><nav class="topnav"><a href="/#kaarten">${L("Ontwerpen","Designs")}</a><a href="/#prijzen">${L("Prijzen","Prices")}</a><a href="/#mijn">${L("Mijn uitnodigingen","My invitations")}</a>
+    <span class="lang-sw" role="group" aria-label="${L("Taal","Language")}">${LANGS.map(l=>`<button type="button" data-lang="${l}" aria-pressed="${l===LANG}" lang="${l}" title="${l==="nl"?"Nederlands":"English"}">${l.toUpperCase()}</button>`).join("")}</span></nav></header>${inner}
+  <footer class="wrap">${L("Mimo bewaart je uitnodiging en de antwoorden van je gasten. Alleen wie de beheerlink heeft, ziet de antwoorden.","Mimo keeps your invitation and your guests' replies. Only someone with the management link can see the replies.")}</footer>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="pearlG" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#F1ECE4"/><stop offset="1" stop-color="#A99F92"/></radialGradient></defs></svg>`;
 const phone=(inner,scale,live=false)=>`<div class="phone${live?" live":""}" style="${live?"":`--s:${scale}`}"><div class="phone-screen"><div class="phone-inner">${inner}</div></div></div>`;
 
 function renderGallery(){
   document.body.style.background=""; document.body.style.overflow="";
-  const demo=THEMES[0];
+  const demo=byId(THEMES[0].id), TH=themes();
   app.innerHTML=shell(`
     <section class="wrap lead">
       <div>
-        <p class="kicker">Digitale uitnodigingen</p>
-        <h1>Een envelop met een lakzegel, <em>die ze zelf openbreken.</em></h1>
-        <p>Kies een ontwerp, vul je verhaal in en stuur één link. Je gasten breken het zegel, de envelop gaat open en er rolt een complete uitnodiging tevoorschijn: met kalender, aftelklok, programma, dresscode en een plek om te laten weten of ze komen.</p>
-        <div class="row"><button class="btn" type="button" data-demo>Open een voorbeeld</button><a class="btn ghost" href="#kaarten">Bekijk de ontwerpen</a></div>
+        <p class="kicker">${L("Digitale uitnodigingen","Digital invitations")}</p>
+        <h1>${L("Een envelop met een lakzegel, <em>die ze zelf openbreken.</em>","An envelope with a wax seal, <em>that they break open themselves.</em>")}</h1>
+        <p>${L("Kies een ontwerp, vul je verhaal in en stuur één link. Je gasten breken het zegel, de envelop gaat open en er rolt een complete uitnodiging tevoorschijn: met kalender, aftelklok, programma, dresscode en een plek om te laten weten of ze komen.","Pick a design, add your story and send one link. Your guests break the seal, the envelope opens and out comes a complete invitation: with a calendar, countdown, programme, dress code and a place to let you know whether they're coming.")}</p>
+        <div class="row"><button class="btn" type="button" data-demo>${L("Open een voorbeeld","Open an example")}</button><a class="btn ghost" href="#kaarten">${L("Bekijk de ontwerpen","See the designs")}</a></div>
       </div>
       <div class="lead-phone">${phone(siteHTML(demo,demo.d,{heroOnly:true}),.72)}</div>
     </section>
     <section class="wrap" id="kaarten">
-      <div class="sec-head"><h2>Ontwerpen</h2><span>${THEMES.length} stijlen, elk met een eigen animatie</span></div>
-      <div class="switch" role="group" aria-label="Gelegenheid">${CATS.map(([k,l])=>`<button type="button" data-cat="${k}" aria-pressed="${k===current.cat}">${l}</button>`).join("")}</div>
-      <div class="grid">${THEMES.map(t=>`<button class="tile" type="button" data-pick="${t.id}" data-tcat="${t.cat}" ${current.cat!=="alle"&&current.cat!==t.cat?"hidden":""}>
+      <div class="sec-head"><h2>${L("Ontwerpen","Designs")}</h2><span>${L(`${TH.length} stijlen, elk met een eigen animatie`,`${TH.length} styles, each with its own animation`)}</span></div>
+      <div class="switch" role="group" aria-label="${L("Gelegenheid","Occasion")}">${cats().map(([k,l])=>`<button type="button" data-cat="${k}" aria-pressed="${k===current.cat}">${l}</button>`).join("")}</div>
+      <div class="grid">${TH.map(t=>`<button class="tile" type="button" data-pick="${t.id}" data-tcat="${t.cat}" ${current.cat!=="alle"&&current.cat!==t.cat?"hidden":""}>
         <div class="tile-stage" style="background:var(--noise),${t.c.bgDeep}">${phone(siteHTML(t,t.d,{heroOnly:true}),.46)}</div>
         <div class="tile-body"><span class="occ">${esc(t.occ)}</span><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p></div>
-        <div class="tile-foot"><span class="chip">${esc(t.fxLabel)}</span><span class="tile-cta">Dit ontwerp kiezen →</span></div>
+        <div class="tile-foot"><span class="chip">${esc(t.fxLabel)}</span><span class="tile-cta">${L("Dit ontwerp kiezen →","Choose this design →")}</span></div>
       </button>`).join("")}</div>
     </section>
     <section class="wrap" id="prijzen">
-      <div class="sec-head"><h2>Prijzen</h2><span>Per kaart of per pakket, eenmalig, geen abonnement</span></div>
+      <div class="sec-head"><h2>${L("Prijzen","Prices")}</h2><span>${L("Per kaart of per pakket, eenmalig, geen abonnement","Per card or per package, one-off, no subscription")}</span></div>
       ${pricingHTML()}
-      <p class="fine">Betalen met iDEAL, creditcard, Bancontact of Apple Pay, veilig via Mollie. Prijzen zijn inclusief btw. Herinneringen, foto's en muziek komen binnenkort.</p>
+      <p class="fine">${L("Betalen met iDEAL, creditcard, Bancontact of Apple Pay, veilig via Mollie. Prijzen zijn inclusief btw. Herinneringen, foto's en muziek komen binnenkort.","Pay with iDEAL, credit card, Bancontact or Apple Pay, safely via Mollie. Prices include VAT. Reminders, photos and music are coming soon.")}</p>
     </section>`);
   bindShell();
   config().then(c=>applyPrices(app,c));
@@ -1231,9 +1356,12 @@ function renderGallery(){
     app.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed",x===b));
     app.querySelectorAll("[data-tcat]").forEach(x=>x.hidden= current.cat!=="alle" && x.dataset.tcat!==current.cat); }));
 }
-function bindShell(){ $("[data-home]",app).addEventListener("click",()=>{ if(location.pathname!=="/"){ location.href="/"; return; } if(location.hash&&location.hash!=="#start") location.hash="start"; else { renderGallery(); scrollTo(0,0); } }); }
+function bindShell(){
+  app.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.lang!==LANG){ setLang(b.dataset.lang); rerender(); } }));
+  $("[data-home]",app).addEventListener("click",()=>{ if(location.pathname!=="/"){ location.href="/"; return; } if(location.hash&&location.hash!=="#start") location.hash="start"; else { renderGallery(); scrollTo(0,0); } }); }
 
-const SECTIONS=[["L","Locatie"],["C","Kalender"],["T","Aftelklok"],["P","Programma"],["D","Dresscode"],["W","Cadeautip"],["R","Aanmelden"]];
+const SECTIONS=["L","C","T","P","D","W","R"];
+const sectionName=k=>({L:L("Locatie","Location"),C:L("Kalender","Calendar"),T:L("Aftelklok","Countdown"),P:L("Programma","Programme"),D:L("Dresscode","Dress code"),W:L("Cadeautip","Gift idea"),R:L("Aanmelden","RSVP")})[k];
 function renderEditor(){
   const t=byId(current.tid), data=draftFor(t);
   const f=(id,label,type="text",hint="")=>`<label for="f-${id}">${label}${hint?` <span class="hint">${hint}</span>`:""}<input id="f-${id}" type="${type}" value="${esc(data[id])}"></label>`;
@@ -1243,86 +1371,87 @@ function renderEditor(){
   app.innerHTML=shell(`
     <section class="wrap editor">
       <div>
-        <button class="back" type="button" data-home2>← Alle ontwerpen</button>
-        <h2 class="ed-title">${esc(t.name)}</h2><p class="ed-sub">${esc(t.occ)}. Alles wat je typt zie je meteen in de telefoon.</p>
-        <div class="switch" role="group" aria-label="Ontwerp">${THEMES.map(x=>`<button type="button" data-sw="${x.id}" aria-pressed="${x.id===t.id}"><i style="background:${x.c.bg}"></i>${esc(x.name)}</button>`).join("")}</div>
+        <button class="back" type="button" data-home2>${L("← Alle ontwerpen","← All designs")}</button>
+        <h2 class="ed-title">${esc(t.name)}</h2><p class="ed-sub">${esc(t.occ)}. ${L("Alles wat je typt zie je meteen in de telefoon.","Everything you type shows up in the phone right away.")}</p>
+        <div class="switch" role="group" aria-label="${L("Ontwerp","Design")}">${themes().map(x=>`<button type="button" data-sw="${x.id}" aria-pressed="${x.id===t.id}"><i style="background:${x.c.bg}"></i>${esc(x.name)}</button>`).join("")}</div>
         <form class="form" id="form" autocomplete="off">
-          <fieldset><legend>De basis</legend>
-            ${f("h","Namen of titel","text","gebruik & voor twee namen")}
-            ${f("e","Kopje boven de namen")}
-            <div class="two">${f("d","Datum","date")}${f("u","Tijd")}</div>
-            <div class="two">${f("a","Voor wie","text","komt na 'Lieve'")}${f("f","Van")}</div>
+          <fieldset><legend>${L("De basis","The basics")}</legend>
+            ${f("h",L("Namen of titel","Names or title"),"text",L("gebruik & voor twee namen","use & for two names"))}
+            ${f("e",L("Kopje boven de namen","Heading above the names"))}
+            <div class="two">${f("d",L("Datum","Date"),"date")}${f("u",L("Tijd","Time"))}</div>
+            <div class="two">${f("a",L("Voor wie","For whom"),"text",L("komt na 'Lieve'","comes after 'Dear'"))}${f("f",L("Van","From"))}</div>
+            <label for="f-lg">${L("Taal van de uitnodiging","Language of the invitation")} <span class="hint">${L("voor de envelop, knoppen en het antwoordformulier","for the envelope, buttons and reply form")}</span><select id="f-lg">${LANGS.map(l=>`<option value="${l}" ${l===(data.lg||LANG)?"selected":""}>${l==="nl"?"Nederlands":"English"}</option>`).join("")}</select></label>
           </fieldset>
-          <fieldset><legend>Je boodschap</legend>${ta("m","Persoonlijke tekst")}</fieldset>
-          <fieldset><legend>Locatie</legend>${f("v","Naam van de plek")}${f("l","Adres")}</fieldset>
-          <fieldset><legend>Programma</legend>${ta("p","Eén onderdeel per regel","begin met de tijd, zoals 14:00 Ceremonie",5)}</fieldset>
-          <fieldset><legend>Dresscode</legend>${ta("c","Tekst","",2)}
-            <div class="field"><span class="flabel">Kleuren <span class="hint">optioneel, kies er geen, één of meer</span></span><div class="swatch-row">${[0,1,2,3].map(i=>{ const c=cols[i];
-              return `<span class="sw${c?"":" off"}"><input type="color" id="f-k${i}" value="${esc(c||"#ffffff")}" aria-label="Kleur ${i+1}"><button type="button" class="sw-x" data-kx="${i}" aria-label="Kleur ${i+1} weghalen">×</button><button type="button" class="sw-add" data-ka="${i}" aria-label="Kleur toevoegen">+</button></span>`; }).join("")}</div></div></fieldset>
-          <fieldset><legend>Cadeautip</legend>${ta("w","Tekst","",3)}</fieldset>
-          <fieldset><legend>Aanmelden</legend>
-            ${f("r","Reageren vóór")}
-            <p class="hint" style="margin:0">Antwoorden komen binnen op je beheerpagina. Die link krijg je als je op Versturen drukt.</p>
-            <label for="f-mail" data-mail-only hidden>Jouw e-mailadres <span class="hint">optioneel; je krijgt dan je beheerlink en een mail bij elk antwoord. Gasten zien het niet.</span><input id="f-mail" type="email" autocomplete="email" value="${esc(data._mail)}"></label>
+          <fieldset><legend>${L("Je boodschap","Your message")}</legend>${ta("m",L("Persoonlijke tekst","Personal text"))}</fieldset>
+          <fieldset><legend>${L("Locatie","Location")}</legend>${f("v",L("Naam van de plek","Name of the venue"))}${f("l",L("Adres","Address"))}</fieldset>
+          <fieldset><legend>${L("Programma","Programme")}</legend>${ta("p",L("Eén onderdeel per regel","One item per line"),L("begin met de tijd, zoals 14:00 Ceremonie","start with the time, like 14:00 Ceremony"),5)}</fieldset>
+          <fieldset><legend>${L("Dresscode","Dress code")}</legend>${ta("c",L("Tekst","Text"),"",2)}
+            <div class="field"><span class="flabel">${L("Kleuren","Colours")} <span class="hint">${L("optioneel, kies er geen, één of meer","optional, choose none, one or more")}</span></span><div class="swatch-row">${[0,1,2,3].map(i=>{ const c=cols[i];
+              return `<span class="sw${c?"":" off"}"><input type="color" id="f-k${i}" value="${esc(c||"#ffffff")}" aria-label="${L("Kleur","Colour")} ${i+1}"><button type="button" class="sw-x" data-kx="${i}" aria-label="${L(`Kleur ${i+1} weghalen`,`Remove colour ${i+1}`)}">×</button><button type="button" class="sw-add" data-ka="${i}" aria-label="${L("Kleur toevoegen","Add colour")}">+</button></span>`; }).join("")}</div></div></fieldset>
+          <fieldset><legend>${L("Cadeautip","Gift idea")}</legend>${ta("w",L("Tekst","Text"),"",3)}</fieldset>
+          <fieldset><legend>${L("Aanmelden","RSVP")}</legend>
+            ${f("r",L("Reageren vóór","Reply by"))}
+            <p class="hint" style="margin:0">${L("Antwoorden komen binnen op je beheerpagina. Die link krijg je als je op Versturen drukt.","Replies arrive on your management page. You get that link when you press Send.")}</p>
+            <label for="f-mail" data-mail-only hidden>${L("Jouw e-mailadres","Your email address")} <span class="hint">${L("optioneel; je krijgt dan je beheerlink en een mail bij elk antwoord. Gasten zien het niet.","optional; you'll get your management link and an email for every reply. Guests won't see it.")}</span><input id="f-mail" type="email" autocomplete="email" value="${esc(data._mail)}"></label>
           </fieldset>
-          <fieldset><legend>Wat laat je zien?</legend><div class="checks">${SECTIONS.map(([k,l])=>`<label><input type="checkbox" id="s-${k}" ${String(data.s??"LCTPDWR").includes(k)?"checked":""}> ${l}</label>`).join("")}</div></fieldset>
+          <fieldset><legend>${L("Wat laat je zien?","What do you show?")}</legend><div class="checks">${SECTIONS.map(k=>`<label><input type="checkbox" id="s-${k}" ${String(data.s??"LCTPDWR").includes(k)?"checked":""}> ${sectionName(k)}</label>`).join("")}</div></fieldset>
         </form>
         <div class="planbar">${planLine(data.pl)}</div>
         <div class="ed-actions">
-          <button class="btn" type="button" data-play>Speel de opening af</button>
-          <button class="btn ghost" type="button" data-share>Versturen</button>
-          <button class="btn ghost" type="button" data-export>Exporteren</button>
-          <button class="back" type="button" data-reset>Voorbeeldtekst terugzetten</button>
+          <button class="btn" type="button" data-play>${L("Speel de opening af","Play the opening")}</button>
+          <button class="btn ghost" type="button" data-share>${L("Versturen","Send")}</button>
+          <button class="btn ghost" type="button" data-export>${L("Exporteren","Export")}</button>
+          <button class="back" type="button" data-reset>${L("Voorbeeldtekst terugzetten","Restore example text")}</button>
         </div>
         <div class="share" id="share" hidden>
-          <h3 class="panel-h">Versturen</h3>
+          <h3 class="panel-h">${L("Versturen","Send")}</h3>
           <p id="save-note" aria-live="polite"></p>
-          <div class="share-row"><input id="share-link" readonly aria-label="Deellink"><button class="btn small" type="button" data-copy>Kopieer link</button></div>
+          <div class="share-row"><input id="share-link" readonly aria-label="${L("Deellink","Share link")}"><button class="btn small" type="button" data-copy>${L("Kopieer link","Copy link")}</button></div>
           <div class="owner-box" id="owner-box" hidden>
-            <p><b>Jouw beheerlink.</b> Hiermee zie je wie er komt en pas je de uitnodiging aan. Bewaar hem goed en deel hem met niemand.</p>
-            <div class="share-row"><input id="owner-link" readonly aria-label="Beheerlink"><button class="btn small ghost" type="button" data-copy-owner>Kopieer</button></div>
-            <a class="back" id="owner-open" href="#">Naar de antwoordenlijst →</a>
+            <p>${L("<b>Jouw beheerlink.</b> Hiermee zie je wie er komt en pas je de uitnodiging aan. Bewaar hem goed en deel hem met niemand.","<b>Your management link.</b> With it you see who's coming and you can change the invitation. Keep it safe and don't share it with anyone.")}</p>
+            <div class="share-row"><input id="owner-link" readonly aria-label="${L("Beheerlink","Management link")}"><button class="btn small ghost" type="button" data-copy-owner>${L("Kopieer","Copy")}</button></div>
+            <a class="back" id="owner-open" href="#">${L("Naar de antwoordenlijst →","To the reply list →")}</a>
           </div>
           <div class="mailbox">
-            <h3 class="panel-h">Per e-mail versturen</h3>
-            <p id="mail-intro">Eén gast per regel, met naam en e-mailadres. Iedereen krijgt een mail met een afbeelding van je kaart en een knop naar een eigen envelop met zijn naam erop.</p>
-            <textarea id="mail-list" rows="3" aria-label="Gasten en e-mailadressen" placeholder="Sanne, sanne@voorbeeld.nl&#10;Oma Ria, ria@voorbeeld.nl"></textarea>
-            <label class="check" id="mail-pdf-row"><input type="checkbox" id="mail-pdf" checked> Stuur de kaart ook als pdf mee</label>
-            <button class="btn small" type="button" data-mail-send style="justify-self:start">Verstuur per e-mail</button>
+            <h3 class="panel-h">${L("Per e-mail versturen","Send by email")}</h3>
+            <p id="mail-intro">${L("Eén gast per regel, met naam en e-mailadres. Iedereen krijgt een mail met een afbeelding van je kaart en een knop naar een eigen envelop met zijn naam erop.","One guest per line, with name and email address. Everyone gets an email with a picture of your card and a button to their own envelope with their name on it.")}</p>
+            <textarea id="mail-list" rows="3" aria-label="${L("Gasten en e-mailadressen","Guests and email addresses")}" placeholder="${L("Sanne, sanne@voorbeeld.nl&#10;Oma Ria, ria@voorbeeld.nl","Sam, sam@example.com&#10;Grandma Ria, ria@example.com")}"></textarea>
+            <label class="check" id="mail-pdf-row"><input type="checkbox" id="mail-pdf" checked> ${L("Stuur de kaart ook als pdf mee","Also attach the card as a PDF")}</label>
+            <button class="btn small" type="button" data-mail-send style="justify-self:start">${L("Verstuur per e-mail","Send by email")}</button>
             <p id="mail-note" aria-live="polite"></p>
             <div id="mail-res" class="mail-res"></div>
           </div>
-          <p style="margin-top:4px">Of stuur de link zelf:</p>
+          <p style="margin-top:4px">${L("Of stuur de link zelf:","Or send the link yourself:")}</p>
           <div class="row">
             <a class="btn small" id="send-wa" target="_blank" rel="noopener">WhatsApp</a>
             <a class="btn small ghost" id="send-gmail" target="_blank" rel="noopener">Gmail</a>
             <a class="btn small ghost" id="send-outlook" target="_blank" rel="noopener">Outlook</a>
-            <a class="btn small ghost" id="send-mailto">Ander mailprogramma</a>
-            <button class="btn small ghost" type="button" data-copy-mail>Kopieer e-mailtekst</button>
+            <a class="btn small ghost" id="send-mailto">${L("Ander mailprogramma","Other email app")}</a>
+            <button class="btn small ghost" type="button" data-copy-mail>${L("Kopieer e-mailtekst","Copy email text")}</button>
           </div>
-          <p id="share-note">Wie de link opent, ziet de envelop en breekt zelf het zegel. Werkt "Ander mailprogramma" niet, kopieer dan de e-mailtekst.</p>
-          <button class="back" type="button" data-as-guest style="justify-self:start">Bekijk zoals je gast hem ziet →</button>
+          <p id="share-note">${L(`Wie de link opent, ziet de envelop en breekt zelf het zegel. Werkt "Ander mailprogramma" niet, kopieer dan de e-mailtekst.`,`Whoever opens the link sees the envelope and breaks the seal themselves. If "Other email app" doesn't work, copy the email text instead.`)}</p>
+          <button class="back" type="button" data-as-guest style="justify-self:start">${L("Bekijk zoals je gast hem ziet →","See it as your guest sees it →")}</button>
           <div class="guests">
-            <h3 class="panel-h">Een eigen link per gast</h3>
-            <p>Eén gast per regel, eventueel met e-mailadres erachter. Elke gast krijgt een envelop met zijn eigen naam erop, en die naam staat al ingevuld bij het antwoord.</p>
-            <textarea id="guest-list" rows="4" placeholder="Sanne, sanne@voorbeeld.nl&#10;Oma Ria&#10;Familie de Vries"></textarea>
-            <button class="btn small" type="button" data-guests style="justify-self:start">Maak persoonlijke links</button>
+            <h3 class="panel-h">${L("Een eigen link per gast","A personal link per guest")}</h3>
+            <p>${L("Eén gast per regel, eventueel met e-mailadres erachter. Elke gast krijgt een envelop met zijn eigen naam erop, en die naam staat al ingevuld bij het antwoord.","One guest per line, optionally followed by an email address. Each guest gets an envelope with their own name on it, and that name is already filled in on the reply form.")}</p>
+            <textarea id="guest-list" rows="4" placeholder="${L("Sanne, sanne@voorbeeld.nl&#10;Oma Ria&#10;Familie de Vries","Sam, sam@example.com&#10;Grandma Ria&#10;The Smith family")}"></textarea>
+            <button class="btn small" type="button" data-guests style="justify-self:start">${L("Maak persoonlijke links","Make personal links")}</button>
             <div id="guest-out" class="guest-out"></div>
           </div>
         </div>
         <div class="share" id="export" hidden>
-          <h3 class="panel-h">Exporteren</h3>
-          <p>Bewaar je uitnodiging als pdf om te printen of mee te sturen, als afbeelding voor een story of groepsapp, of bewaar alleen je lakzegel met doorzichtige achtergrond.</p>
+          <h3 class="panel-h">${L("Exporteren","Export")}</h3>
+          <p>${L("Bewaar je uitnodiging als pdf om te printen of mee te sturen, als afbeelding voor een story of groepsapp, of bewaar alleen je lakzegel met doorzichtige achtergrond.","Save your invitation as a PDF to print or attach, as an image for a story or group chat, or save just your wax seal with a transparent background.")}</p>
           <div class="row">
-            <button class="btn small" type="button" data-exp="pdf">Uitnodiging als pdf</button>
-            <button class="btn small ghost" type="button" data-exp="card">Uitnodiging als afbeelding</button>
-            <button class="btn small ghost" type="button" data-exp="seal">Lakzegel als afbeelding</button>
+            <button class="btn small" type="button" data-exp="pdf">${L("Uitnodiging als pdf","Invitation as PDF")}</button>
+            <button class="btn small ghost" type="button" data-exp="card">${L("Uitnodiging als afbeelding","Invitation as image")}</button>
+            <button class="btn small ghost" type="button" data-exp="seal">${L("Lakzegel als afbeelding","Wax seal as image")}</button>
           </div>
           <p id="exp-note" aria-live="polite"></p>
-          <img id="exp-img" alt="Voorbeeld van de export" hidden>
+          <img id="exp-img" alt="${L("Voorbeeld van de export","Preview of the export")}" hidden>
         </div>
       </div>
-      <div class="preview-col"><p>Live voorbeeld</p><div id="preview">${phone(siteHTML(t,data),1,true)}</div></div>
+      <div class="preview-col"><p>${L("Live voorbeeld","Live preview")}</p><div id="preview">${phone(siteHTML(t,data),1,true)}</div></div>
     </section>`);
   bindShell(); bindSite($("#preview"),t,data);
   // on a computer the live preview sits beside the form: shrink the phone so it always fits the window, top to bottom
@@ -1332,9 +1461,12 @@ function renderEditor(){
   $("[data-home2]",app).addEventListener("click",()=>{ renderGallery(); scrollTo(0,0); });
   app.querySelectorAll("[data-sw]").forEach(b=>b.addEventListener("click",()=>{ current.tid=b.dataset.sw; renderEditor(); }));
   const read=()=>{ const d={}; FIELDS.forEach(k=>{ const el=$("#f-"+k); if(el) d[k]=el.value; });
-    d.k=[0,1,2,3].filter(i=>!$("#f-k"+i).closest(".sw").classList.contains("off")).map(i=>$("#f-k"+i).value).join(","); d.s=SECTIONS.map(([k])=>$("#s-"+k).checked?k:"").join(""); d.pl=(drafts[t.id]||{}).pl||""; d._id=(drafts[t.id]||{})._id||""; d._mail=($("#f-mail")?.value||"").trim(); return d; };
+    d.k=[0,1,2,3].filter(i=>!$("#f-k"+i).closest(".sw").classList.contains("off")).map(i=>$("#f-k"+i).value).join(","); d.s=SECTIONS.map(k=>$("#s-"+k).checked?k:"").join(""); d.pl=(drafts[t.id]||{}).pl||""; d._id=(drafts[t.id]||{})._id||""; d._mail=($("#f-mail")?.value||"").trim(); return d; };
   config().then(c=>{ if(c.mail==="gmail") app.querySelectorAll("[data-mail-only]").forEach(x=>x.hidden=false); });
-  let tmr=0;
+  let tmr=0, lgNow=data.lg||LANG;
+  // switching the invitation's language also swaps any example text you have not changed yet
+  $("#f-lg").addEventListener("change",()=>{ const to=$("#f-lg").value, a=loc(THEMES.find(x=>x.id===t.id),lgNow).d, b=loc(THEMES.find(x=>x.id===t.id),to).d;
+    FIELDS.forEach(k=>{ const el=$("#f-"+k); if(el&&k!=="lg"&&el.value===String(a[k]??"")&&b[k]!=null) el.value=b[k]; }); lgNow=to; });
   $("#form").addEventListener("input",()=>{ clearTimeout(tmr); tmr=setTimeout(()=>{
     const d=read(); drafts[t.id]=d; saveDrafts();
     const sc=$(".phone-inner",$("#preview")), top=sc.scrollTop; sc.innerHTML=siteHTML(t,d); sc.scrollTop=top; bindSite(sc,t,d); $("#share").hidden=true; $("#export").hidden=true; },120); });
@@ -1355,71 +1487,74 @@ function renderEditor(){
   $("[data-play]",app).addEventListener("click",()=>openPreview(t,read()));
   let guestUrl="";
   const linkFor = (d,name) => location.origin+"/u/"+d._id+(name?"?voor="+encodeURIComponent(name):"");
-  const mailText = (d,link) => ({ subject:`Uitnodiging: ${d.h}`, body:`${t.greet||"Lieve"} ${d.a||""},\n\nEr is post voor je! Open je uitnodiging en breek het zegel:\n${link}\n\n${d.f?"Liefs,\n"+d.f:""}` });
+  // the message to guests is in the invitation's language
+  const mailText = (d,link) => d.lg==="en"
+    ? { subject:`Invitation: ${d.h}`, body:`Dear ${d.a||""},\n\nYou've got mail! Open your invitation and break the seal:\n${link}\n\n${d.f?"Love,\n"+d.f:""}` }
+    : { subject:`Uitnodiging: ${d.h}`, body:`Lieve ${d.a||""},\n\nEr is post voor je! Open je uitnodiging en breek het zegel:\n${link}\n\n${d.f?"Liefs,\n"+d.f:""}` };
   const sendLinks = (d,link,to="") => { const m=mailText(d,link), e=encodeURIComponent;
-    return { wa:`https://wa.me/?text=${e(`Er is post voor je! 💌 ${link}`)}`,
+    return { wa:`https://wa.me/?text=${e(`${V(d.lg,"Er is post voor je!","You've got mail!")} 💌 ${link}`)}`,
       gmail:`https://mail.google.com/mail/?view=cm&fs=1&to=${e(to)}&su=${e(m.subject)}&body=${e(m.body)}`,
       outlook:`https://outlook.live.com/mail/0/deeplink/compose?to=${e(to)}&subject=${e(m.subject)}&body=${e(m.body)}`,
       mailto:`mailto:${e(to)}?subject=${e(m.subject)}&body=${e(m.body)}`, text:`${m.subject}\n\n${m.body}` }; };
-  const copy = (txt, btn, okLabel) => navigator.clipboard.writeText(txt).then(()=>{ const o=btn.textContent; btn.textContent=okLabel||"Gekopieerd"; setTimeout(()=>btn.textContent=o,1800); }).catch(()=>{ $("#share-note").textContent="Kopiëren lukte niet automatisch. Selecteer de link en kopieer hem zelf."; $("#share-link").select(); });
+  const copy = (txt, btn, okLabel) => navigator.clipboard.writeText(txt).then(()=>{ const o=btn.textContent; btn.textContent=okLabel||L("Gekopieerd","Copied"); setTimeout(()=>btn.textContent=o,1800); }).catch(()=>{ $("#share-note").textContent=L("Kopiëren lukte niet automatisch. Selecteer de link en kopieer hem zelf.","Copying didn't work automatically. Select the link and copy it yourself."); $("#share-link").select(); });
   let cur={};
   const refreshSend = () => { const L=sendLinks(read(),$("#share-link").value); cur=L;
     $("#send-wa").href=L.wa; $("#send-gmail").href=L.gmail; $("#send-outlook").href=L.outlook; $("#send-mailto").href=L.mailto; };
-  $("[data-share]",app).addEventListener("click",async e=>{ const btn=e.currentTarget; btn.disabled=true; $("#export").hidden=true; $("#share").hidden=false; $("#save-note").textContent="Je uitnodiging wordt bewaard…";
+  $("[data-share]",app).addEventListener("click",async e=>{ const btn=e.currentTarget; btn.disabled=true; $("#export").hidden=true; $("#share").hidden=false; $("#save-note").textContent=L("Je uitnodiging wordt bewaard…","Saving your invitation…");
     try{ const {id,token}=await save(); const d=read(); guestUrl=linkFor(d); $("#share-link").value=guestUrl; refreshSend();
       const owner=`${location.origin}/beheer/${id}#sleutel=${token}`; $("#owner-link").value=owner; $("#owner-open").href=owner; $("#owner-box").hidden=false;
-      $("#save-note").textContent="Bewaard. Wijzig je later nog iets, druk dan opnieuw op Versturen: de link blijft hetzelfde."+(lastMailed?` Je beheerlink is ook gemaild naar ${read()._mail}.`:"")
-        +(read().pl?"":" Tot je kaarten of een pakket kiest, zien gasten een voorbeeld met watermerk en kunnen ze nog niet reageren.");
+      $("#save-note").textContent=L("Bewaard. Wijzig je later nog iets, druk dan opnieuw op Versturen: de link blijft hetzelfde.","Saved. If you change something later, press Send again: the link stays the same.")+(lastMailed?L(` Je beheerlink is ook gemaild naar ${read()._mail}.`,` Your management link has also been emailed to ${read()._mail}.`):"")
+        +(read().pl?"":L(" Tot je kaarten of een pakket kiest, zien gasten een voorbeeld met watermerk en kunnen ze nog niet reageren."," Until you choose cards or a package, guests see a preview with a watermark and can't reply yet."));
       // nothing is free: the first time you send, you pick cards or a package
       if(!read().pl) openCheckout("kaart",save,""); }
-    catch(err){ $("#save-note").textContent=(err.message||"Bewaren lukte niet.")+" Probeer het zo nog eens."; }
+    catch(err){ $("#save-note").textContent=(err.message||L("Bewaren lukte niet.","Saving failed."))+L(" Probeer het zo nog eens."," Please try again shortly."); }
     finally{ btn.disabled=false; $("#share").scrollIntoView({block:"nearest",behavior:"smooth"}); } });
-  // Kaartpost mails the card itself (Gmail on the server): a picture of the card in the mail, optionally the PDF attached.
+  // Mimo mails the card itself (Gmail on the server): a picture of the card in the mail, optionally the PDF attached.
   // Sent in batches, so a long list with PDFs stays within what one request can carry.
   const mailGuests=async(guests,{pdf=false,onNote,onResult,after})=>{
     const {id,token}=await save(); const d=read();
-    onNote("De kaart wordt klaargemaakt…");
+    onNote(L("De kaart wordt klaargemaakt…","Preparing the card…"));
     const cv=await renderCardCanvas(t,d), prev=await canvasJPEG(cv,560,.84);
     let preview="data:image/jpeg;base64,"+await b64of(new Blob([prev.bytes])), pdfB64="";
     if(pdf){ pdfB64=await b64of(pdfFromJPEG(await canvasJPEG(cv,1080,.85),{link:linkFor(d),title:d.h})); }
     const size=pdf?10:50; let sent=0, remaining=null, failed=0;
-    for(let i=0;i<guests.length;i+=size){ onNote(`Versturen… ${Math.min(i+size,guests.length)} van ${guests.length}`);
+    for(let i=0;i<guests.length;i+=size){ onNote(L(`Versturen… ${Math.min(i+size,guests.length)} van ${guests.length}`,`Sending… ${Math.min(i+size,guests.length)} of ${guests.length}`));
       const r=await api(`/api/invites/${id}/send`,{method:"POST",token,body:{guests:guests.slice(i,i+size),preview,...(pdf?{pdf:pdfB64}:{})}});
       r.results.forEach(x=>{ onResult(x.email,x.ok); if(!x.ok) failed++; }); sent+=r.sent; remaining=r.remaining; }
-    onNote(`${sent} ${sent===1?"mail":"mails"} verstuurd${pdf?" met de pdf erbij":""}.`+(failed?" Controleer de adressen die niet lukten.":"")+(Number.isFinite(remaining)&&remaining<1e6?` Je kunt er nog ${Math.max(0,remaining)} versturen.`:"")); after?.();
+    onNote(L(`${sent} ${sent===1?"mail":"mails"} verstuurd${pdf?" met de pdf erbij":""}.`,`${sent} ${sent===1?"email":"emails"} sent${pdf?" with the PDF attached":""}.`)+(failed?L(" Controleer de adressen die niet lukten."," Check the addresses that failed."):"")+(Number.isFinite(remaining)&&remaining<1e6?L(` Je kunt er nog ${Math.max(0,remaining)} versturen.`,` You can send ${Math.max(0,remaining)} more.`):"")); after?.();
   };
-  const planButton=(noteEl,pl)=>{ const up=document.createElement("button"); up.className="btn small"; up.type="button"; up.textContent=!pl?"Kies kaarten of pakket":isPkg(pl)?"Kies een groter pakket":"Kaarten bijkopen"; up.style.justifySelf="start"; up.addEventListener("click",()=>{ up.remove(); openCheckout(nextPlan(pl),save,pl); }); noteEl.after(up); };
+  const planButton=(noteEl,pl)=>{ const up=document.createElement("button"); up.className="btn small"; up.type="button"; up.textContent=!pl?L("Kies kaarten of pakket","Choose cards or package"):isPkg(pl)?L("Kies een groter pakket","Choose a bigger package"):L("Kaarten bijkopen","Buy more cards"); up.style.justifySelf="start"; up.addEventListener("click",()=>{ up.remove(); openCheckout(nextPlan(pl),save,pl); }); noteEl.after(up); };
   config().then(c=>{ if(c.mail==="gmail"||!$("#mail-intro")) return;
-    $("#mail-intro").textContent="Eén e-mailadres per regel. Je eigen mailprogramma opent met alle adressen in de bcc en de link naar je uitnodiging. Wil je de kaart als pdf meesturen? Download hem bij Exporteren en voeg hem toe.";
-    $("#mail-pdf-row").hidden=true; $("[data-mail-send]",app).textContent="Open in mijn mailprogramma"; });
+    $("#mail-intro").textContent=L("Eén e-mailadres per regel. Je eigen mailprogramma opent met alle adressen in de bcc en de link naar je uitnodiging. Wil je de kaart als pdf meesturen? Download hem bij Exporteren en voeg hem toe.","One email address per line. Your own email app opens with all addresses in bcc and the link to your invitation. Want to attach the card as a PDF? Download it under Export and add it.");
+    $("#mail-pdf-row").hidden=true; $("[data-mail-send]",app).textContent=L("Open in mijn mailprogramma","Open in my email app"); });
   $("[data-mail-send]",app).addEventListener("click",async e=>{ const b=e.currentTarget, note=$("#mail-note"), res=$("#mail-res");
     app.querySelectorAll(".mailbox > button.btn:not([data-mail-send])").forEach(x=>x.remove());
     const guests=parseMailList($("#mail-list").value); res.innerHTML="";
-    if(!guests.length){ note.textContent="Vul minstens één geldig e-mailadres in."; return; }
+    if(!guests.length){ note.textContent=L("Vul minstens één geldig e-mailadres in.","Enter at least one valid email address."); return; }
     if((await config()).mail!=="gmail"){ const m=mailText({...read(),a:""},$("#share-link").value), E=encodeURIComponent;
-      location.href=`mailto:?bcc=${guests.map(g=>E(g.email)).join(",")}&subject=${E(m.subject)}&body=${E(m.body)}`; note.textContent="Je mailprogramma is geopend. Druk daar op verzenden."; return; }
+      location.href=`mailto:?bcc=${guests.map(g=>E(g.email)).join(",")}&subject=${E(m.subject)}&body=${E(m.body)}`; note.textContent=L("Je mailprogramma is geopend. Druk daar op verzenden.","Your email app has opened. Press send there."); return; }
     b.disabled=true;
     try{ await mailGuests(guests,{pdf:$("#mail-pdf").checked,onNote:x=>note.textContent=x,
-        onResult:(email,ok)=>{ const s=document.createElement("span"); s.innerHTML=`<span class="sent-tag${ok?"":" bad"}">${ok?"Gemaild":"Niet gelukt"}</span>`; s.append(email); res.appendChild(s); },
-        after:()=>b.textContent="Opnieuw versturen"}); }
-    catch(err){ note.textContent=err.message||"Mailen lukte niet."; if(err.code==="plan_limit") planButton(note,read().pl); }
+        onResult:(email,ok)=>{ const s=document.createElement("span"); s.innerHTML=`<span class="sent-tag${ok?"":" bad"}">${ok?L("Gemaild","Sent"):L("Niet gelukt","Failed")}</span>`; s.append(email); res.appendChild(s); },
+        after:()=>b.textContent=L("Opnieuw versturen","Send again")}); }
+    catch(err){ note.textContent=err.message||L("Mailen lukte niet.","Emailing failed."); if(err.code==="plan_limit") planButton(note,read().pl); }
     finally{ b.disabled=false; } });
   $("[data-copy]",app).addEventListener("click",e=>copy($("#share-link").value,e.target));
   $("[data-copy-owner]",app).addEventListener("click",e=>copy($("#owner-link").value,e.target));
   $("[data-copy-mail]",app).addEventListener("click",e=>copy(cur.text,e.target));
   $("[data-guests]",app).addEventListener("click",async()=>{
     const base=read(), out=$("#guest-out"); out.innerHTML="";
-    if(!base._id){ out.innerHTML=`<p>Druk eerst op Versturen, dan maken we de links.</p>`; return; }
+    if(!base._id){ out.innerHTML=`<p>${L("Druk eerst op Versturen, dan maken we de links.","Press Send first, then we'll make the links.")}</p>`; return; }
     const rows=$("#guest-list").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,200);
-    if(!rows.length){ out.innerHTML=`<p>Vul eerst minstens één naam in.</p>`; return; }
+    if(!rows.length){ out.innerHTML=`<p>${L("Vul eerst minstens één naam in.","Enter at least one name first.")}</p>`; return; }
     const P=planOf(base.pl); if(rows.length>P.gasten){ rows.length=P.gasten; const note=document.createElement("div"); note.className="limit";
-      note.innerHTML=P.gasten?`<p>Je hebt ${P.gasten} ${P.gasten===1?"kaart":"kaarten"}, dus hieronder staan de eerste ${P.gasten} gasten. Koop extra kaarten voor de rest.</p><button class="btn small" type="button">Kaarten bijkopen</button>`
-        :`<p>Kies eerst losse kaarten of een pakket. Daarna maken we hier voor elke gast een eigen link.</p><button class="btn small" type="button">Kies kaarten of pakket</button>`;
+      note.innerHTML=P.gasten?L(`<p>Je hebt ${P.gasten} ${P.gasten===1?"kaart":"kaarten"}, dus hieronder staan de eerste ${P.gasten} gasten. Koop extra kaarten voor de rest.</p><button class="btn small" type="button">Kaarten bijkopen</button>`,`<p>You have ${P.gasten} ${P.gasten===1?"card":"cards"}, so below are the first ${P.gasten} guests. Buy extra cards for the rest.</p><button class="btn small" type="button">Buy more cards</button>`)
+        :L(`<p>Kies eerst losse kaarten of een pakket. Daarna maken we hier voor elke gast een eigen link.</p><button class="btn small" type="button">Kies kaarten of pakket</button>`,`<p>Choose single cards or a package first. Then we'll make a personal link here for each guest.</p><button class="btn small" type="button">Choose cards or package</button>`);
       note.querySelector("button").addEventListener("click",()=>openCheckout(nextPlan(P.id&&!P.cards?P.id:base.pl),save,base.pl,{cards:Math.max(1,$("#guest-list").value.split("\n").filter(x=>x.trim()).length-(P.cards||0))})); out.appendChild(note); }
     for(const r of rows){ const m=r.match(/^(.*?)[,;\s]+([^\s,;]+@[^\s,;]+)$/); const name=(m?m[1]:r).trim(), to=m?m[2]:"";
       const d={...base,a:name}, link=linkFor(base,name), L=sendLinks(d,link,to);
       const row=document.createElement("div"); row.className="guest-row";
-      row.innerHTML=`<b></b><div><button class="mini" type="button">Kopieer link</button><a class="mini" target="_blank" rel="noopener">WhatsApp</a><a class="mini" target="_blank" rel="noopener">Gmail</a><a class="mini" target="_blank" rel="noopener">Outlook</a></div>`;
+      row.innerHTML=`<b></b><div><button class="mini" type="button">${L("Kopieer link","Copy link")}</button><a class="mini" target="_blank" rel="noopener">WhatsApp</a><a class="mini" target="_blank" rel="noopener">Gmail</a><a class="mini" target="_blank" rel="noopener">Outlook</a></div>`;
       row.querySelector("b").textContent = name + (to? ` · ${to}`:"");
       const [wa,gm,ol]=row.querySelectorAll("a"); wa.href=L.wa; gm.href=L.gmail; ol.href=L.outlook;
       row.querySelector("button").addEventListener("click",e=>copy(link,e.target));
@@ -1428,33 +1563,34 @@ function renderEditor(){
     const withMail=[...out.querySelectorAll("[data-mail]")];
     if(withMail.length && (await config()).mail==="gmail"){
       const box=document.createElement("div"); box.className="limit";
-      box.innerHTML=`<p>Kaartpost kan de uitnodiging ook zelf mailen naar ${withMail.length===1?"de gast":`de ${withMail.length} gasten`} met een e-mailadres.${base._mail?` Antwoorden op die mail komen bij ${esc(base._mail)} binnen.`:""}</p><button class="btn small" type="button">Mail ${withMail.length===1?"de uitnodiging":`${withMail.length} uitnodigingen`}</button><p class="muted-s" aria-live="polite"></p>`;
+      box.innerHTML=L(`<p>Mimo kan de uitnodiging ook zelf mailen naar ${withMail.length===1?"de gast":`de ${withMail.length} gasten`} met een e-mailadres.${base._mail?` Antwoorden op die mail komen bij ${esc(base._mail)} binnen.`:""}</p><button class="btn small" type="button">Mail ${withMail.length===1?"de uitnodiging":`${withMail.length} uitnodigingen`}</button><p class="muted-s" aria-live="polite"></p>`,
+        `<p>Mimo can also email the invitation itself to ${withMail.length===1?"the guest":`the ${withMail.length} guests`} with an email address.${base._mail?` Replies to that email arrive at ${esc(base._mail)}.`:""}</p><button class="btn small" type="button">Email ${withMail.length===1?"the invitation":`${withMail.length} invitations`}</button><p class="muted-s" aria-live="polite"></p>`);
       out.prepend(box);
       const b=box.querySelector("button"), note=box.querySelector(".muted-s");
-      b.addEventListener("click",async()=>{ b.disabled=true; note.textContent="Versturen…";
+      b.addEventListener("click",async()=>{ b.disabled=true; note.textContent=L("Versturen…","Sending…");
         try{ const rows=new Map(withMail.map(x=>[JSON.parse(x.dataset.mail).email.toLowerCase(),x]));
           await mailGuests(withMail.map(x=>JSON.parse(x.dataset.mail)),{onNote:x=>note.textContent=x,
-            onResult:(email,ok)=>{ const x=rows.get(email); if(!x) return; x.querySelector(".sent-tag")?.remove(); const tag=document.createElement("span"); tag.className="sent-tag"+(ok?"":" bad"); tag.textContent=ok?"Gemaild":"Niet gelukt"; x.querySelector("b").after(tag); },
-            after:()=>b.textContent="Opnieuw mailen"}); }
-        catch(err){ note.textContent=err.message||"Mailen lukte niet."; if(err.code==="plan_limit") planButton(note,base.pl); }
+            onResult:(email,ok)=>{ const x=rows.get(email); if(!x) return; x.querySelector(".sent-tag")?.remove(); const tag=document.createElement("span"); tag.className="sent-tag"+(ok?"":" bad"); tag.textContent=ok?L("Gemaild","Sent"):L("Niet gelukt","Failed"); x.querySelector("b").after(tag); },
+            after:()=>b.textContent=L("Opnieuw mailen","Email again")}); }
+        catch(err){ note.textContent=err.message||L("Mailen lukte niet.","Emailing failed."); if(err.code==="plan_limit") planButton(note,base.pl); }
         finally{ b.disabled=false; } });
     }
   });
   $("[data-export]",app).addEventListener("click",()=>{ $("#share").hidden=true; $("#export").hidden=false; $("#export").scrollIntoView({block:"nearest",behavior:"smooth"}); });
   app.querySelectorAll("[data-exp]").forEach(b=>b.addEventListener("click",async()=>{
-    const kind=b.dataset.exp, d=read(), note=$("#exp-note"); note.textContent=kind==="pdf"?"Pdf maken…":"Afbeelding maken…";
+    const kind=b.dataset.exp, d=read(), note=$("#exp-note"); note.textContent=kind==="pdf"?L("Pdf maken…","Making PDF…"):L("Afbeelding maken…","Making image…");
     if(kind==="pdf"){ b.disabled=true;
-      try{ download(await renderCardPDF(t,d,d._id?linkFor(d):""),`uitnodiging-${fileSlug(d)}.pdf`);
-        note.textContent="De pdf is gedownload."+(d._id?" Tik je in de pdf op de kaart, dan opent de uitnodiging.":" Druk eerst op Versturen, dan opent de kaart in de pdf ook je uitnodiging."); }
-      catch(e){ note.textContent="De pdf maken lukte niet. Probeer het nog eens."; }
+      try{ download(await renderCardPDF(t,d,d._id?linkFor(d):""),`${L("uitnodiging","invitation")}-${fileSlug(d)}.pdf`);
+        note.textContent=L("De pdf is gedownload.","The PDF has been downloaded.")+(d._id?L(" Tik je in de pdf op de kaart, dan opent de uitnodiging."," Tap the card in the PDF and the invitation opens."):L(" Druk eerst op Versturen, dan opent de kaart in de pdf ook je uitnodiging."," Press Send first, then the card in the PDF will open your invitation too.")); }
+      catch(e){ note.textContent=L("De pdf maken lukte niet. Probeer het nog eens.","Making the PDF failed. Please try again."); }
       finally{ b.disabled=false; } return; }
     try{
       const blob = kind==="card"? await renderCardPNG(t,d) : await renderSealPNG(t,d);
       const img=$("#exp-img"); img.src=URL.createObjectURL(blob); img.hidden=false;
-      const name=(kind==="card"?"uitnodiging-":"lakzegel-")+String(d.h||"kaartpost").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".png";
+      const name=(kind==="card"?L("uitnodiging-","invitation-"):L("lakzegel-","wax-seal-"))+String(d.h||"mimo").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".png";
       const a=document.createElement("a"); a.href=img.src; a.download=name; document.body.appendChild(a); a.click(); a.remove();
-      note.textContent="Gedownload. Lukt dat niet op je telefoon? Houd de afbeelding ingedrukt om hem te bewaren.";
-    }catch(e){ note.textContent="Opslaan lukte niet. Houd de afbeelding ingedrukt of klik er met rechts op om hem te bewaren."; }
+      note.textContent=L("Gedownload. Lukt dat niet op je telefoon? Houd de afbeelding ingedrukt om hem te bewaren.","Downloaded. Doesn't work on your phone? Press and hold the image to save it.");
+    }catch(e){ note.textContent=L("Opslaan lukte niet. Houd de afbeelding ingedrukt of klik er met rechts op om hem te bewaren.","Saving failed. Press and hold the image, or right-click it, to save it."); }
   }));
   $("[data-as-guest]",app).addEventListener("click",()=>{ if(guestUrl) open(guestUrl,"_blank","noopener"); });
 }
@@ -1463,53 +1599,55 @@ function renderEditor(){
 let overlayEl=null;
 function mountInvite(container,t,data,{closable=false,...opts}={}){
   container.className="invite-page"+(closable?" overlay":""); container.setAttribute("style",themeVars(t));
-  container.innerHTML=`${closable?`<button class="btn small close" type="button" data-close>Terug naar bewerken</button>`:""}${siteHTML(t,data)}${introHTML(t,data)}`;
+  container.innerHTML=`${closable?`<button class="btn small close" type="button" data-close>${L("Terug naar bewerken","Back to editing")}</button>`:""}${siteHTML(t,data)}${introHTML(t,data)}`;
   bindSite(container,t,data,opts);
   const lock=closable? container : document.body; lock.style.overflow="hidden";
-  bindIntro(container,t,()=>{ lock.style.overflow= closable? "auto" : ""; });
+  bindIntro(container,t,()=>{ lock.style.overflow= closable? "auto" : ""; },data.lg||LANG);
   $("[data-close]",container)?.addEventListener("click",closePreview);
 }
 function openPreview(t,data){ overlayEl=document.createElement("div"); document.body.appendChild(overlayEl); document.body.style.overflow="hidden"; mountInvite(overlayEl,t,data,{closable:true}); }
 function closePreview(){ FX.stop(); if(overlayEl){ overlayEl.remove(); overlayEl=null; document.body.style.overflow=""; } }
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&overlayEl) closePreview(); });
 
-const message=(title,text,btn="Naar Kaartpost")=>`<div class="wrap" style="min-height:80svh;display:grid;place-items:center;text-align:center"><div><h1 style="font-family:var(--f-display);font-weight:400;font-size:2.4rem;margin:0 0 10px">${esc(title)}</h1><p style="color:var(--sh-muted);margin:0 0 20px">${esc(text)}</p><a class="btn" href="/">${esc(btn)}</a></div></div>`;
+const message=(title,text,btn=L("Naar Mimo","Go to Mimo"))=>`<div class="wrap" style="min-height:80svh;display:grid;place-items:center;text-align:center"><div><h1 style="font-family:var(--f-display);font-weight:400;font-size:2.4rem;margin:0 0 10px">${esc(title)}</h1><p style="color:var(--sh-muted);margin:0 0 20px">${esc(text)}</p><a class="btn" href="/">${esc(btn)}</a></div></div>`;
 
 /* ---------- guest view: /u/:id ---------- */
 async function renderGuest(id){
-  app.innerHTML=`<div class="wrap" style="min-height:80svh;display:grid;place-items:center"><p class="muted-s">Je post wordt opgehaald…</p></div>`;
+  app.innerHTML=`<div class="wrap" style="min-height:80svh;display:grid;place-items:center"><p class="muted-s">${L("Je post wordt opgehaald…","Fetching your mail…")}</p></div>`;
   try{
     const {invite}=await api(`/api/invites/${encodeURIComponent(id)}`,{token:mine[id]?.token});
+    // a guest sees the invitation in the language it was written in (older invitations are Dutch); this is not remembered as their own choice
+    setLang(invite.data?.lg||"nl",{remember:false});
     const t=byId(invite.theme), voor=new URLSearchParams(location.search).get("voor")?.slice(0,80)||"";
     const data={...t.d,...invite.data,pl:invite.plan}; if(voor) data.a=voor;
     document.body.style.background=t.c.bgDeep; app.innerHTML=`<div id="inv"></div>`;
-    mountInvite($("#inv"),t,data,{inviteId:invite.id,guestName:voor}); document.title="Post voor "+(data.a||"jou");
+    mountInvite($("#inv"),t,data,{inviteId:invite.id,guestName:voor}); document.title=L("Post voor ","Mail for ")+(data.a||L("jou","you"));
     // not paid yet: guests can look, but it is a preview, with a watermark over everything
-    if(!invite.plan) document.body.insertAdjacentHTML("beforeend",`<div class="preview-wm" aria-hidden="true"></div><p class="preview-note" role="note">Voorbeeld. De afzender heeft deze uitnodiging nog niet verstuurd.</p>`);
+    if(!invite.plan) document.body.insertAdjacentHTML("beforeend",`<div class="preview-wm" aria-hidden="true"></div><p class="preview-note" role="note">${L("Voorbeeld. De afzender heeft deze uitnodiging nog niet verstuurd.","Preview. The sender hasn't sent this invitation yet.")}</p>`);
   }catch(e){
-    app.innerHTML= e.status===404 ? message("Deze envelop bestaat niet (meer)","Controleer de link, of vraag de afzender om hem nog een keer te sturen.")
-      : message("De envelop kon niet worden opgehaald",e.message+" Probeer het over een momentje nog eens.");
+    app.innerHTML= e.status===404 ? message(L("Deze envelop bestaat niet (meer)","This envelope doesn't exist (anymore)"),L("Controleer de link, of vraag de afzender om hem nog een keer te sturen.","Check the link, or ask the sender to send it again."))
+      : message(L("De envelop kon niet worden opgehaald","The envelope couldn't be fetched"),e.message+L(" Probeer het over een momentje nog eens."," Please try again in a moment."));
   }
   scrollTo(0,0);
 }
 
 /* ---------- owner dashboard: /beheer/:id#sleutel=… ---------- */
-const fmtWhen=iso=>{ try{ return new Date(iso).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } };
-function csvOf(rows){ const q=v=>`"${String(v??"").replace(/"/g,'""')}"`; return "﻿"+[["Naam","Komt","Personen","Opmerking","Datum"],...rows.map(r=>[r.name,r.coming?"ja":"nee",r.count,r.note,r.created_at])].map(r=>r.map(q).join(";")).join("\r\n"); }
+const fmtWhen=iso=>{ try{ return new Date(iso).toLocaleString(locale(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } };
+function csvOf(rows){ const q=v=>`"${String(v??"").replace(/"/g,'""')}"`; return "﻿"+[L(["Naam","Komt","Personen","Opmerking","Datum"],["Name","Coming","People","Note","Date"]),...rows.map(r=>[r.name,r.coming?L("ja","yes"):L("nee","no"),r.count,r.note,r.created_at])].map(r=>r.map(q).join(";")).join("\r\n"); }
 async function renderOwner(id){
   const m=location.hash.match(/sleutel=([A-Za-z0-9_-]+)/);
   if(m){ mine[id]={...(mine[id]||{}),token:m[1]}; saveMine(); history.replaceState(null,"",location.pathname+location.search); }
   const token=mine[id]?.token, paidReturn=new URLSearchParams(location.search).has("betaald");
-  document.title="Antwoorden · Kaartpost";
-  if(!token){ app.innerHTML=shell(message("Je beheerlink is nodig","Open de beheerlink die je kreeg toen je je uitnodiging verstuurde. Die bevat je persoonlijke sleutel.")); bindShell(); return; }
-  app.innerHTML=shell(`<section class="wrap dash"><p class="muted-s">Antwoorden ophalen…</p></section>`); bindShell();
+  document.title=L("Antwoorden","Replies")+" · Mimo";
+  if(!token){ app.innerHTML=shell(message(L("Je beheerlink is nodig","Your management link is needed"),L("Open de beheerlink die je kreeg toen je je uitnodiging verstuurde. Die bevat je persoonlijke sleutel.","Open the management link you got when you sent your invitation. It contains your personal key."))); bindShell(); return; }
+  app.innerHTML=shell(`<section class="wrap dash"><p class="muted-s">${L("Antwoorden ophalen…","Fetching replies…")}</p></section>`); bindShell();
   let tries=0, settled=false;
   const load=async()=>{
     // back from Mollie: ask the server to check the payment with Mollie itself, so we do not depend on the webhook alone
     if(paidReturn&&!settled) await api(`/api/invites/${encodeURIComponent(id)}/checkout`,{token}).catch(()=>{});
     const cfg=await config(); let r; try{ r=await api(`/api/invites/${encodeURIComponent(id)}/rsvps`,{token}); }
-    catch(e){ $(".dash",app).innerHTML= e.status===403? `<p>Deze beheerlink klopt niet. Gebruik de link die je kreeg bij het versturen.</p>` : e.status===404? `<p>Deze uitnodiging bestaat niet (meer).</p>` : `<p>${esc(e.message)}</p>`; return; }
-    const {invite,rsvps,hidden,totals}=r, t=byId(invite.theme), P=planOf(invite.plan), d={...t.d,...invite.data};
+    catch(e){ $(".dash",app).innerHTML= e.status===403? `<p>${L("Deze beheerlink klopt niet. Gebruik de link die je kreeg bij het versturen.","This management link isn't right. Use the link you got when sending.")}</p>` : e.status===404? `<p>${L("Deze uitnodiging bestaat niet (meer).","This invitation doesn't exist (anymore).")}</p>` : `<p>${esc(e.message)}</p>`; return; }
+    const {invite,rsvps,hidden,totals}=r, t=byId(invite.theme,invite.data?.lg||"nl"), P=planOf(invite.plan), d={...t.d,...invite.data};
     remember(invite.id,token,invite);
     const guestUrl=`${location.origin}/u/${invite.id}`;
     // after paying, wait until the plan has changed (a top-up of cards changes "kaart:10" into "kaart:25")
@@ -1517,32 +1655,32 @@ async function renderOwner(id){
     const confirmed=invite.plan&&invite.plan!==before, waiting=paidReturn&&!confirmed&&tries<12; if(confirmed) settled=true;
     if(confirmed) try{ sessionStorage.removeItem("kp-voor-betaling:"+invite.id); }catch(e){}
     $(".dash",app).innerHTML=`
-      <div class="dash-head"><div><p class="kicker">${esc(t.name)} · ${fmtLong(d.d)||"geen datum"}</p><h1>${esc(d.h)}</h1></div>
-        <div class="row"><a class="btn small" href="${guestUrl}" target="_blank" rel="noopener">Bekijk uitnodiging</a><button class="btn small ghost" type="button" data-edit>Bewerken</button><button class="btn small ghost" type="button" data-copy-guest>Kopieer gastlink</button><button class="btn small ghost" type="button" data-pdf>Download als pdf</button></div></div>
-      ${paidReturn?`<div class="planbar" role="status">${confirmed?`<span><b>Betaling gelukt.</b> ${P.cards?`Je hebt nu ${P.cards} ${P.cards===1?"kaart":"kaarten"}.`:`Pakket ${esc(P.name)} is actief.`}</span>`:waiting?`<span>We wachten op de bevestiging van je betaling…</span>`:`<span>We hebben nog geen bevestiging van je betaling. Ververs de pagina over een minuut, of kies opnieuw als je de betaling hebt afgebroken.</span>`}</div>`:""}
+      <div class="dash-head"><div><p class="kicker">${esc(byId(invite.theme).name)} · ${fmtLong(d.d)||L("geen datum","no date")}</p><h1>${esc(d.h)}</h1></div>
+        <div class="row"><a class="btn small" href="${guestUrl}" target="_blank" rel="noopener">${L("Bekijk uitnodiging","View invitation")}</a><button class="btn small ghost" type="button" data-edit>${L("Bewerken","Edit")}</button><button class="btn small ghost" type="button" data-copy-guest>${L("Kopieer gastlink","Copy guest link")}</button><button class="btn small ghost" type="button" data-pdf>${L("Download als pdf","Download as PDF")}</button></div></div>
+      ${paidReturn?`<div class="planbar" role="status">${confirmed?`<span><b>${L("Betaling gelukt.","Payment successful.")}</b> ${P.cards?L(`Je hebt nu ${P.cards} ${P.cards===1?"kaart":"kaarten"}.`,`You now have ${P.cards} ${P.cards===1?"card":"cards"}.`):L(`Pakket ${esc(P.name)} is actief.`,`The ${esc(P.name)} package is active.`)}</span>`:waiting?`<span>${L("We wachten op de bevestiging van je betaling…","Waiting for your payment to be confirmed…")}</span>`:`<span>${L("We hebben nog geen bevestiging van je betaling. Ververs de pagina over een minuut, of kies opnieuw als je de betaling hebt afgebroken.","We haven't received confirmation of your payment yet. Refresh the page in a minute, or choose again if you cancelled the payment.")}</span>`}</div>`:""}
       <div class="stats">
-        <div><b>${totals.replies}</b><span>antwoorden</span></div>
-        <div><b>${totals.coming}</b><span>komen</span></div>
-        <div><b>${totals.notComing}</b><span>komen niet</span></div>
-        <div><b>${totals.people}</b><span>personen in totaal</span></div>
+        <div><b>${totals.replies}</b><span>${L("antwoorden","replies")}</span></div>
+        <div><b>${totals.coming}</b><span>${L("komen","coming")}</span></div>
+        <div><b>${totals.notComing}</b><span>${L("komen niet","not coming")}</span></div>
+        <div><b>${totals.people}</b><span>${L("personen in totaal","people in total")}</span></div>
       </div>
       <div class="planbar">${planLine(invite.plan)}</div>
-      <div class="table-wrap">${rsvps.length?`<table class="rsvps"><thead><tr><th>Naam</th><th>Komt</th><th>Personen</th><th>Opmerking</th><th>Wanneer</th></tr></thead><tbody>
-        ${rsvps.map(x=>`<tr><td>${esc(x.name)}</td><td><span class="yn ${x.coming?"y":"n"}">${x.coming?"ja":"nee"}</span></td><td>${x.coming?x.count:"–"}</td><td>${esc(x.note)}</td><td>${fmtWhen(x.created_at)}</td></tr>`).join("")}</tbody></table>`
-        :`<p class="muted-s" style="padding:18px">Nog geen antwoorden. Zodra een gast reageert, staat het hier.</p>`}</div>
+      <div class="table-wrap">${rsvps.length?`<table class="rsvps"><thead><tr><th>${L("Naam","Name")}</th><th>${L("Komt","Coming")}</th><th>${L("Personen","People")}</th><th>${L("Opmerking","Note")}</th><th>${L("Wanneer","When")}</th></tr></thead><tbody>
+        ${rsvps.map(x=>`<tr><td>${esc(x.name)}</td><td><span class="yn ${x.coming?"y":"n"}">${x.coming?L("ja","yes"):L("nee","no")}</span></td><td>${x.coming?x.count:"–"}</td><td>${esc(x.note)}</td><td>${fmtWhen(x.created_at)}</td></tr>`).join("")}</tbody></table>`
+        :`<p class="muted-s" style="padding:18px">${L("Nog geen antwoorden. Zodra een gast reageert, staat het hier.","No replies yet. As soon as a guest replies, it shows up here.")}</p>`}</div>
 
-      ${cfg.mail==="gmail"?`<form class="planbar" data-notify><span>${r.ownerEmail?`Je krijgt een mail bij elk nieuw antwoord op <b>${esc(r.ownerEmail)}</b>.`:"Wil je een mail bij elk nieuw antwoord?"}${r.emailsSent?` Er ${r.emailsSent===1?"is 1 uitnodiging":`zijn ${r.emailsSent} uitnodigingen`} gemaild vanaf Kaartpost.`:""}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><input type="email" name="mail" required placeholder="jij@voorbeeld.nl" value="${esc(r.ownerEmail)}" aria-label="Jouw e-mailadres" style="min-width:0;width:220px"><button class="btn small ghost" type="submit">${r.ownerEmail?"Wijzig":"Zet aan"}</button></span></form>`:""}
-      <div class="row"><button class="btn small ghost" type="button" data-refresh>Verversen</button>${rsvps.length?`<button class="btn small ghost" type="button" data-csv>Download als Excel-bestand (CSV)</button>`:""}</div>`;
+      ${cfg.mail==="gmail"?`<form class="planbar" data-notify><span>${r.ownerEmail?L(`Je krijgt een mail bij elk nieuw antwoord op <b>${esc(r.ownerEmail)}</b>.`,`You get an email at <b>${esc(r.ownerEmail)}</b> for every new reply.`):L("Wil je een mail bij elk nieuw antwoord?","Want an email for every new reply?")}${r.emailsSent?L(` Er ${r.emailsSent===1?"is 1 uitnodiging":`zijn ${r.emailsSent} uitnodigingen`} gemaild vanaf Mimo.`,` ${r.emailsSent===1?"1 invitation has":`${r.emailsSent} invitations have`} been emailed from Mimo.`):""}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><input type="email" name="mail" required placeholder="${L("jij@voorbeeld.nl","you@example.com")}" value="${esc(r.ownerEmail)}" aria-label="${L("Jouw e-mailadres","Your email address")}" style="min-width:0;width:220px"><button class="btn small ghost" type="submit">${r.ownerEmail?L("Wijzig","Change"):L("Zet aan","Turn on")}</button></span></form>`:""}
+      <div class="row"><button class="btn small ghost" type="button" data-refresh>${L("Verversen","Refresh")}</button>${rsvps.length?`<button class="btn small ghost" type="button" data-csv>${L("Download als Excel-bestand (CSV)","Download as Excel file (CSV)")}</button>`:""}</div>`;
     const ensure=async()=>({id:invite.id,token});
     $("[data-notify]",app)?.addEventListener("submit",async e=>{ e.preventDefault(); const f=e.currentTarget, b=$("button",f); b.disabled=true;
       try{ const x=await api(`/api/invites/${invite.id}`,{method:"PUT",token,body:{theme:invite.theme,data:invite.data,ownerEmail:f.mail.value.trim()}}); if(drafts[t.id]?._id===invite.id){ drafts[t.id]._mail=x.ownerEmail; saveDrafts(); } load(); }
-      catch(err){ b.disabled=false; $("span",f).textContent=err.status===400?"Dat lijkt geen geldig e-mailadres.":err.message; } });
+      catch(err){ b.disabled=false; $("span",f).textContent=err.status===400?L("Dat lijkt geen geldig e-mailadres.","That doesn't look like a valid email address."):err.message; } });
     app.querySelectorAll("[data-plan]").forEach(b=>b.addEventListener("click",()=>openCheckout(nextPlan(invite.plan),ensure,invite.plan)));
     $("[data-refresh]",app).addEventListener("click",load);
-    $("[data-pdf]",app).addEventListener("click",async e=>{ const b=e.currentTarget, o=b.textContent; b.disabled=true; b.textContent="Pdf maken…";
-      try{ download(await renderCardPDF(t,d,guestUrl),`uitnodiging-${fileSlug(d)}.pdf`); b.textContent=o; }catch(err){ b.textContent="Pdf lukte niet"; } finally{ b.disabled=false; } });
-    $("[data-copy-guest]",app).addEventListener("click",e=>navigator.clipboard.writeText(guestUrl).then(()=>e.target.textContent="Gekopieerd").catch(()=>prompt("Kopieer de link",guestUrl)));
-    $("[data-csv]",app)?.addEventListener("click",()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csvOf(rsvps)],{type:"text/csv;charset=utf-8"})); a.download=`antwoorden-${String(d.h).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"kaartpost"}.csv`; document.body.appendChild(a); a.click(); a.remove(); });
+    $("[data-pdf]",app).addEventListener("click",async e=>{ const b=e.currentTarget, o=b.textContent; b.disabled=true; b.textContent=L("Pdf maken…","Making PDF…");
+      try{ download(await renderCardPDF(t,d,guestUrl),`${L("uitnodiging","invitation")}-${fileSlug(d)}.pdf`); b.textContent=o; }catch(err){ b.textContent=L("Pdf lukte niet","PDF failed"); } finally{ b.disabled=false; } });
+    $("[data-copy-guest]",app).addEventListener("click",e=>navigator.clipboard.writeText(guestUrl).then(()=>e.target.textContent=L("Gekopieerd","Copied")).catch(()=>prompt(L("Kopieer de link","Copy the link"),guestUrl)));
+    $("[data-csv]",app)?.addEventListener("click",()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csvOf(rsvps)],{type:"text/csv;charset=utf-8"})); a.download=`${L("antwoorden","replies")}-${String(d.h).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"mimo"}.csv`; document.body.appendChild(a); a.click(); a.remove(); });
     $("[data-edit]",app).addEventListener("click",()=>{ drafts[t.id]={...invite.data,pl:invite.plan,_id:invite.id,_mail:r.ownerEmail}; saveDrafts(); current.tid=t.id; history.pushState(null,"","/#bewerken"); renderEditor(); scrollTo(0,0); });
     if(waiting){ tries++; setTimeout(()=>{ if(location.pathname==="/beheer/"+id) load(); },2500); }
   };
@@ -1553,10 +1691,10 @@ async function renderOwner(id){
 function renderMine(){
   const rows=Object.entries(mine).sort((a,b)=>String(b[1].saved).localeCompare(String(a[1].saved)));
   app.innerHTML=shell(`<section class="wrap dash">
-    <div class="dash-head"><div><p class="kicker">Op dit apparaat</p><h1>Mijn uitnodigingen</h1></div><a class="btn small" href="/#kaarten">Nieuwe uitnodiging</a></div>
-    ${rows.length?`<div class="mine">${rows.map(([id,x])=>{ const t=byId(x.theme||"salie"); return `<a class="mine-row" href="/beheer/${esc(id)}"><i style="background:${t.c.bg}"></i><span><b>${esc(x.title||"Uitnodiging")}</b><small>${esc(t.name)}${x.date?" · "+esc(fmtLong(x.date)):""}${x.plan?" · "+esc(planOf(x.plan).name):""}</small></span><em>Antwoorden →</em></a>`; }).join("")}</div>`
-      :`<p class="muted-s">Je hebt op dit apparaat nog geen uitnodiging verstuurd. Heb je er wel een gemaakt op een ander apparaat? Open dan de beheerlink die je toen kreeg.</p>`}
-    <p class="fine">Deze lijst staat alleen in deze browser. Bewaar je beheerlinks ergens veilig, dan kun je ook vanaf een ander apparaat bij je antwoorden.</p>
+    <div class="dash-head"><div><p class="kicker">${L("Op dit apparaat","On this device")}</p><h1>${L("Mijn uitnodigingen","My invitations")}</h1></div><a class="btn small" href="/#kaarten">${L("Nieuwe uitnodiging","New invitation")}</a></div>
+    ${rows.length?`<div class="mine">${rows.map(([id,x])=>{ const t=byId(x.theme||"salie"); return `<a class="mine-row" href="/beheer/${esc(id)}"><i style="background:${t.c.bg}"></i><span><b>${esc(x.title||L("Uitnodiging","Invitation"))}</b><small>${esc(t.name)}${x.date?" · "+esc(fmtLong(x.date)):""}${x.plan?" · "+esc(planOf(x.plan).name):""}</small></span><em>${L("Antwoorden →","Replies →")}</em></a>`; }).join("")}</div>`
+      :`<p class="muted-s">${L("Je hebt op dit apparaat nog geen uitnodiging verstuurd. Heb je er wel een gemaakt op een ander apparaat? Open dan de beheerlink die je toen kreeg.","You haven't sent an invitation from this device yet. Made one on another device? Open the management link you got then.")}</p>`}
+    <p class="fine">${L("Deze lijst staat alleen in deze browser. Bewaar je beheerlinks ergens veilig, dan kun je ook vanaf een ander apparaat bij je antwoorden.","This list is only stored in this browser. Keep your management links somewhere safe, so you can reach your replies from another device too.")}</p>
   </section>`); bindShell();
 }
 
@@ -1567,11 +1705,11 @@ async function route(){
   if((m=path.match(/^\/u\/([0-9A-Za-z]{6,20})\/?$/))) return renderGuest(m[1]);
   if((m=path.match(/^\/beheer\/([0-9A-Za-z]{6,20})\/?$/))) return renderOwner(m[1]);
   if(h.startsWith("kaart-")){ // links made by the first version, which carried the whole invitation in the link
-    try{ const {t,data}=await decodeInvite(h); document.body.style.background=t.c.bgDeep; app.innerHTML=`<div id="inv"></div>`; mountInvite($("#inv"),t,data); document.title="Post voor "+(data.a||"jou"); }
-    catch(e){ app.innerHTML=message("Deze envelop is beschadigd","De link is niet compleet. Vraag de afzender om hem nog een keer te sturen."); }
+    try{ const {t,data}=await decodeInvite(h); document.body.style.background=t.c.bgDeep; app.innerHTML=`<div id="inv"></div>`; mountInvite($("#inv"),t,data); document.title=L("Post voor ","Mail for ")+(data.a||L("jou","you")); }
+    catch(e){ app.innerHTML=message(L("Deze envelop is beschadigd","This envelope is damaged"),L("De link is niet compleet. Vraag de afzender om hem nog een keer te sturen.","The link is incomplete. Ask the sender to send it again.")); }
     scrollTo(0,0); return;
   }
-  document.title="Kaartpost"; document.body.style.background="";
+  document.title="Mimo"; document.body.style.background="";
   if(h==="mijn"){ renderMine(); scrollTo(0,0); return; }
   if(h==="bewerken"&&$("#form")) return;
   if((h==="kaarten"||h==="prijzen")&&$("#"+h)){ $("#"+h).scrollIntoView({behavior:"smooth"}); return; }
@@ -1580,7 +1718,21 @@ async function route(){
 addEventListener("popstate",route);
 
 addEventListener("hashchange",route);
+/** After switching language: draw the page you are on again, in the new language. */
+function rerender(){ if($("#form")){ const y=scrollY; renderEditor(); scrollTo(0,y); } else route(); }
+/** The first time someone visits the site (not a guest opening an envelope): ask which language they want. */
+function askLanguage(){
+  const el=document.createElement("div"); el.className="modal lang-pick"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-labelledby","lang-h");
+  el.innerHTML=`<div class="modal-card"><div class="logo" style="justify-content:center;cursor:default">${LOGO}Mimo</div>
+    <h2 id="lang-h" class="panel-h"><span lang="nl">Kies je taal</span> <span aria-hidden="true">·</span> <span lang="en">Choose your language</span></h2>
+    <div class="lang-opts">${[["nl","Nederlands","Ga verder in het Nederlands"],["en","English","Continue in English"]].map(([l,n,sub])=>`<button type="button" class="lang-opt${l===LANG?" on":""}" data-pick-lang="${l}" lang="${l}"><b>${n}</b><small>${sub}</small></button>`).join("")}</div>
+    <p class="muted-s" style="text-align:center"><span lang="nl">Je kunt dit later altijd wijzigen met NL / EN bovenaan.</span><br><span lang="en">You can change this any time with NL / EN at the top.</span></p></div>`;
+  document.body.appendChild(el);
+  el.querySelectorAll("[data-pick-lang]").forEach(b=>b.addEventListener("click",()=>{ const l=b.dataset.pickLang, changed=l!==LANG; setLang(l); el.remove(); if(changed) rerender(); }));
+  el.querySelector(".lang-opt.on")?.focus();
+}
 route();
+if(!LANG_CHOSEN && !/^\/u\//.test(location.pathname) && !location.hash.startsWith("#kaart-")) askLanguage();
 </script>
 </body>
 </html>

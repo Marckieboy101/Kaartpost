@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kaartpost</title>
+<title>Mimo</title>
 <meta name="description" content="Digitale uitnodigingen met een lakzegel dat je gasten zelf openbreken. Voor bruiloften, verjaardagen, kinderfeestjes en meer.">
 <meta name="theme-color" content="#1B201D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect x='2' y='7' width='26' height='17' rx='1.5' fill='%231B201D' stroke='%23CBAE72' stroke-width='1.2'/%3E%3Cpath d='M2.5 8 15 17 27.5 8' fill='none' stroke='%23CBAE72' stroke-width='1.2'/%3E%3Ccircle cx='15' cy='17' r='4.2' fill='%238E1F35'/%3E%3C/svg%3E">
@@ -962,11 +962,11 @@ function bindIntro(root, t, onOpen, lg=LANG){
 }
 
 
-/* ---------- talking to the Kaartpost server ---------- */
+/* ---------- talking to the Mimo server ---------- */
 async function api(path,{method="GET",body,token}={}){
   let r;
   try{ r=await fetch(path,{method,headers:{...(body?{"Content-Type":"application/json"}:{}),...(token?{Authorization:"Bearer "+token}:{})},body:body?JSON.stringify(body):undefined}); }
-  catch(e){ throw Object.assign(new Error(L("Geen verbinding met Kaartpost.","No connection to Kaartpost.")),{status:0}); }
+  catch(e){ throw Object.assign(new Error(L("Geen verbinding met Mimo.","No connection to Mimo.")),{status:0}); }
   const j=await r.json().catch(()=>({}));
   if(!r.ok) throw Object.assign(new Error((LANG==="en"&&API_EN[j.error])||j.message||L("Er ging iets mis.","Something went wrong.")),{status:r.status,code:j.error});
   return j;
@@ -974,7 +974,7 @@ async function api(path,{method="GET",body,token}={}){
 /* The server answers in Dutch; in English the page shows its own text for each kind of error. */
 const API_EN={
   not_found:"This invitation doesn't exist (anymore).", forbidden:"This management link isn't right.",
-  no_database:"The Kaartpost database hasn't been set up yet. Please try again later.", server_error:"Something went wrong on the server. Please try again shortly.",
+  no_database:"The Mimo database hasn't been set up yet. Please try again later.", server_error:"Something went wrong on the server. Please try again shortly.",
   method_not_allowed:"This action isn't supported.", too_large:"The request is too large.", bad_json:"The request isn't valid.", invalid:"The request isn't valid.",
   payments_off:"Payments haven't been set up on this site yet.", bad_cards:"Choose between 1 and 500 cards.", bad_plan:"Choose single cards or an existing package.",
   already_has_plan:"This invitation already has this package or a bigger one, or you've reached the maximum of single cards. Choose a package for more guests.",
@@ -982,7 +982,7 @@ const API_EN={
   rate_limited:"That was a lot in a short time. Please try again a little later.",
   not_active:"This is still a preview. You can reply as soon as the sender really sends the invitation.",
   full:"No more replies can be added. Please let the sender know personally.",
-  mail_off:"Sending mail from Kaartpost is still switched off. Use the Gmail or Outlook buttons.",
+  mail_off:"Sending mail from Mimo is still switched off. Use the Gmail or Outlook buttons.",
   no_guests:"Enter a valid email address for at least one guest.", too_many:"Too many emails at once. Send them in smaller groups.",
   plan_limit:"You've used all your cards. Buy extra cards or choose a package for more guests.",
   bad_pdf:"The PDF couldn't be attached. Try again or send without the PDF.", bad_preview:"The picture of the card couldn't be attached.",
@@ -992,7 +992,7 @@ const config=()=>CONFIG||(CONFIG=api("/api/config").catch(()=>({payments:"off",s
 // Only the fields the server stores; the plan is set by the server after payment.
 // k (dress code colours) is kept even when empty: no colours is a choice, not a missing value that falls back to the template's
 const toServer=d=>{ const o={}; FIELDS.forEach(k=>{ if(d[k]!=null&&(d[k]!==""||k==="k")) o[k]=String(d[k]); }); return o; };
-// Invitations made on this device, with the secret edit token. The token never leaves this browser except to Kaartpost itself.
+// Invitations made on this device, with the secret edit token. The token never leaves this browser except to Mimo itself.
 let mine={}; try{ mine=JSON.parse(localStorage.getItem("kaartpost-mijn")||"{}")||{}; }catch(e){ mine={}; }
 const saveMine=()=>{ try{ localStorage.setItem("kaartpost-mijn",JSON.stringify(mine)); }catch(e){} };
 function remember(id,token,inv){ mine[id]={...(mine[id]||{}),token,theme:inv?.theme||mine[id]?.theme,title:inv?.data?.h||mine[id]?.title||"",date:inv?.data?.d||mine[id]?.date||"",plan:inv?.plan??mine[id]?.plan??"",saved:new Date().toISOString()}; saveMine(); }
@@ -1059,8 +1059,8 @@ async function openCheckout(preselect,ensureSaved,currentPlan="",opts={}){
         <p class="muted-s" data-tip style="margin:0">${esc(tip())}</p>`:""}
       <h3 class="panel-h">${L("Betaalmethode","Payment method")}</h3>
       <div class="methods">${[["ideal","iDEAL"],["creditcard",L("Creditcard","Credit card")],["bancontact","Bancontact"],["applepay","Apple Pay"]].map(([k,l])=>`<button type="button" class="mini${k===method?" on":""}" data-m="${k}">${l}</button>`).join("")}</div>
-      <p class="muted-s">${L(`Je rondt de betaling af op de beveiligde pagina van Mollie${method==="ideal"?", waar je ook je bank kiest":""}. Kaartpost ziet nooit je bank- of kaartgegevens. ${plan==="kaart"?"De kaarten gelden":"Het pakket geldt"} voor deze ene uitnodiging.`,
-        `You complete the payment on Mollie's secure page${method==="ideal"?", where you also choose your bank":""}. Kaartpost never sees your bank or card details. ${plan==="kaart"?"The cards apply":"The package applies"} to this one invitation.`)}</p>
+      <p class="muted-s">${L(`Je rondt de betaling af op de beveiligde pagina van Mollie${method==="ideal"?", waar je ook je bank kiest":""}. Mimo ziet nooit je bank- of kaartgegevens. ${plan==="kaart"?"De kaarten gelden":"Het pakket geldt"} voor deze ene uitnodiging.`,
+        `You complete the payment on Mollie's secure page${method==="ideal"?", where you also choose your bank":""}. Mimo never sees your bank or card details. ${plan==="kaart"?"The cards apply":"The package applies"} to this one invitation.`)}</p>
       ${msg?`<p class="muted-s" role="alert" style="color:var(--sh-gold)">${esc(msg)}</p>`:""}
       <div class="row" style="justify-content:space-between;align-items:center;margin-top:6px"><button class="back" type="button" data-cancel>${L("Annuleren","Cancel")}</button><button class="btn" type="button" data-pay ${cfg.payments==="off"||busy?"disabled":""}>${busy?L("Even geduld…","One moment…"):L("Betaal ","Pay ")+total()}</button></div>
     </div>`;
@@ -1168,7 +1168,7 @@ function pdfFromJPEG({bytes,w,h},{link="",title=""}={}){
   obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R${link?" /Annots [7 0 R]":""} >>`);
   obj(4,`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`,bytes,"\nendstream");
   obj(5,`<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`);
-  obj(6,`<< /Title ${utf16(title||L("Uitnodiging","Invitation"))} /Creator (Kaartpost) /Producer (Kaartpost) >>`);
+  obj(6,`<< /Title ${utf16(title||L("Uitnodiging","Invitation"))} /Creator (Mimo) /Producer (Mimo) >>`);
   if(link) obj(7,`<< /Type /Annot /Subtype /Link /Rect [0 0 ${pw} ${ph}] /Border [0 0 0] /A << /S /URI /URI (${uri}) >> >>`);
   const n=link?8:7, xref=len;
   put(`xref\n0 ${n}\n0000000000 65535 f \n`+offs.slice(1,n).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join(""));
@@ -1176,7 +1176,7 @@ function pdfFromJPEG({bytes,w,h},{link="",title=""}={}){
   return new Blob(parts,{type:"application/pdf"});
 }
 async function renderCardPDF(t,d,link=""){ return pdfFromJPEG(await canvasJPEG(await renderCardCanvas(t,d),1080,.9),{link,title:d.h}); }
-const fileSlug=d=>String(d.h||"kaartpost").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"kaartpost";
+const fileSlug=d=>String(d.h||"mimo").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"mimo";
 const download=(blob,name)=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); };
 const b64of=async blob=>{ const u=new Uint8Array(await blob.arrayBuffer()); let s=""; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode(...u.subarray(i,i+0x8000)); return btoa(s); };
 /* "Sanne, sanne@x.nl" / "Sanne <sanne@x.nl>" / "a@x.nl, b@y.nl" -> [{name,email}] */
@@ -1315,9 +1315,9 @@ const FX=(()=>{
 const app=document.getElementById("app");
 let current={tid:"salie",cat:"alle"};
 const LOGO=`<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="7" width="26" height="17" rx="1.5" fill="none" stroke="#CBAE72" stroke-width="1.2"/><path d="M2.5 8 15 17 27.5 8" fill="none" stroke="#CBAE72" stroke-width="1.2"/><circle cx="15" cy="17" r="4.2" fill="#8E1F35"/></svg>`;
-const shell=inner=>`<header class="wrap top"><button class="logo" type="button" data-home>${LOGO}Kaartpost</button><nav class="topnav"><a href="/#kaarten">${L("Ontwerpen","Designs")}</a><a href="/#prijzen">${L("Prijzen","Prices")}</a><a href="/#mijn">${L("Mijn uitnodigingen","My invitations")}</a>
+const shell=inner=>`<header class="wrap top"><button class="logo" type="button" data-home>${LOGO}Mimo</button><nav class="topnav"><a href="/#kaarten">${L("Ontwerpen","Designs")}</a><a href="/#prijzen">${L("Prijzen","Prices")}</a><a href="/#mijn">${L("Mijn uitnodigingen","My invitations")}</a>
     <span class="lang-sw" role="group" aria-label="${L("Taal","Language")}">${LANGS.map(l=>`<button type="button" data-lang="${l}" aria-pressed="${l===LANG}" lang="${l}" title="${l==="nl"?"Nederlands":"English"}">${l.toUpperCase()}</button>`).join("")}</span></nav></header>${inner}
-  <footer class="wrap">${L("Kaartpost bewaart je uitnodiging en de antwoorden van je gasten. Alleen wie de beheerlink heeft, ziet de antwoorden.","Kaartpost keeps your invitation and your guests' replies. Only someone with the management link can see the replies.")}</footer>
+  <footer class="wrap">${L("Mimo bewaart je uitnodiging en de antwoorden van je gasten. Alleen wie de beheerlink heeft, ziet de antwoorden.","Mimo keeps your invitation and your guests' replies. Only someone with the management link can see the replies.")}</footer>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="pearlG" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#F1ECE4"/><stop offset="1" stop-color="#A99F92"/></radialGradient></defs></svg>`;
 const phone=(inner,scale,live=false)=>`<div class="phone${live?" live":""}" style="${live?"":`--s:${scale}`}"><div class="phone-screen"><div class="phone-inner">${inner}</div></div></div>`;
 
@@ -1509,7 +1509,7 @@ function renderEditor(){
       if(!read().pl) openCheckout("kaart",save,""); }
     catch(err){ $("#save-note").textContent=(err.message||L("Bewaren lukte niet.","Saving failed."))+L(" Probeer het zo nog eens."," Please try again shortly."); }
     finally{ btn.disabled=false; $("#share").scrollIntoView({block:"nearest",behavior:"smooth"}); } });
-  // Kaartpost mails the card itself (Gmail on the server): a picture of the card in the mail, optionally the PDF attached.
+  // Mimo mails the card itself (Gmail on the server): a picture of the card in the mail, optionally the PDF attached.
   // Sent in batches, so a long list with PDFs stays within what one request can carry.
   const mailGuests=async(guests,{pdf=false,onNote,onResult,after})=>{
     const {id,token}=await save(); const d=read();
@@ -1563,8 +1563,8 @@ function renderEditor(){
     const withMail=[...out.querySelectorAll("[data-mail]")];
     if(withMail.length && (await config()).mail==="gmail"){
       const box=document.createElement("div"); box.className="limit";
-      box.innerHTML=L(`<p>Kaartpost kan de uitnodiging ook zelf mailen naar ${withMail.length===1?"de gast":`de ${withMail.length} gasten`} met een e-mailadres.${base._mail?` Antwoorden op die mail komen bij ${esc(base._mail)} binnen.`:""}</p><button class="btn small" type="button">Mail ${withMail.length===1?"de uitnodiging":`${withMail.length} uitnodigingen`}</button><p class="muted-s" aria-live="polite"></p>`,
-        `<p>Kaartpost can also email the invitation itself to ${withMail.length===1?"the guest":`the ${withMail.length} guests`} with an email address.${base._mail?` Replies to that email arrive at ${esc(base._mail)}.`:""}</p><button class="btn small" type="button">Email ${withMail.length===1?"the invitation":`${withMail.length} invitations`}</button><p class="muted-s" aria-live="polite"></p>`);
+      box.innerHTML=L(`<p>Mimo kan de uitnodiging ook zelf mailen naar ${withMail.length===1?"de gast":`de ${withMail.length} gasten`} met een e-mailadres.${base._mail?` Antwoorden op die mail komen bij ${esc(base._mail)} binnen.`:""}</p><button class="btn small" type="button">Mail ${withMail.length===1?"de uitnodiging":`${withMail.length} uitnodigingen`}</button><p class="muted-s" aria-live="polite"></p>`,
+        `<p>Mimo can also email the invitation itself to ${withMail.length===1?"the guest":`the ${withMail.length} guests`} with an email address.${base._mail?` Replies to that email arrive at ${esc(base._mail)}.`:""}</p><button class="btn small" type="button">Email ${withMail.length===1?"the invitation":`${withMail.length} invitations`}</button><p class="muted-s" aria-live="polite"></p>`);
       out.prepend(box);
       const b=box.querySelector("button"), note=box.querySelector(".muted-s");
       b.addEventListener("click",async()=>{ b.disabled=true; note.textContent=L("Versturen…","Sending…");
@@ -1587,7 +1587,7 @@ function renderEditor(){
     try{
       const blob = kind==="card"? await renderCardPNG(t,d) : await renderSealPNG(t,d);
       const img=$("#exp-img"); img.src=URL.createObjectURL(blob); img.hidden=false;
-      const name=(kind==="card"?L("uitnodiging-","invitation-"):L("lakzegel-","wax-seal-"))+String(d.h||"kaartpost").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".png";
+      const name=(kind==="card"?L("uitnodiging-","invitation-"):L("lakzegel-","wax-seal-"))+String(d.h||"mimo").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".png";
       const a=document.createElement("a"); a.href=img.src; a.download=name; document.body.appendChild(a); a.click(); a.remove();
       note.textContent=L("Gedownload. Lukt dat niet op je telefoon? Houd de afbeelding ingedrukt om hem te bewaren.","Downloaded. Doesn't work on your phone? Press and hold the image to save it.");
     }catch(e){ note.textContent=L("Opslaan lukte niet. Houd de afbeelding ingedrukt of klik er met rechts op om hem te bewaren.","Saving failed. Press and hold the image, or right-click it, to save it."); }
@@ -1609,7 +1609,7 @@ function openPreview(t,data){ overlayEl=document.createElement("div"); document.
 function closePreview(){ FX.stop(); if(overlayEl){ overlayEl.remove(); overlayEl=null; document.body.style.overflow=""; } }
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&overlayEl) closePreview(); });
 
-const message=(title,text,btn=L("Naar Kaartpost","Go to Kaartpost"))=>`<div class="wrap" style="min-height:80svh;display:grid;place-items:center;text-align:center"><div><h1 style="font-family:var(--f-display);font-weight:400;font-size:2.4rem;margin:0 0 10px">${esc(title)}</h1><p style="color:var(--sh-muted);margin:0 0 20px">${esc(text)}</p><a class="btn" href="/">${esc(btn)}</a></div></div>`;
+const message=(title,text,btn=L("Naar Mimo","Go to Mimo"))=>`<div class="wrap" style="min-height:80svh;display:grid;place-items:center;text-align:center"><div><h1 style="font-family:var(--f-display);font-weight:400;font-size:2.4rem;margin:0 0 10px">${esc(title)}</h1><p style="color:var(--sh-muted);margin:0 0 20px">${esc(text)}</p><a class="btn" href="/">${esc(btn)}</a></div></div>`;
 
 /* ---------- guest view: /u/:id ---------- */
 async function renderGuest(id){
@@ -1638,7 +1638,7 @@ async function renderOwner(id){
   const m=location.hash.match(/sleutel=([A-Za-z0-9_-]+)/);
   if(m){ mine[id]={...(mine[id]||{}),token:m[1]}; saveMine(); history.replaceState(null,"",location.pathname+location.search); }
   const token=mine[id]?.token, paidReturn=new URLSearchParams(location.search).has("betaald");
-  document.title=L("Antwoorden","Replies")+" · Kaartpost";
+  document.title=L("Antwoorden","Replies")+" · Mimo";
   if(!token){ app.innerHTML=shell(message(L("Je beheerlink is nodig","Your management link is needed"),L("Open de beheerlink die je kreeg toen je je uitnodiging verstuurde. Die bevat je persoonlijke sleutel.","Open the management link you got when you sent your invitation. It contains your personal key."))); bindShell(); return; }
   app.innerHTML=shell(`<section class="wrap dash"><p class="muted-s">${L("Antwoorden ophalen…","Fetching replies…")}</p></section>`); bindShell();
   let tries=0, settled=false;
@@ -1669,7 +1669,7 @@ async function renderOwner(id){
         ${rsvps.map(x=>`<tr><td>${esc(x.name)}</td><td><span class="yn ${x.coming?"y":"n"}">${x.coming?L("ja","yes"):L("nee","no")}</span></td><td>${x.coming?x.count:"–"}</td><td>${esc(x.note)}</td><td>${fmtWhen(x.created_at)}</td></tr>`).join("")}</tbody></table>`
         :`<p class="muted-s" style="padding:18px">${L("Nog geen antwoorden. Zodra een gast reageert, staat het hier.","No replies yet. As soon as a guest replies, it shows up here.")}</p>`}</div>
 
-      ${cfg.mail==="gmail"?`<form class="planbar" data-notify><span>${r.ownerEmail?L(`Je krijgt een mail bij elk nieuw antwoord op <b>${esc(r.ownerEmail)}</b>.`,`You get an email at <b>${esc(r.ownerEmail)}</b> for every new reply.`):L("Wil je een mail bij elk nieuw antwoord?","Want an email for every new reply?")}${r.emailsSent?L(` Er ${r.emailsSent===1?"is 1 uitnodiging":`zijn ${r.emailsSent} uitnodigingen`} gemaild vanaf Kaartpost.`,` ${r.emailsSent===1?"1 invitation has":`${r.emailsSent} invitations have`} been emailed from Kaartpost.`):""}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><input type="email" name="mail" required placeholder="${L("jij@voorbeeld.nl","you@example.com")}" value="${esc(r.ownerEmail)}" aria-label="${L("Jouw e-mailadres","Your email address")}" style="min-width:0;width:220px"><button class="btn small ghost" type="submit">${r.ownerEmail?L("Wijzig","Change"):L("Zet aan","Turn on")}</button></span></form>`:""}
+      ${cfg.mail==="gmail"?`<form class="planbar" data-notify><span>${r.ownerEmail?L(`Je krijgt een mail bij elk nieuw antwoord op <b>${esc(r.ownerEmail)}</b>.`,`You get an email at <b>${esc(r.ownerEmail)}</b> for every new reply.`):L("Wil je een mail bij elk nieuw antwoord?","Want an email for every new reply?")}${r.emailsSent?L(` Er ${r.emailsSent===1?"is 1 uitnodiging":`zijn ${r.emailsSent} uitnodigingen`} gemaild vanaf Mimo.`,` ${r.emailsSent===1?"1 invitation has":`${r.emailsSent} invitations have`} been emailed from Mimo.`):""}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><input type="email" name="mail" required placeholder="${L("jij@voorbeeld.nl","you@example.com")}" value="${esc(r.ownerEmail)}" aria-label="${L("Jouw e-mailadres","Your email address")}" style="min-width:0;width:220px"><button class="btn small ghost" type="submit">${r.ownerEmail?L("Wijzig","Change"):L("Zet aan","Turn on")}</button></span></form>`:""}
       <div class="row"><button class="btn small ghost" type="button" data-refresh>${L("Verversen","Refresh")}</button>${rsvps.length?`<button class="btn small ghost" type="button" data-csv>${L("Download als Excel-bestand (CSV)","Download as Excel file (CSV)")}</button>`:""}</div>`;
     const ensure=async()=>({id:invite.id,token});
     $("[data-notify]",app)?.addEventListener("submit",async e=>{ e.preventDefault(); const f=e.currentTarget, b=$("button",f); b.disabled=true;
@@ -1680,7 +1680,7 @@ async function renderOwner(id){
     $("[data-pdf]",app).addEventListener("click",async e=>{ const b=e.currentTarget, o=b.textContent; b.disabled=true; b.textContent=L("Pdf maken…","Making PDF…");
       try{ download(await renderCardPDF(t,d,guestUrl),`${L("uitnodiging","invitation")}-${fileSlug(d)}.pdf`); b.textContent=o; }catch(err){ b.textContent=L("Pdf lukte niet","PDF failed"); } finally{ b.disabled=false; } });
     $("[data-copy-guest]",app).addEventListener("click",e=>navigator.clipboard.writeText(guestUrl).then(()=>e.target.textContent=L("Gekopieerd","Copied")).catch(()=>prompt(L("Kopieer de link","Copy the link"),guestUrl)));
-    $("[data-csv]",app)?.addEventListener("click",()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csvOf(rsvps)],{type:"text/csv;charset=utf-8"})); a.download=`${L("antwoorden","replies")}-${String(d.h).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"kaartpost"}.csv`; document.body.appendChild(a); a.click(); a.remove(); });
+    $("[data-csv]",app)?.addEventListener("click",()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csvOf(rsvps)],{type:"text/csv;charset=utf-8"})); a.download=`${L("antwoorden","replies")}-${String(d.h).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"mimo"}.csv`; document.body.appendChild(a); a.click(); a.remove(); });
     $("[data-edit]",app).addEventListener("click",()=>{ drafts[t.id]={...invite.data,pl:invite.plan,_id:invite.id,_mail:r.ownerEmail}; saveDrafts(); current.tid=t.id; history.pushState(null,"","/#bewerken"); renderEditor(); scrollTo(0,0); });
     if(waiting){ tries++; setTimeout(()=>{ if(location.pathname==="/beheer/"+id) load(); },2500); }
   };
@@ -1709,7 +1709,7 @@ async function route(){
     catch(e){ app.innerHTML=message(L("Deze envelop is beschadigd","This envelope is damaged"),L("De link is niet compleet. Vraag de afzender om hem nog een keer te sturen.","The link is incomplete. Ask the sender to send it again.")); }
     scrollTo(0,0); return;
   }
-  document.title="Kaartpost"; document.body.style.background="";
+  document.title="Mimo"; document.body.style.background="";
   if(h==="mijn"){ renderMine(); scrollTo(0,0); return; }
   if(h==="bewerken"&&$("#form")) return;
   if((h==="kaarten"||h==="prijzen")&&$("#"+h)){ $("#"+h).scrollIntoView({behavior:"smooth"}); return; }
@@ -1723,7 +1723,7 @@ function rerender(){ if($("#form")){ const y=scrollY; renderEditor(); scrollTo(0
 /** The first time someone visits the site (not a guest opening an envelope): ask which language they want. */
 function askLanguage(){
   const el=document.createElement("div"); el.className="modal lang-pick"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-labelledby","lang-h");
-  el.innerHTML=`<div class="modal-card"><div class="logo" style="justify-content:center;cursor:default">${LOGO}Kaartpost</div>
+  el.innerHTML=`<div class="modal-card"><div class="logo" style="justify-content:center;cursor:default">${LOGO}Mimo</div>
     <h2 id="lang-h" class="panel-h"><span lang="nl">Kies je taal</span> <span aria-hidden="true">·</span> <span lang="en">Choose your language</span></h2>
     <div class="lang-opts">${[["nl","Nederlands","Ga verder in het Nederlands"],["en","English","Continue in English"]].map(([l,n,sub])=>`<button type="button" class="lang-opt${l===LANG?" on":""}" data-pick-lang="${l}" lang="${l}"><b>${n}</b><small>${sub}</small></button>`).join("")}</div>
     <p class="muted-s" style="text-align:center"><span lang="nl">Je kunt dit later altijd wijzigen met NL / EN bovenaan.</span><br><span lang="en">You can change this any time with NL / EN at the top.</span></p></div>`;

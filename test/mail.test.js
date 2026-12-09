@@ -141,10 +141,10 @@ test("the mail can show a picture of the card and carry the card as a pdf", asyn
   const raw = inbox[0].raw;
   assert.match(raw, /Content-Type: multipart\/mixed/);
   assert.match(raw, /Content-Type: multipart\/related/);
-  assert.match(raw, new RegExp(`Content-ID: <kaart-${id}@kaartpost>`));
+  assert.match(raw, new RegExp(`Content-ID: <kaart-${id}@mimo>`));
   assert.match(raw, /Content-Disposition: attachment; filename="eva-daan.pdf"/);
   const html = Buffer.from(raw.split("text/html; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n")[1].split("--")[0].replace(/\s+/g, ""), "base64").toString();
-  assert.ok(html.includes(`src="cid:kaart-${id}@kaartpost"`));
+  assert.ok(html.includes(`src="cid:kaart-${id}@mimo"`));
   assert.ok(textOf(inbox[0]).includes("als pdf in de bijlage"));
   // the attachment arrives byte for byte
   const att = raw.split('filename="eva-daan.pdf"\r\n\r\n')[1].split("--")[0].replace(/\s+/g, "");

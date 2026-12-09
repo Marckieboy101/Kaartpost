@@ -69,7 +69,7 @@ function supabaseStore(url, key) {
 }
 
 function missingStore() {
-  const no = async () => { throw Object.assign(new Error("Supabase is not configured"), { status: 503, code: "no_database", publicMessage: "De database van Kaartpost is nog niet ingesteld. Probeer het later nog eens." }); };
+  const no = async () => { throw Object.assign(new Error("Supabase is not configured"), { status: 503, code: "no_database", publicMessage: "De database van Mimo is nog niet ingesteld. Probeer het later nog eens." }); };
   return { kind: "missing", createInvite: no, getInvite: no, updateInvite: no, addRsvp: no, listRsvps: no, createPayment: no, getPayment: no, updatePayment: no, claimPaid: no, listPayments: no };
 }
 

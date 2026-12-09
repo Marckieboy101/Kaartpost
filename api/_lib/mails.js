@@ -1,4 +1,4 @@
-/** The emails Kaartpost sends, in Dutch or English (the invitation's own language, data.lg), as plain text plus simple HTML. */
+/** The emails Mimo sends, in Dutch or English (the invitation's own language, data.lg), as plain text plus simple HTML. */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const isEn = (invite) => invite?.data?.lg === "en";
 const fmtDate = (iso, en = false) => {
@@ -16,7 +16,7 @@ ${image ? `<p style="margin:0 0 22px"><a href="${esc(image.href)}"><img src="${e
 ${paragraphs.map((p) => `<p style="margin:0 0 14px;font-size:17px;line-height:1.55;color:#D9D3C5">${p}</p>`).join("\n")}
 ${button ? `<p style="margin:26px 0 8px"><a href="${esc(button.href)}" style="display:inline-block;background:#CBAE72;color:#1B201D;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;padding:13px 26px;border-radius:999px">${esc(button.label)}</a></p>` : ""}
 </td></tr></table>
-<p style="margin:18px 0 0;font-family:Arial,sans-serif;font-size:12px;color:#A8A392">${footer || (en ? "Sent with Kaartpost" : "Verstuurd met Kaartpost")}</p>
+<p style="margin:18px 0 0;font-family:Arial,sans-serif;font-size:12px;color:#A8A392">${footer || (en ? "Sent with Mimo" : "Verstuurd met Mimo")}</p>
 </td></tr></table></body></html>`;
 }
 
@@ -30,7 +30,7 @@ export function invitationMail({ invite, guestName, link, replyTo, previewCid, w
   if (en) {
     const pdfLine = withPdf ? "The card is also attached as a PDF, to keep or to print." : "";
     return {
-      to: null, replyTo, fromName: `${host} via Kaartpost`,
+      to: null, replyTo, fromName: `${host} via Mimo`,
       subject: `You've got mail: ${title}`,
       text: `${guestName ? `Dear ${guestName},` : "Hi,"}\n\n${host} has sent you an invitation${when ? ` for ${when}` : ""}.\nOpen the envelope and break the seal:\n${link}\n\nYou can let them know right away whether you're coming.\n${pdfLine ? `\n${pdfLine}\n` : ""}`,
       html: layout({
@@ -43,13 +43,13 @@ export function invitationMail({ invite, guestName, link, replyTo, previewCid, w
           ...(pdfLine ? [`<span style="font-size:15px;color:#A8A392">${pdfLine}</span>`] : []),
         ],
         button: { href: link, label: "Open your envelope" },
-        footer: `Sent by ${esc(host)} with Kaartpost. If you reply to this email, your message goes to ${esc(host)}.`,
+        footer: `Sent by ${esc(host)} with Mimo. If you reply to this email, your message goes to ${esc(host)}.`,
       }),
     };
   }
   const pdfLine = withPdf ? "De kaart zit ook als pdf in de bijlage, om te bewaren of te printen." : "";
   return {
-    to: null, replyTo, fromName: `${host} via Kaartpost`,
+    to: null, replyTo, fromName: `${host} via Mimo`,
     subject: `Er is post voor je: ${title}`,
     text: `${guestName ? `Lieve ${guestName},` : "Hoi,"}\n\n${host} heeft je een uitnodiging gestuurd${when ? ` voor ${when}` : ""}.\nOpen de envelop en breek het zegel:\n${link}\n\nJe kunt daar ook meteen laten weten of je komt.\n${pdfLine ? `\n${pdfLine}\n` : ""}`,
     html: layout({
@@ -62,7 +62,7 @@ export function invitationMail({ invite, guestName, link, replyTo, previewCid, w
         ...(pdfLine ? [`<span style="font-size:15px;color:#A8A392">${pdfLine}</span>`] : []),
       ],
       button: { href: link, label: "Open je envelop" },
-      footer: `Verstuurd door ${esc(host)} met Kaartpost. Beantwoord je deze mail, dan komt je bericht bij ${esc(host)} terecht.`,
+      footer: `Verstuurd door ${esc(host)} met Mimo. Beantwoord je deze mail, dan komt je bericht bij ${esc(host)} terecht.`,
     }),
   };
 }
@@ -71,7 +71,7 @@ export function invitationMail({ invite, guestName, link, replyTo, previewCid, w
 export function ownerLinkMail({ invite, ownerLink, guestLink }) {
   const en = isEn(invite), title = invite.data?.h || (en ? "your invitation" : "je uitnodiging");
   if (en) return {
-    to: null, fromName: "Kaartpost",
+    to: null, fromName: "Mimo",
     subject: `Your management link for ${title}`,
     text: `Your invitation "${title}" is ready.\n\nShare this link with your guests:\n${guestLink}\n\nWith this management link you can see who's coming. Keep it safe and don't share it with anyone:\n${ownerLink}\n`,
     html: layout({
@@ -85,7 +85,7 @@ export function ownerLinkMail({ invite, ownerLink, guestLink }) {
     }),
   };
   return {
-    to: null, fromName: "Kaartpost",
+    to: null, fromName: "Mimo",
     subject: `Je beheerlink voor ${title}`,
     text: `Je uitnodiging "${title}" staat klaar.\n\nDeel deze link met je gasten:\n${guestLink}\n\nMet deze beheerlink zie je wie er komt. Bewaar hem en deel hem met niemand:\n${ownerLink}\n`,
     html: layout({
@@ -106,7 +106,7 @@ export function rsvpNoticeMail({ invite, reply, dashLink, totals }) {
   if (en) {
     const what = reply.coming ? `is coming${reply.count > 1 ? ` with ${reply.count} people` : ""}` : "unfortunately can't make it";
     return {
-      to: null, fromName: "Kaartpost",
+      to: null, fromName: "Mimo",
       subject: `${reply.name} ${reply.coming ? "is coming" : "isn't coming"}: ${title}`,
       text: `${reply.name} ${what}.${reply.note ? `\nNote: ${reply.note}` : ""}\n\nSo far: ${totals.coming} yes, ${totals.notComing} no, ${totals.people} people.\n${dashLink}\n`,
       html: layout({
@@ -122,7 +122,7 @@ export function rsvpNoticeMail({ invite, reply, dashLink, totals }) {
   }
   const what = reply.coming ? `komt${reply.count > 1 ? ` met ${reply.count} personen` : ""}` : "kan er helaas niet bij zijn";
   return {
-    to: null, fromName: "Kaartpost",
+    to: null, fromName: "Mimo",
     subject: `${reply.name} ${reply.coming ? "komt" : "komt niet"}: ${title}`,
     text: `${reply.name} ${what}.${reply.note ? `\nOpmerking: ${reply.note}` : ""}\n\nTot nu toe: ${totals.coming} ja, ${totals.notComing} nee, ${totals.people} personen.\n${dashLink}\n`,
     html: layout({

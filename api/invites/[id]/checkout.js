@@ -45,8 +45,8 @@ export default handle({
       payment = await createPayment({
         amount: { currency: "EUR", value: price.value },
         description: en
-          ? `Kaartpost ${plan.name}${price.discount ? ` (${price.discount}% off)` : ""}: ${String(row.data?.h || "invitation").slice(0, 60)}`
-          : `Kaartpost ${plan.name}${price.discount ? ` (${price.discount}% korting)` : ""}: ${String(row.data?.h || "uitnodiging").slice(0, 60)}`,
+          ? `Mimo ${plan.name}${price.discount ? ` (${price.discount}% off)` : ""}: ${String(row.data?.h || "invitation").slice(0, 60)}`
+          : `Mimo ${plan.name}${price.discount ? ` (${price.discount}% korting)` : ""}: ${String(row.data?.h || "uitnodiging").slice(0, 60)}`,
         redirectUrl: `${base}/beheer/${row.id}?betaald=1`,
         webhookUrl: `${base}/api/mollie-webhook`,
         method: METHODS.has(body.method) ? body.method : undefined,

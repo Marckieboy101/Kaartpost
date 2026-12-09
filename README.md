@@ -8,8 +8,8 @@ Digitale uitnodigingen met een lakzegel dat je gasten zelf openbreken. Kies een 
 - **Editor** met live voorbeeld in een telefoon.
 - **Versturen**: één gastlink, persoonlijke links per gast (de naam staat op de envelop en in het antwoordformulier), en knoppen voor WhatsApp, Gmail, Outlook en gewone mail.
 - **Antwoorden**: gasten reageren zonder account. De organisator ziet een lijst met totalen en kan die downloaden voor Excel.
-- **Mailen via Gmail**: de site kan de uitnodigingen zelf mailen naar je gasten (antwoorden op die mail komen bij jou binnen), mailt jou je beheerlink zodat je die nooit kwijtraakt, en stuurt je een mail bij elk nieuw antwoord.
-- **Exporteren**: de uitnodiging of alleen het lakzegel als afbeelding.
+- **Mailen via Gmail**: de site kan de uitnodigingen zelf mailen naar je gasten, met een afbeelding van de kaart in de mail en (als je wilt) de kaart als pdf in de bijlage. Antwoorden op die mail komen bij jou binnen. De site mailt jou ook je beheerlink zodat je die nooit kwijtraakt, en stuurt je een mail bij elk nieuw antwoord.
+- **Exporteren**: de uitnodiging als pdf (één pagina in de vorm van de kaart; tik je erop, dan opent de uitnodiging) of als afbeelding, of alleen het lakzegel. De pdf staat ook op de beheerpagina.
 - **Betalen via Mollie** (iDEAL, creditcard, Bancontact, Apple Pay). Er is geen gratis versie: ontwerpen en bekijken kan altijd, maar gasten openen de uitnodiging pas als er betaald is. Per kaart €2,49 (één kaart per gast, later bij te kopen), of een pakket: Feestje €59,95 (tot 50 gasten), Groot feest €124,95 (tot 150), Bruiloft €224,95 (onbeperkt). Op de pakketten nu 20% korting (aan te passen in `api/_lib/plans.js` via `KORTING`, of zonder code via de Vercel-variabele `KORTING_PROCENT`; 0 zet de korting uit). Prijzen staan in `api/_lib/plans.js`.
 
 ## Hoe het werkt

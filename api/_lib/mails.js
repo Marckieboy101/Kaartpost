@@ -5,12 +5,13 @@ const fmtDate = (iso) => {
   return new Date(iso + "T12:00:00Z").toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 };
 
-function layout({ kicker, title, paragraphs, button, footer }) {
+function layout({ kicker, title, image, paragraphs, button, footer }) {
   return `<!doctype html><html lang="nl"><body style="margin:0;background:#1B201D;padding:32px 12px;font-family:Georgia,'Times New Roman',serif;color:#EFE9DD">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
 <table role="presentation" width="100%" style="max-width:520px;background:#242A26;border:1px solid #CBAE72;border-radius:16px" cellspacing="0" cellpadding="0"><tr><td style="padding:36px 30px;text-align:center">
 <p style="margin:0 0 6px;font-family:Arial,sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#CBAE72">${esc(kicker)}</p>
 <h1 style="margin:0 0 18px;font-weight:normal;font-size:30px;line-height:1.2;color:#EFE9DD">${esc(title)}</h1>
+${image ? `<p style="margin:0 0 22px"><a href="${esc(image.href)}"><img src="${esc(image.src)}" width="260" alt="${esc(image.alt)}" style="display:inline-block;width:260px;max-width:100%;height:auto;border:0;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.45)"></a></p>` : ""}
 ${paragraphs.map((p) => `<p style="margin:0 0 14px;font-size:17px;line-height:1.55;color:#D9D3C5">${p}</p>`).join("\n")}
 ${button ? `<p style="margin:26px 0 8px"><a href="${esc(button.href)}" style="display:inline-block;background:#CBAE72;color:#1B201D;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;padding:13px 26px;border-radius:999px">${esc(button.label)}</a></p>` : ""}
 </td></tr></table>
@@ -18,20 +19,26 @@ ${button ? `<p style="margin:26px 0 8px"><a href="${esc(button.href)}" style="di
 </td></tr></table></body></html>`;
 }
 
-/** The invitation itself, to one guest. */
-export function invitationMail({ invite, guestName, link, replyTo }) {
+/**
+ * The invitation itself, to one guest. With previewCid the mail shows a picture of the card
+ * (sent along as an inline image); withPdf says the card is attached as a PDF.
+ */
+export function invitationMail({ invite, guestName, link, replyTo, previewCid, withPdf }) {
   const d = invite.data || {}, host = d.f || "De organisator", when = fmtDate(d.d);
   const title = d.h || "Een uitnodiging";
+  const pdfLine = withPdf ? "De kaart zit ook als pdf in de bijlage, om te bewaren of te printen." : "";
   return {
     to: null, replyTo, fromName: `${host} via Kaartpost`,
     subject: `Er is post voor je: ${title}`,
-    text: `${guestName ? `Lieve ${guestName},` : "Hoi,"}\n\n${host} heeft je een uitnodiging gestuurd${when ? ` voor ${when}` : ""}.\nOpen de envelop en breek het zegel:\n${link}\n\nJe kunt daar ook meteen laten weten of je komt.\n`,
+    text: `${guestName ? `Lieve ${guestName},` : "Hoi,"}\n\n${host} heeft je een uitnodiging gestuurd${when ? ` voor ${when}` : ""}.\nOpen de envelop en breek het zegel:\n${link}\n\nJe kunt daar ook meteen laten weten of je komt.\n${pdfLine ? `\n${pdfLine}\n` : ""}`,
     html: layout({
       kicker: "Je hebt post",
       title,
+      image: previewCid ? { src: `cid:${previewCid}`, href: link, alt: `De kaart: ${title}` } : null,
       paragraphs: [
         `${guestName ? `Lieve ${esc(guestName)},` : "Hoi,"}`,
         `${esc(host)} heeft je een uitnodiging gestuurd${when ? ` voor <b>${esc(when)}</b>` : ""}. Open de envelop en breek het zegel. Je kunt daar ook meteen laten weten of je komt.`,
+        ...(pdfLine ? [`<span style="font-size:15px;color:#A8A392">${pdfLine}</span>`] : []),
       ],
       button: { href: link, label: "Open je envelop" },
       footer: `Verstuurd door ${esc(host)} met Kaartpost. Beantwoord je deze mail, dan komt je bericht bij ${esc(host)} terecht.`,

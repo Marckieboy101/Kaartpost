@@ -399,6 +399,17 @@ html[lang="en"] .preview-wm{background-image:url("data:image/svg+xml,%3Csvg xmln
 .yn{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:2px 9px;border:1px solid}
 .yn.y{color:#9FD3A8;border-color:#9FD3A8}
 .yn.n{color:var(--sh-muted);border-color:var(--sh-line)}
+.yn.o{color:var(--sh-gold);border-color:var(--sh-gold)}
+.follow{margin-top:26px;display:grid;gap:12px}
+.follow h2{font-family:var(--f-display);font-weight:400;font-size:1.6rem;margin:0}
+.follow-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.follow-groups>div{border:1px solid var(--sh-line);background:var(--sh-surface);border-radius:14px;padding:14px 16px;display:grid;gap:8px;align-content:start}
+.follow-groups h3{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--sh-muted);font-weight:400;margin:0}
+.follow-groups p{margin:0;font-size:.95rem}
+.follow-groups .btn{justify-self:start}
+.follow details summary{cursor:pointer;color:var(--sh-muted);font-size:.9rem}
+.follow select{font:inherit;background:var(--sh-surface);color:inherit;border:1px solid var(--sh-line);border-radius:10px;padding:6px 10px}
+@media (max-width:640px){.follow-groups{grid-template-columns:1fr}}
 .mine{display:grid;gap:10px}
 .mine-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;border:1px solid var(--sh-line);background:var(--sh-surface);border-radius:14px;padding:14px 16px;color:var(--sh-fg);text-decoration:none}
 .mine-row:hover{border-color:var(--sh-gold)}
@@ -781,6 +792,18 @@ function siteHTML(t, data, {heroOnly=false}={}){
   return h + `</div>`;
 }
 
+/* "Zet in je agenda": the server makes the .ics file; Google Calendar gets a filled-in link. Times are Dutch time. */
+function calendarLinks(id,data,v){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(data.d||""); if(!m) return "";
+  const t=/^(\d{1,2})[:.](\d{2})/.exec(String(data.u||"").trim()), p=n=>String(n).padStart(2,"0");
+  let dates;
+  if(t){ const s=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+t[1],+t[2])), e=new Date(s.getTime()+3*36e5), f=x=>`${x.getUTCFullYear()}${p(x.getUTCMonth()+1)}${p(x.getUTCDate())}T${p(x.getUTCHours())}${p(x.getUTCMinutes())}00`; dates=f(s)+"/"+f(e); }
+  else { const n=new Date(Date.UTC(+m[1],m[2]-1,+m[3]+1)); dates=`${m[1]}${m[2]}${m[3]}/${n.getUTCFullYear()}${p(n.getUTCMonth()+1)}${p(n.getUTCDate())}`; }
+  const q=new URLSearchParams({action:"TEMPLATE",text:data.h||"",dates,details:location.origin+"/u/"+id}); if(t) q.set("ctz","Europe/Amsterdam");
+  const place=[data.v,data.l].filter(Boolean).join(", "); if(place) q.set("location",place);
+  return `<p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px"><a class="ibtn" href="/api/invites/${esc(id)}/agenda">${v("Zet in je agenda","Add to calendar")}</a><a class="ibtn" href="https://calendar.google.com/calendar/render?${q}" target="_blank" rel="noopener">Google ${v("Agenda","Calendar")}</a></p>`;
+}
+
 function bindSite(root, t, data, opts={}){
   const v=(nl,en)=>V(data.lg||LANG,nl,en), lg=data.lg||LANG;
   root.querySelectorAll("[data-rsvp]").forEach(form=>{
@@ -791,9 +814,9 @@ function bindSite(root, t, data, opts={}){
       if(opts.inviteId){
         const btn=$('button[type="submit"]',form); btn.disabled=true; out.hidden=false; out.innerHTML=`<p>${v("Even versturen…","Sending…")}</p>`;
         try{
-          await api(`/api/invites/${opts.inviteId}/rsvp`,{method:"POST",body:{name:naam,coming:ja,count:+n||1,note:noot}});
+          await api(`/api/invites/${opts.inviteId}/rsvp`,{method:"POST",body:{name:naam,coming:ja,count:+n||1,note:noot,...(opts.guestCode?{g:opts.guestCode}:{})}});
           const host=esc(data.f||v("De organisator","The host"));
-          out.innerHTML=`<p class="script" style="font-size:calc(1.8rem * var(--sc))">${ja?v("Wat fijn!","Wonderful!"):v("Jammer!","What a pity!")}</p><p>${ja?v(`Je antwoord is binnen. ${host} weet nu dat je komt.`,`Your reply is in. ${host} now knows you're coming.`):v(`Je antwoord is binnen. ${host} weet nu dat je er niet bij kunt zijn.`,`Your reply is in. ${host} now knows you can't make it.`)}</p>`;
+          out.innerHTML=`<p class="script" style="font-size:calc(1.8rem * var(--sc))">${ja?v("Wat fijn!","Wonderful!"):v("Jammer!","What a pity!")}</p><p>${ja?v(`Je antwoord is binnen. ${host} weet nu dat je komt.`,`Your reply is in. ${host} now knows you're coming.`):v(`Je antwoord is binnen. ${host} weet nu dat je er niet bij kunt zijn.`,`Your reply is in. ${host} now knows you can't make it.`)}</p>`+(ja&&data.d?calendarLinks(opts.inviteId,data,v):"");
           btn.textContent=v("Antwoord aanpassen","Change reply"); btn.disabled=false;
           try{ localStorage.setItem("kaartpost-antwoord-"+opts.inviteId,"1"); }catch(_){}
         }catch(err){ btn.disabled=false; out.innerHTML=`<p>${esc(err.message||v("Versturen lukte niet.","Sending failed."))}${err.status===402?"":v(" Probeer het nog een keer."," Please try again.")}</p>`; }
@@ -985,6 +1008,7 @@ const API_EN={
   mail_off:"Sending mail from Mimo is still switched off. Use the Gmail or Outlook buttons.",
   no_guests:"Enter a valid email address for at least one guest.", too_many:"Too many emails at once. Send them in smaller groups.",
   plan_limit:"You've used all your cards. Buy extra cards or choose a package for more guests.",
+  no_date:"This invitation has no date.", unauthorized:"Not allowed.",
   bad_pdf:"The PDF couldn't be attached. Try again or send without the PDF.", bad_preview:"The picture of the card couldn't be attached.",
 };
 let CONFIG=null;
@@ -1615,13 +1639,15 @@ const message=(title,text,btn=L("Naar Mimo","Go to Mimo"))=>`<div class="wrap" s
 async function renderGuest(id){
   app.innerHTML=`<div class="wrap" style="min-height:80svh;display:grid;place-items:center"><p class="muted-s">${L("Je post wordt opgehaald…","Fetching your mail…")}</p></div>`;
   try{
-    const {invite}=await api(`/api/invites/${encodeURIComponent(id)}`,{token:mine[id]?.token});
+    // g = the guest's personal code from their email; it tells the maker this guest opened the invitation
+    const g=(new URLSearchParams(location.search).get("g")||"").replace(/[^0-9A-Za-z]/g,"").slice(0,12);
+    const {invite}=await api(`/api/invites/${encodeURIComponent(id)}${g&&!mine[id]?.token?"?g="+g:""}`,{token:mine[id]?.token});
     // a guest sees the invitation in the language it was written in (older invitations are Dutch); this is not remembered as their own choice
     setLang(invite.data?.lg||"nl",{remember:false});
     const t=byId(invite.theme), voor=new URLSearchParams(location.search).get("voor")?.slice(0,80)||"";
     const data={...t.d,...invite.data,pl:invite.plan}; if(voor) data.a=voor;
     document.body.style.background=t.c.bgDeep; app.innerHTML=`<div id="inv"></div>`;
-    mountInvite($("#inv"),t,data,{inviteId:invite.id,guestName:voor}); document.title=L("Post voor ","Mail for ")+(data.a||L("jou","you"));
+    mountInvite($("#inv"),t,data,{inviteId:invite.id,guestName:voor,guestCode:g}); document.title=L("Post voor ","Mail for ")+(data.a||L("jou","you"));
     // not paid yet: guests can look, but it is a preview, with a watermark over everything
     if(!invite.plan) document.body.insertAdjacentHTML("beforeend",`<div class="preview-wm" aria-hidden="true"></div><p class="preview-note" role="note">${L("Voorbeeld. De afzender heeft deze uitnodiging nog niet verstuurd.","Preview. The sender hasn't sent this invitation yet.")}</p>`);
   }catch(e){
@@ -1634,6 +1660,29 @@ async function renderGuest(id){
 /* ---------- owner dashboard: /beheer/:id#sleutel=… ---------- */
 const fmtWhen=iso=>{ try{ return new Date(iso).toLocaleString(locale(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } };
 function csvOf(rows){ const q=v=>`"${String(v??"").replace(/"/g,'""')}"`; return "﻿"+[L(["Naam","Komt","Personen","Opmerking","Datum"],["Name","Coming","People","Note","Date"]),...rows.map(r=>[r.name,r.coming?L("ja","yes"):L("nee","no"),r.count,r.note,r.created_at])].map(r=>r.map(q).join(";")).join("\r\n"); }
+/* Who opened the invitation and who still has to reply (only guests Mimo emailed, because only their links carry a code), plus reminders. */
+function followHTML(r,cfg,d){
+  if(cfg.mail!=="gmail") return "";
+  const gs=r.guests||[], paid=!!r.invite.plan;
+  const opened=gs.filter(g=>g.status==="opened"), unopened=gs.filter(g=>g.status==="sent"), replied=gs.filter(g=>g.status==="replied");
+  const names=list=>list.length?esc(list.slice(0,12).map(g=>g.name||g.email).join(", "))+(list.length>12?L(` en nog ${list.length-12}`,` and ${list.length-12} more`):""):"";
+  const btn=(group,list)=>{ const n=list.filter(g=>g.canRemind).length;
+    return n?`<button class="btn small" type="button" data-remind="${group}">${L(`Stuur herinnering (${n})`,`Send reminder (${n})`)}</button>`:list.length?`<span class="muted-s">${L("Net herinnerd. Morgen kan het weer.","Just reminded. You can do it again tomorrow.")}</span>`:""; };
+  const status=g=>g.status==="replied"?`<span class="yn ${g.coming?"y":"n"}">${g.coming?L("komt","coming"):L("komt niet","not coming")}</span>`:g.status==="opened"?`<span class="yn o">${L("geopend","opened")}</span>`:`<span class="yn n">${L("nog niet geopend","not opened yet")}</span>`;
+  const when=d.d?"":L(" Vul een datum in bij de uitnodiging, dan kan dit aan."," Add a date to the invitation to use this.");
+  const auto=paid?`<div class="planbar"><span>${L("Automatische herinnering met “zet in je agenda” voor gasten die komen of nog niet reageerden:","Automatic reminder with “add to calendar” for guests who are coming or haven't replied yet:")}${when}${r.reminderSentAt?L(" <b>Is al verstuurd.</b>"," <b>Already sent.</b>"):""}</span>
+      <span class="row" style="gap:8px"><select data-auto aria-label="${L("Automatische herinnering","Automatic reminder")}" ${d.d&&!r.reminderSentAt?"":"disabled"}>${[[0,L("uit","off")],[1,L("1 dag vooraf","1 day before")],[2,L("2 dagen vooraf","2 days before")],[3,L("3 dagen vooraf","3 days before")],[7,L("1 week vooraf","1 week before")]].map(([v,l])=>`<option value="${v}" ${v===r.remindDays?"selected":""}>${l}</option>`).join("")}</select><small id="auto-note" class="muted-s"></small></span></div>`:"";
+  if(!gs.length) return `<section class="follow"><h2>${L("Wie heeft hem gezien?","Who has seen it?")}</h2><p class="muted-s">${L("Mail je de uitnodiging vanuit Mimo, dan zie je hier wie hem heeft geopend en wie nog moet reageren. Met één knop stuur je die mensen een herinnering.","Email the invitation from Mimo and you'll see here who opened it and who still has to reply. One button sends those people a reminder.")}</p>${auto}</section>`;
+  return `<section class="follow"><h2>${L("Wie heeft hem gezien?","Who has seen it?")}</h2>
+    <div class="stats"><div><b>${gs.length}</b><span>${L("gemaild","emailed")}</span></div><div><b>${gs.length-unopened.length}</b><span>${L("geopend","opened")}</span></div><div><b>${replied.length}</b><span>${L("gereageerd","replied")}</span></div><div><b>${opened.length+unopened.length}</b><span>${L("nog geen antwoord","no reply yet")}</span></div></div>
+    ${opened.length+unopened.length?`<div class="follow-groups">
+      <div><h3>${L("Geopend, nog geen antwoord","Opened, no reply yet")} · ${opened.length}</h3><p>${names(opened)||`<span class="muted-s">${L("Niemand","Nobody")}</span>`}</p>${btn("opened",opened)}</div>
+      <div><h3>${L("Nog niet geopend","Not opened yet")} · ${unopened.length}</h3><p>${names(unopened)||`<span class="muted-s">${L("Niemand","Nobody")}</span>`}</p>${btn("unopened",unopened)}</div>
+    </div><p id="remind-note" class="muted-s" role="status"></p>`:`<p class="muted-s">${L("Iedereen die je mailde heeft gereageerd.","Everyone you emailed has replied.")}</p>`}
+    <details><summary>${L("Alle gemailde gasten","All emailed guests")}</summary><div class="table-wrap" style="margin-top:10px"><table class="rsvps"><thead><tr><th>${L("Naam","Name")}</th><th>${L("E-mail","Email")}</th><th>Status</th><th>${L("Herinnerd","Reminded")}</th></tr></thead><tbody>
+      ${gs.map(g=>`<tr><td>${esc(g.name||"–")}</td><td>${esc(g.email)}</td><td>${status(g)}</td><td>${g.reminders?`${g.reminders}× · ${fmtWhen(g.remindedAt)}`:"–"}</td></tr>`).join("")}</tbody></table></div></details>
+    ${auto}</section>`;
+}
 async function renderOwner(id){
   const m=location.hash.match(/sleutel=([A-Za-z0-9_-]+)/);
   if(m){ mine[id]={...(mine[id]||{}),token:m[1]}; saveMine(); history.replaceState(null,"",location.pathname+location.search); }
@@ -1668,6 +1717,7 @@ async function renderOwner(id){
       <div class="table-wrap">${rsvps.length?`<table class="rsvps"><thead><tr><th>${L("Naam","Name")}</th><th>${L("Komt","Coming")}</th><th>${L("Personen","People")}</th><th>${L("Opmerking","Note")}</th><th>${L("Wanneer","When")}</th></tr></thead><tbody>
         ${rsvps.map(x=>`<tr><td>${esc(x.name)}</td><td><span class="yn ${x.coming?"y":"n"}">${x.coming?L("ja","yes"):L("nee","no")}</span></td><td>${x.coming?x.count:"–"}</td><td>${esc(x.note)}</td><td>${fmtWhen(x.created_at)}</td></tr>`).join("")}</tbody></table>`
         :`<p class="muted-s" style="padding:18px">${L("Nog geen antwoorden. Zodra een gast reageert, staat het hier.","No replies yet. As soon as a guest replies, it shows up here.")}</p>`}</div>
+      ${followHTML(r,cfg,d)}
 
       ${cfg.mail==="gmail"?`<form class="planbar" data-notify><span>${r.ownerEmail?L(`Je krijgt een mail bij elk nieuw antwoord op <b>${esc(r.ownerEmail)}</b>.`,`You get an email at <b>${esc(r.ownerEmail)}</b> for every new reply.`):L("Wil je een mail bij elk nieuw antwoord?","Want an email for every new reply?")}${r.emailsSent?L(` Er ${r.emailsSent===1?"is 1 uitnodiging":`zijn ${r.emailsSent} uitnodigingen`} gemaild vanaf Mimo.`,` ${r.emailsSent===1?"1 invitation has":`${r.emailsSent} invitations have`} been emailed from Mimo.`):""}</span><span class="row" style="gap:8px;flex-wrap:nowrap"><input type="email" name="mail" required placeholder="${L("jij@voorbeeld.nl","you@example.com")}" value="${esc(r.ownerEmail)}" aria-label="${L("Jouw e-mailadres","Your email address")}" style="min-width:0;width:220px"><button class="btn small ghost" type="submit">${r.ownerEmail?L("Wijzig","Change"):L("Zet aan","Turn on")}</button></span></form>`:""}
       <div class="row"><button class="btn small ghost" type="button" data-refresh>${L("Verversen","Refresh")}</button>${rsvps.length?`<button class="btn small ghost" type="button" data-csv>${L("Download als Excel-bestand (CSV)","Download as Excel file (CSV)")}</button>`:""}</div>`;
@@ -1677,6 +1727,14 @@ async function renderOwner(id){
       catch(err){ b.disabled=false; $("span",f).textContent=err.status===400?L("Dat lijkt geen geldig e-mailadres.","That doesn't look like a valid email address."):err.message; } });
     app.querySelectorAll("[data-plan]").forEach(b=>b.addEventListener("click",()=>openCheckout(nextPlan(invite.plan),ensure,invite.plan)));
     $("[data-refresh]",app).addEventListener("click",load);
+    app.querySelectorAll("[data-remind]").forEach(b=>b.addEventListener("click",async()=>{ const note=$("#remind-note"); b.disabled=true; note.textContent=L("Herinneringen versturen…","Sending reminders…");
+      try{ const x=await api(`/api/invites/${invite.id}/remind`,{method:"POST",token,body:{group:b.dataset.remind}}); const bad=x.results.filter(y=>!y.ok).length;
+        note.textContent=(x.sent?L(`${x.sent} ${x.sent===1?"herinnering":"herinneringen"} verstuurd.`,`${x.sent} ${x.sent===1?"reminder":"reminders"} sent.`):L("Er was niemand meer om te herinneren.","There was nobody left to remind."))+(bad?L(` ${bad} lukte niet, controleer die adressen.`,` ${bad} failed, check those addresses.`):"")+(x.left?L(` Druk nog een keer voor de laatste ${x.left}.`,` Press again for the last ${x.left}.`):"");
+        setTimeout(load,1800); }
+      catch(err){ b.disabled=false; note.textContent=err.message; } }));
+    $("[data-auto]",app)?.addEventListener("change",async e=>{ const sel=e.currentTarget, note=$("#auto-note"); sel.disabled=true;
+      try{ await api(`/api/invites/${invite.id}`,{method:"PUT",token,body:{theme:invite.theme,data:invite.data,remindDays:+sel.value}}); note.textContent=L("Bewaard.","Saved."); }
+      catch(err){ note.textContent=err.message; } finally{ sel.disabled=false; } });
     $("[data-pdf]",app).addEventListener("click",async e=>{ const b=e.currentTarget, o=b.textContent; b.disabled=true; b.textContent=L("Pdf maken…","Making PDF…");
       try{ download(await renderCardPDF(t,d,guestUrl),`${L("uitnodiging","invitation")}-${fileSlug(d)}.pdf`); b.textContent=o; }catch(err){ b.textContent=L("Pdf lukte niet","PDF failed"); } finally{ b.disabled=false; } });
     $("[data-copy-guest]",app).addEventListener("click",e=>navigator.clipboard.writeText(guestUrl).then(()=>e.target.textContent=L("Gekopieerd","Copied")).catch(()=>prompt(L("Kopieer de link","Copy the link"),guestUrl)));

@@ -34,10 +34,31 @@ create table if not exists payments (
   created_at  timestamptz not null default now()
 );
 
+-- guests Mimo emailed, so the maker can see who opened the invitation and who still has to reply
+create table if not exists guests (
+  id           text primary key,          -- also the code in the guest's personal link (?g=...)
+  invite_id    text not null references invites(id) on delete cascade,
+  name         text not null default '',
+  email        text not null,
+  opened_at    timestamptz,               -- first time the guest opened their personal link
+  rsvp_id      text not null default '',
+  coming       boolean,                   -- null until the guest replies
+  replied_at   timestamptz,
+  reminded_at  timestamptz,               -- last reminder sent by the maker
+  reminders    integer not null default 0,
+  created_at   timestamptz not null default now(),
+  unique (invite_id, email)
+);
+create index if not exists guests_invite_idx on guests (invite_id, created_at);
+
 -- for databases created before email was added
 alter table invites add column if not exists owner_email text not null default '';
 alter table invites add column if not exists emails_sent integer not null default 0;
+-- automatic reminder a few days before the date (0 = off), and when it went out
+alter table invites add column if not exists remind_days integer not null default 3;
+alter table invites add column if not exists reminder_sent_at timestamptz;
 
 alter table invites  enable row level security;
 alter table rsvps    enable row level security;
 alter table payments enable row level security;
+alter table guests   enable row level security;

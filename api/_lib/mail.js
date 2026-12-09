@@ -18,8 +18,35 @@ const cleanHeader = (s) => String(s ?? "").replace(/[\r\n]+/g, " ").trim();
 export const validEmail = (s) => typeof s === "string" && s.length <= 200 && /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/.test(s);
 const addr = (name, email) => (name ? `"${word(cleanHeader(name).replace(/"/g, "'"))}" <${email}>` : `<${email}>`);
 
-export function buildMessage({ from, fromName, to, replyTo, subject, text, html }) {
-  const boundary = "kp" + randomBytes(12).toString("hex");
+const b64buf = (buf) => Buffer.from(buf).toString("base64");
+const fileName = (s) => cleanHeader(s).replace(/[^\w.\- ]+/g, "").slice(0, 80) || "bijlage";
+
+/**
+ * One message: text + HTML, optionally with inline images (shown in the HTML via cid:) and
+ * attachments (such as the card as a PDF). inline/attachments: [{ cid?, filename, type, data: Buffer }].
+ */
+export function buildMessage({ from, fromName, to, replyTo, subject, text, html, inline = [], attachments = [] }) {
+  const id = randomBytes(12).toString("hex");
+  const filePart = (f, disposition) => [
+    `Content-Type: ${f.type}; name="${fileName(f.filename)}"`,
+    "Content-Transfer-Encoding: base64",
+    ...(f.cid ? [`Content-ID: <${f.cid}>`] : []),
+    `Content-Disposition: ${disposition}; filename="${fileName(f.filename)}"`,
+    "",
+    wrap(b64buf(f.data)),
+  ];
+  const multipart = (kind, boundary, parts) => [
+    `Content-Type: multipart/${kind}; boundary="${boundary}"`,
+    "",
+    ...parts.flatMap((p) => [`--${boundary}`, ...p]),
+    `--${boundary}--`,
+  ];
+  let body = multipart("alternative", "kpa" + id, [
+    ["Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: base64", "", wrap(b64(text))],
+    ["Content-Type: text/html; charset=utf-8", "Content-Transfer-Encoding: base64", "", wrap(b64(html))],
+  ]);
+  if (inline.length) body = multipart("related", "kpr" + id, [body, ...inline.map((f) => filePart(f, "inline"))]);
+  if (attachments.length) body = multipart("mixed", "kpm" + id, [body, ...attachments.map((f) => filePart(f, "attachment"))]);
   const lines = [
     `From: ${addr(fromName, from)}`,
     `To: <${to}>`,
@@ -28,19 +55,7 @@ export function buildMessage({ from, fromName, to, replyTo, subject, text, html 
     `Date: ${new Date().toUTCString()}`,
     `Message-ID: <${randomBytes(16).toString("hex")}@${from.split("@")[1]}>`,
     "MIME-Version: 1.0",
-    `Content-Type: multipart/alternative; boundary="${boundary}"`,
-    "",
-    `--${boundary}`,
-    "Content-Type: text/plain; charset=utf-8",
-    "Content-Transfer-Encoding: base64",
-    "",
-    wrap(b64(text)),
-    `--${boundary}`,
-    "Content-Type: text/html; charset=utf-8",
-    "Content-Transfer-Encoding: base64",
-    "",
-    wrap(b64(html)),
-    `--${boundary}--`,
+    ...body,
   ];
   return lines.join("\r\n");
 }

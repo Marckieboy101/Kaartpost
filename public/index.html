@@ -108,6 +108,11 @@ textarea{min-height:96px;resize:vertical;line-height:1.45}
 .panel-h{font-family:var(--f-display);font-weight:500;font-size:1.4rem;margin:0}
 .guests{display:grid;gap:10px;border-top:1px solid var(--sh-line);padding-top:14px;margin-top:4px}
 .guest-out{display:grid;gap:8px}
+.mailbox{display:grid;gap:10px;border-top:1px solid var(--sh-line);padding-top:14px;margin-top:4px}
+.mailbox .check{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.92rem;color:var(--sh-fg)}
+.mailbox .check input{width:18px;height:18px;accent-color:var(--sh-gold)}
+.mail-res{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:.85rem;color:var(--sh-muted)}
+.mail-res span{display:inline-flex;align-items:center;gap:6px}
 .guest-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;background:var(--sh-bg);border:1px solid var(--sh-line);border-radius:10px;padding:8px 10px}
 .guest-row b{font-weight:500;min-width:0;overflow-wrap:anywhere}
 .guest-row div{display:flex;gap:6px;flex-wrap:wrap}
@@ -973,7 +978,8 @@ function drawSeal(ctx,cx,cy,r,t,text){
 async function loadFonts(t){ const fam=[t.f.script,t.f.serif,t.f.caps,t.f.big].map(x=>x.replace(/'/g,'"'));
   await Promise.all([`64px ${fam[0]}`,`40px ${fam[1]}`,`italic 40px ${fam[1]}`,`40px ${fam[2]}`,`60px ${fam[3]}`,`italic 500 40px "Cormorant Garamond"`].map(f=>document.fonts.load(f).catch(()=>{}))); }
 async function renderSealPNG(t,d){ await loadFonts(t); const cv=document.createElement("canvas"); cv.width=cv.height=1024; drawSeal(cv.getContext("2d"),512,500,440,t,initials(d.h)); return new Promise(r=>cv.toBlob(r,"image/png")); }
-async function renderCardPNG(t,d){
+async function renderCardPNG(t,d){ const cv=await renderCardCanvas(t,d); return new Promise(r=>cv.toBlob(r,"image/png")); }
+async function renderCardCanvas(t,d){
   await loadFonts(t); const W=1080,H=1920,c=t.c, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const ctx=cv.getContext("2d");
   const font=(px,fam,style="")=>`${style} ${px}px ${fam.replace(/'/g,'"')}, Georgia, serif`;
   const spaced=(txt,x,y,sp)=>{ if("letterSpacing" in ctx){ ctx.letterSpacing=sp+"px"; ctx.fillText(txt,x+sp/2,y); ctx.letterSpacing="0px"; return; }
@@ -1017,8 +1023,45 @@ async function renderCardPNG(t,d){
   // below the arch: who it's for, and the seal
   ctx.font=font(28,t.f.caps); ctx.fillStyle=c.onbg; ctx.globalAlpha=.85; spaced(("Voor "+(d.a||"jou")).toUpperCase(),W/2,1590,8); ctx.globalAlpha=1;
   drawSeal(ctx,W/2,1740,92,t,initials(d.h));
-  return new Promise(r=>cv.toBlob(r,"image/png"));
+  return cv;
 }
+/* the card as JPEG bytes, optionally scaled down (for the picture in the mail) */
+async function canvasJPEG(cv,width=cv.width,q=.9){ let src=cv;
+  if(width<cv.width){ src=document.createElement("canvas"); src.width=width; src.height=Math.round(cv.height*width/cv.width); const x=src.getContext("2d"); x.imageSmoothingQuality="high"; x.drawImage(cv,0,0,src.width,src.height); }
+  const blob=await new Promise(r=>src.toBlob(r,"image/jpeg",q)); return {bytes:new Uint8Array(await blob.arrayBuffer()),w:src.width,h:src.height}; }
+/* A one-page PDF around a JPEG, written by hand (no library): the page has the card's own shape,
+   and when there is a link, tapping the card in the PDF opens the invitation. */
+function pdfFromJPEG({bytes,w,h},{link="",title=""}={}){
+  const enc=new TextEncoder(), parts=[], offs=[]; let len=0;
+  const put=x=>{ const b=typeof x==="string"?enc.encode(x):x; parts.push(b); len+=b.length; };
+  const obj=(n,...body)=>{ offs[n]=len; put(`${n} 0 obj\n`); body.forEach(put); put("\nendobj\n"); };
+  const pw=(w*72/216).toFixed(2), ph=(h*72/216).toFixed(2); // 216 dpi: 1080 px wide = 5 inch
+  const utf16=s=>"<FEFF"+[...String(s)].map(c=>{ let o=""; for(let i=0;i<c.length;i++) o+=c.charCodeAt(i).toString(16).padStart(4,"0"); return o; }).join("").toUpperCase()+">";
+  const uri=encodeURI(decodeURI(link)).replace(/[\\()]/g,c=>"\\"+c);
+  const draw=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  put("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R${link?" /Annots [7 0 R]":""} >>`);
+  obj(4,`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`,bytes,"\nendstream");
+  obj(5,`<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`);
+  obj(6,`<< /Title ${utf16(title||"Uitnodiging")} /Creator (Kaartpost) /Producer (Kaartpost) >>`);
+  if(link) obj(7,`<< /Type /Annot /Subtype /Link /Rect [0 0 ${pw} ${ph}] /Border [0 0 0] /A << /S /URI /URI (${uri}) >> >>`);
+  const n=link?8:7, xref=len;
+  put(`xref\n0 ${n}\n0000000000 65535 f \n`+offs.slice(1,n).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join(""));
+  put(`trailer\n<< /Size ${n} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts,{type:"application/pdf"});
+}
+async function renderCardPDF(t,d,link=""){ return pdfFromJPEG(await canvasJPEG(await renderCardCanvas(t,d),1080,.9),{link,title:d.h}); }
+const fileSlug=d=>String(d.h||"kaartpost").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"kaartpost";
+const download=(blob,name)=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); };
+const b64of=async blob=>{ const u=new Uint8Array(await blob.arrayBuffer()); let s=""; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode(...u.subarray(i,i+0x8000)); return btoa(s); };
+/* "Sanne, sanne@x.nl" / "Sanne <sanne@x.nl>" / "a@x.nl, b@y.nl" -> [{name,email}] */
+function parseMailList(text){ const out=[], seen=new Set();
+  for(const line of String(text).split("\n")){ const mails=line.match(/[^\s,;<>()"]+@[^\s,;<>()"]+\.[^\s,;<>()"]+/g)||[]; if(!mails.length) continue;
+    const name=mails.length===1?line.replace(mails[0],"").replace(/[<>()"]/g,"").replace(/^[\s,;:-]+|[\s,;:-]+$/g,"").trim().slice(0,80):"";
+    for(const m of mails){ const e=m.toLowerCase(); if(!seen.has(e)){ seen.add(e); out.push({name,email:e}); } } }
+  return out; }
 
 /* ---------- share codes: JSON -> deflate -> base32 (letters + digits only) ---------- */
 const B32="abcdefghijklmnopqrstuvwxyz234567";
@@ -1240,7 +1283,16 @@ function renderEditor(){
             <div class="share-row"><input id="owner-link" readonly aria-label="Beheerlink"><button class="btn small ghost" type="button" data-copy-owner>Kopieer</button></div>
             <a class="back" id="owner-open" href="#">Naar de antwoordenlijst →</a>
           </div>
-          <label for="mail-to">E-mailadres van je gast <span class="hint">optioneel</span><input id="mail-to" type="email" placeholder="naam@voorbeeld.nl"></label>
+          <div class="mailbox">
+            <h3 class="panel-h">Per e-mail versturen</h3>
+            <p id="mail-intro">Eén gast per regel, met naam en e-mailadres. Iedereen krijgt een mail met een afbeelding van je kaart en een knop naar een eigen envelop met zijn naam erop.</p>
+            <textarea id="mail-list" rows="3" aria-label="Gasten en e-mailadressen" placeholder="Sanne, sanne@voorbeeld.nl&#10;Oma Ria, ria@voorbeeld.nl"></textarea>
+            <label class="check" id="mail-pdf-row"><input type="checkbox" id="mail-pdf" checked> Stuur de kaart ook als pdf mee</label>
+            <button class="btn small" type="button" data-mail-send style="justify-self:start">Verstuur per e-mail</button>
+            <p id="mail-note" aria-live="polite"></p>
+            <div id="mail-res" class="mail-res"></div>
+          </div>
+          <p style="margin-top:4px">Of stuur de link zelf:</p>
           <div class="row">
             <a class="btn small" id="send-wa" target="_blank" rel="noopener">WhatsApp</a>
             <a class="btn small ghost" id="send-gmail" target="_blank" rel="noopener">Gmail</a>
@@ -1260,9 +1312,10 @@ function renderEditor(){
         </div>
         <div class="share" id="export" hidden>
           <h3 class="panel-h">Exporteren</h3>
-          <p>Bewaar je uitnodiging als afbeelding om te delen in een story of groepsapp, of bewaar alleen je lakzegel met doorzichtige achtergrond.</p>
+          <p>Bewaar je uitnodiging als pdf om te printen of mee te sturen, als afbeelding voor een story of groepsapp, of bewaar alleen je lakzegel met doorzichtige achtergrond.</p>
           <div class="row">
-            <button class="btn small" type="button" data-exp="card">Uitnodiging als afbeelding</button>
+            <button class="btn small" type="button" data-exp="pdf">Uitnodiging als pdf</button>
+            <button class="btn small ghost" type="button" data-exp="card">Uitnodiging als afbeelding</button>
             <button class="btn small ghost" type="button" data-exp="seal">Lakzegel als afbeelding</button>
           </div>
           <p id="exp-note" aria-live="polite"></p>
@@ -1310,7 +1363,7 @@ function renderEditor(){
       mailto:`mailto:${e(to)}?subject=${e(m.subject)}&body=${e(m.body)}`, text:`${m.subject}\n\n${m.body}` }; };
   const copy = (txt, btn, okLabel) => navigator.clipboard.writeText(txt).then(()=>{ const o=btn.textContent; btn.textContent=okLabel||"Gekopieerd"; setTimeout(()=>btn.textContent=o,1800); }).catch(()=>{ $("#share-note").textContent="Kopiëren lukte niet automatisch. Selecteer de link en kopieer hem zelf."; $("#share-link").select(); });
   let cur={};
-  const refreshSend = () => { const L=sendLinks(read(),$("#share-link").value,$("#mail-to").value.trim()); cur=L;
+  const refreshSend = () => { const L=sendLinks(read(),$("#share-link").value); cur=L;
     $("#send-wa").href=L.wa; $("#send-gmail").href=L.gmail; $("#send-outlook").href=L.outlook; $("#send-mailto").href=L.mailto; };
   $("[data-share]",app).addEventListener("click",async e=>{ const btn=e.currentTarget; btn.disabled=true; $("#export").hidden=true; $("#share").hidden=false; $("#save-note").textContent="Je uitnodiging wordt bewaard…";
     try{ const {id,token}=await save(); const d=read(); guestUrl=linkFor(d); $("#share-link").value=guestUrl; refreshSend();
@@ -1321,7 +1374,36 @@ function renderEditor(){
       if(!read().pl) openCheckout("kaart",save,""); }
     catch(err){ $("#save-note").textContent=(err.message||"Bewaren lukte niet.")+" Probeer het zo nog eens."; }
     finally{ btn.disabled=false; $("#share").scrollIntoView({block:"nearest",behavior:"smooth"}); } });
-  $("#mail-to").addEventListener("input",refreshSend);
+  // Kaartpost mails the card itself (Gmail on the server): a picture of the card in the mail, optionally the PDF attached.
+  // Sent in batches, so a long list with PDFs stays within what one request can carry.
+  const mailGuests=async(guests,{pdf=false,onNote,onResult,after})=>{
+    const {id,token}=await save(); const d=read();
+    onNote("De kaart wordt klaargemaakt…");
+    const cv=await renderCardCanvas(t,d), prev=await canvasJPEG(cv,560,.84);
+    let preview="data:image/jpeg;base64,"+await b64of(new Blob([prev.bytes])), pdfB64="";
+    if(pdf){ pdfB64=await b64of(pdfFromJPEG(await canvasJPEG(cv,1080,.85),{link:linkFor(d),title:d.h})); }
+    const size=pdf?10:50; let sent=0, remaining=null, failed=0;
+    for(let i=0;i<guests.length;i+=size){ onNote(`Versturen… ${Math.min(i+size,guests.length)} van ${guests.length}`);
+      const r=await api(`/api/invites/${id}/send`,{method:"POST",token,body:{guests:guests.slice(i,i+size),preview,...(pdf?{pdf:pdfB64}:{})}});
+      r.results.forEach(x=>{ onResult(x.email,x.ok); if(!x.ok) failed++; }); sent+=r.sent; remaining=r.remaining; }
+    onNote(`${sent} ${sent===1?"mail":"mails"} verstuurd${pdf?" met de pdf erbij":""}.`+(failed?" Controleer de adressen die niet lukten.":"")+(Number.isFinite(remaining)&&remaining<1e6?` Je kunt er nog ${Math.max(0,remaining)} versturen.`:"")); after?.();
+  };
+  const planButton=(noteEl,pl)=>{ const up=document.createElement("button"); up.className="btn small"; up.type="button"; up.textContent=!pl?"Kies kaarten of pakket":isPkg(pl)?"Kies een groter pakket":"Kaarten bijkopen"; up.style.justifySelf="start"; up.addEventListener("click",()=>{ up.remove(); openCheckout(nextPlan(pl),save,pl); }); noteEl.after(up); };
+  config().then(c=>{ if(c.mail==="gmail"||!$("#mail-intro")) return;
+    $("#mail-intro").textContent="Eén e-mailadres per regel. Je eigen mailprogramma opent met alle adressen in de bcc en de link naar je uitnodiging. Wil je de kaart als pdf meesturen? Download hem bij Exporteren en voeg hem toe.";
+    $("#mail-pdf-row").hidden=true; $("[data-mail-send]",app).textContent="Open in mijn mailprogramma"; });
+  $("[data-mail-send]",app).addEventListener("click",async e=>{ const b=e.currentTarget, note=$("#mail-note"), res=$("#mail-res");
+    app.querySelectorAll(".mailbox > button.btn:not([data-mail-send])").forEach(x=>x.remove());
+    const guests=parseMailList($("#mail-list").value); res.innerHTML="";
+    if(!guests.length){ note.textContent="Vul minstens één geldig e-mailadres in."; return; }
+    if((await config()).mail!=="gmail"){ const m=mailText({...read(),a:""},$("#share-link").value), E=encodeURIComponent;
+      location.href=`mailto:?bcc=${guests.map(g=>E(g.email)).join(",")}&subject=${E(m.subject)}&body=${E(m.body)}`; note.textContent="Je mailprogramma is geopend. Druk daar op verzenden."; return; }
+    b.disabled=true;
+    try{ await mailGuests(guests,{pdf:$("#mail-pdf").checked,onNote:x=>note.textContent=x,
+        onResult:(email,ok)=>{ const s=document.createElement("span"); s.innerHTML=`<span class="sent-tag${ok?"":" bad"}">${ok?"Gemaild":"Niet gelukt"}</span>`; s.append(email); res.appendChild(s); },
+        after:()=>b.textContent="Opnieuw versturen"}); }
+    catch(err){ note.textContent=err.message||"Mailen lukte niet."; if(err.code==="plan_limit") planButton(note,read().pl); }
+    finally{ b.disabled=false; } });
   $("[data-copy]",app).addEventListener("click",e=>copy($("#share-link").value,e.target));
   $("[data-copy-owner]",app).addEventListener("click",e=>copy($("#owner-link").value,e.target));
   $("[data-copy-mail]",app).addEventListener("click",e=>copy(cur.text,e.target));
@@ -1350,20 +1432,22 @@ function renderEditor(){
       out.prepend(box);
       const b=box.querySelector("button"), note=box.querySelector(".muted-s");
       b.addEventListener("click",async()=>{ b.disabled=true; note.textContent="Versturen…";
-        try{ const {id,token}=await save();
-          const r=await api(`/api/invites/${id}/send`,{method:"POST",token,body:{guests:withMail.map(x=>JSON.parse(x.dataset.mail))}});
-          const ok=new Map(r.results.map(x=>[x.email,x.ok]));
-          withMail.forEach(x=>{ const e=JSON.parse(x.dataset.mail).email.toLowerCase(); if(!ok.has(e)) return; const tag=document.createElement("span"); tag.className="sent-tag"+(ok.get(e)?"":" bad"); tag.textContent=ok.get(e)?"Gemaild":"Niet gelukt"; x.querySelector("b").after(tag); });
-          note.textContent=`${r.sent} ${r.sent===1?"mail":"mails"} verstuurd.`+(r.sent<r.results.length?" Controleer de adressen die niet lukten.":"")+(Number.isFinite(r.remaining)&&r.remaining<1e6?` Je kunt er nog ${Math.max(0,r.remaining)} versturen.`:"");
-          b.textContent="Opnieuw mailen"; }
-        catch(err){ note.textContent=err.message||"Mailen lukte niet.";
-          if(err.code==="plan_limit"){ const up=document.createElement("button"); up.className="btn small"; up.type="button"; up.textContent=isPkg(base.pl)?"Kies een groter pakket":"Kaarten bijkopen"; up.addEventListener("click",()=>openCheckout(nextPlan(base.pl),save,base.pl)); note.after(up); } }
+        try{ const rows=new Map(withMail.map(x=>[JSON.parse(x.dataset.mail).email.toLowerCase(),x]));
+          await mailGuests(withMail.map(x=>JSON.parse(x.dataset.mail)),{onNote:x=>note.textContent=x,
+            onResult:(email,ok)=>{ const x=rows.get(email); if(!x) return; x.querySelector(".sent-tag")?.remove(); const tag=document.createElement("span"); tag.className="sent-tag"+(ok?"":" bad"); tag.textContent=ok?"Gemaild":"Niet gelukt"; x.querySelector("b").after(tag); },
+            after:()=>b.textContent="Opnieuw mailen"}); }
+        catch(err){ note.textContent=err.message||"Mailen lukte niet."; if(err.code==="plan_limit") planButton(note,base.pl); }
         finally{ b.disabled=false; } });
     }
   });
   $("[data-export]",app).addEventListener("click",()=>{ $("#share").hidden=true; $("#export").hidden=false; $("#export").scrollIntoView({block:"nearest",behavior:"smooth"}); });
   app.querySelectorAll("[data-exp]").forEach(b=>b.addEventListener("click",async()=>{
-    const kind=b.dataset.exp, d=read(), note=$("#exp-note"); note.textContent="Afbeelding maken…";
+    const kind=b.dataset.exp, d=read(), note=$("#exp-note"); note.textContent=kind==="pdf"?"Pdf maken…":"Afbeelding maken…";
+    if(kind==="pdf"){ b.disabled=true;
+      try{ download(await renderCardPDF(t,d,d._id?linkFor(d):""),`uitnodiging-${fileSlug(d)}.pdf`);
+        note.textContent="De pdf is gedownload."+(d._id?" Tik je in de pdf op de kaart, dan opent de uitnodiging.":" Druk eerst op Versturen, dan opent de kaart in de pdf ook je uitnodiging."); }
+      catch(e){ note.textContent="De pdf maken lukte niet. Probeer het nog eens."; }
+      finally{ b.disabled=false; } return; }
     try{
       const blob = kind==="card"? await renderCardPNG(t,d) : await renderSealPNG(t,d);
       const img=$("#exp-img"); img.src=URL.createObjectURL(blob); img.hidden=false;
@@ -1434,7 +1518,7 @@ async function renderOwner(id){
     if(confirmed) try{ sessionStorage.removeItem("kp-voor-betaling:"+invite.id); }catch(e){}
     $(".dash",app).innerHTML=`
       <div class="dash-head"><div><p class="kicker">${esc(t.name)} · ${fmtLong(d.d)||"geen datum"}</p><h1>${esc(d.h)}</h1></div>
-        <div class="row"><a class="btn small" href="${guestUrl}" target="_blank" rel="noopener">Bekijk uitnodiging</a><button class="btn small ghost" type="button" data-edit>Bewerken</button><button class="btn small ghost" type="button" data-copy-guest>Kopieer gastlink</button></div></div>
+        <div class="row"><a class="btn small" href="${guestUrl}" target="_blank" rel="noopener">Bekijk uitnodiging</a><button class="btn small ghost" type="button" data-edit>Bewerken</button><button class="btn small ghost" type="button" data-copy-guest>Kopieer gastlink</button><button class="btn small ghost" type="button" data-pdf>Download als pdf</button></div></div>
       ${paidReturn?`<div class="planbar" role="status">${confirmed?`<span><b>Betaling gelukt.</b> ${P.cards?`Je hebt nu ${P.cards} ${P.cards===1?"kaart":"kaarten"}.`:`Pakket ${esc(P.name)} is actief.`}</span>`:waiting?`<span>We wachten op de bevestiging van je betaling…</span>`:`<span>We hebben nog geen bevestiging van je betaling. Ververs de pagina over een minuut, of kies opnieuw als je de betaling hebt afgebroken.</span>`}</div>`:""}
       <div class="stats">
         <div><b>${totals.replies}</b><span>antwoorden</span></div>
@@ -1455,6 +1539,8 @@ async function renderOwner(id){
       catch(err){ b.disabled=false; $("span",f).textContent=err.status===400?"Dat lijkt geen geldig e-mailadres.":err.message; } });
     app.querySelectorAll("[data-plan]").forEach(b=>b.addEventListener("click",()=>openCheckout(nextPlan(invite.plan),ensure,invite.plan)));
     $("[data-refresh]",app).addEventListener("click",load);
+    $("[data-pdf]",app).addEventListener("click",async e=>{ const b=e.currentTarget, o=b.textContent; b.disabled=true; b.textContent="Pdf maken…";
+      try{ download(await renderCardPDF(t,d,guestUrl),`uitnodiging-${fileSlug(d)}.pdf`); b.textContent=o; }catch(err){ b.textContent="Pdf lukte niet"; } finally{ b.disabled=false; } });
     $("[data-copy-guest]",app).addEventListener("click",e=>navigator.clipboard.writeText(guestUrl).then(()=>e.target.textContent="Gekopieerd").catch(()=>prompt("Kopieer de link",guestUrl)));
     $("[data-csv]",app)?.addEventListener("click",()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csvOf(rsvps)],{type:"text/csv;charset=utf-8"})); a.download=`antwoorden-${String(d.h).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"kaartpost"}.csv`; document.body.appendChild(a); a.click(); a.remove(); });
     $("[data-edit]",app).addEventListener("click",()=>{ drafts[t.id]={...invite.data,pl:invite.plan,_id:invite.id,_mail:r.ownerEmail}; saveDrafts(); current.tid=t.id; history.pushState(null,"","/#bewerken"); renderEditor(); scrollTo(0,0); });

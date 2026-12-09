@@ -128,3 +128,38 @@ test("a wrong app password does not break creating an invitation", async () => {
   assert.equal(c.status, 201);
   assert.equal(c.json.mailed, false);
 });
+
+test("the mail can show a picture of the card and carry the card as a pdf", async () => {
+  const c = await api("/api/invites", { method: "POST", body: sample });
+  const { id } = c.json.invite, token = c.json.editToken;
+  await setPlan(id, "kaart:20");
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(300, 7)]);
+  const pdf = Buffer.from("%PDF-1.4\n% kaart\n%%EOF\n");
+  const r = await api(`/api/invites/${id}/send`, { method: "POST", token, body: { guests: [{ name: "Sanne", email: "sanne@voorbeeld.nl" }], preview: "data:image/jpeg;base64," + jpeg.toString("base64"), pdf: pdf.toString("base64") } });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.sent, 1);
+  const raw = inbox[0].raw;
+  assert.match(raw, /Content-Type: multipart\/mixed/);
+  assert.match(raw, /Content-Type: multipart\/related/);
+  assert.match(raw, new RegExp(`Content-ID: <kaart-${id}@kaartpost>`));
+  assert.match(raw, /Content-Disposition: attachment; filename="eva-daan.pdf"/);
+  const html = Buffer.from(raw.split("text/html; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n")[1].split("--")[0].replace(/\s+/g, ""), "base64").toString();
+  assert.ok(html.includes(`src="cid:kaart-${id}@kaartpost"`));
+  assert.ok(textOf(inbox[0]).includes("als pdf in de bijlage"));
+  // the attachment arrives byte for byte
+  const att = raw.split('filename="eva-daan.pdf"\r\n\r\n')[1].split("--")[0].replace(/\s+/g, "");
+  assert.deepEqual(Buffer.from(att, "base64"), pdf);
+});
+
+test("a preview or pdf that is not what it says is refused", async () => {
+  const c = await api("/api/invites", { method: "POST", body: sample });
+  await setPlan(c.json.invite.id, "kaart:20");
+  const send = (extra) => api(`/api/invites/${c.json.invite.id}/send`, { method: "POST", token: c.json.editToken, body: { guests: [{ email: "a@voorbeeld.nl" }], ...extra } });
+  assert.equal((await send({ pdf: Buffer.from("<html>").toString("base64") })).status, 400);
+  assert.equal((await send({ preview: Buffer.from("GIF89a").toString("base64") })).status, 400);
+  const many = Array.from({ length: 11 }, (_, i) => ({ email: `g${i}@voorbeeld.nl` }));
+  const r = await api(`/api/invites/${c.json.invite.id}/send`, { method: "POST", token: c.json.editToken, body: { guests: many, pdf: Buffer.from("%PDF-1.4").toString("base64") } });
+  assert.equal(r.status, 400);
+  assert.match(r.json.message, /maximaal 10/);
+  assert.equal(inbox.length, 0);
+});

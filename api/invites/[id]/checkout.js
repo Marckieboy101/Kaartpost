@@ -38,16 +38,20 @@ export default handle({
       : `Je kunt in totaal maximaal ${MAX_CARDS} losse kaarten hebben. Kies een pakket voor meer gasten.`);
     // the amount is always worked out here, with the current discount; the page never decides what is charged
     const plan = planOf(planId), price = priceOf(planId), base = baseUrl(req);
+    // the language the maker uses on the site, so Mollie's payment page matches it
+    const en = body.lang === "en";
     let payment;
     try {
       payment = await createPayment({
         amount: { currency: "EUR", value: price.value },
-        description: `Kaartpost ${plan.name}${price.discount ? ` (${price.discount}% korting)` : ""}: ${String(row.data?.h || "uitnodiging").slice(0, 60)}`,
+        description: en
+          ? `Kaartpost ${plan.name}${price.discount ? ` (${price.discount}% off)` : ""}: ${String(row.data?.h || "invitation").slice(0, 60)}`
+          : `Kaartpost ${plan.name}${price.discount ? ` (${price.discount}% korting)` : ""}: ${String(row.data?.h || "uitnodiging").slice(0, 60)}`,
         redirectUrl: `${base}/beheer/${row.id}?betaald=1`,
         webhookUrl: `${base}/api/mollie-webhook`,
         method: METHODS.has(body.method) ? body.method : undefined,
         metadata: { inviteId: row.id, plan: planId },
-        locale: "nl_NL",
+        locale: en ? "en_US" : "nl_NL",
       });
     } catch (e) {
       // most often: a payment method that is not switched on in the Mollie dashboard, or a wrong API key

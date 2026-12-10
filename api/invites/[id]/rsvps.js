@@ -5,7 +5,7 @@ import { planOf } from "../../_lib/plans.js";
 import { store } from "../../_lib/store.js";
 
 /**
- * GET /api/invites/:id/rsvps (owner) — the reply list with totals, plus the guests Mimo emailed
+ * GET /api/invites/:id/rsvps (owner) — the reply list with totals, plus the guests Pixelgroet emailed
  * (who opened the invitation, who replied) and the automatic reminder setting.
  * Shows the first `listLimit` replies (every plan now shows all); totals always count everyone.
  */

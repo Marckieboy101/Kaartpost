@@ -53,10 +53,10 @@ export function icsFor(invite, link) {
   const desc = [data.m, link ? `${en ? "Your invitation" : "Je uitnodiging"}: ${link}` : ""].filter(Boolean).join("\n\n");
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
   const lines = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mimo//Uitnodiging//NL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Pixelgroet//Uitnodiging//NL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     ...(t.allDay ? [] : TZ),
     "BEGIN:VEVENT",
-    `UID:${invite.id}@mimo`,
+    `UID:${invite.id}@pixelgroet`,
     `DTSTAMP:${stamp}`,
     t.allDay ? `DTSTART;VALUE=DATE:${t.start}` : `DTSTART;TZID=Europe/Amsterdam:${t.start}`,
     t.allDay ? `DTEND;VALUE=DATE:${t.end}` : `DTEND;TZID=Europe/Amsterdam:${t.end}`,

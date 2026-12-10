@@ -48,5 +48,5 @@ export function createApp() {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  createApp().listen(PORT, () => console.log(`Mimo draait op http://localhost:${PORT}`));
+  createApp().listen(PORT, () => console.log(`Pixelgroet draait op http://localhost:${PORT}`));
 }

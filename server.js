@@ -15,9 +15,10 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 const ROUTES = [
   [/^\/api\/config$/, "api/config.js", []],
   [/^\/api\/mollie-webhook$/, "api/mollie-webhook.js", []],
+  [/^\/api\/cron\/reminders$/, "api/cron/reminders.js", []],
   [/^\/api\/invites$/, "api/invites/index.js", []],
   [/^\/api\/invites\/([^/]+)$/, "api/invites/[id].js", ["id"]],
-  [/^\/api\/invites\/([^/]+)\/(rsvp|rsvps|checkout|send)$/, null, ["id"]],
+  [/^\/api\/invites\/([^/]+)\/(rsvp|rsvps|checkout|send|remind|agenda)$/, null, ["id"]],
 ];
 
 export function createApp() {

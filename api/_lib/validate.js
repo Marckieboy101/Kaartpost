@@ -40,3 +40,11 @@ export function cleanRsvp(body) {
   const note = String(body?.note ?? "").trim().slice(0, 500);
   return { name, coming, count: coming ? count : 0, note };
 }
+
+/** Days before the date that guests get an automatic reminder: 0 (off), 1, 2, 3 or 7. */
+export const REMIND_CHOICES = [0, 1, 2, 3, 7];
+export function cleanRemindDays(v) {
+  const n = Number(v);
+  if (!REMIND_CHOICES.includes(n)) throw bad("remindDays");
+  return n;
+}

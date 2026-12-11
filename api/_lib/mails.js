@@ -136,3 +136,56 @@ export function rsvpNoticeMail({ invite, reply, dashLink, totals }) {
     }),
   };
 }
+
+/** "over 3 dagen" / "morgen" / "vandaag", in the invitation's language. */
+function whenWords(days, en) {
+  if (days <= 0) return en ? "today" : "vandaag";
+  if (days === 1) return en ? "tomorrow" : "morgen";
+  return en ? `in ${days} days` : `over ${days} dagen`;
+}
+
+/**
+ * A reminder to one guest, with "add to calendar" links.
+ * kind "nudge": the maker pressed the button, for guests who have not replied yet.
+ * kind "event": automatically, a few days before the date. coming=true gets "see you soon", no reply yet gets "will you be there?".
+ */
+export function reminderMail({ invite, guestName, link, kind = "nudge", coming = null, daysLeft = null, icsLink = "", googleLink = "", replyTo }) {
+  const en = isEn(invite), d = invite.data || {}, host = d.f || (en ? "The host" : "De organisator");
+  const title = d.h || (en ? "the invitation" : "de uitnodiging"), date = fmtDate(d.d, en);
+  const at = [date, d.u ? (en ? `at ${d.u}` : `om ${d.u}`) : ""].filter(Boolean).join(" ");
+  const place = [d.v, d.l].filter(Boolean).join(", ");
+  const going = kind === "event" && coming === true;
+  const soon = daysLeft == null ? "" : whenWords(daysLeft, en);
+  const hi = guestName ? (en ? `Dear ${guestName},` : `Lieve ${guestName},`) : (en ? "Hi," : "Hoi,");
+  let subject, kicker, lead, button;
+  if (going) {
+    subject = `${soon[0].toUpperCase() + soon.slice(1)}: ${title}`;
+    kicker = en ? "See you soon" : "Tot snel";
+    lead = en ? `Good to know you're coming! It's ${soon}${at ? `: ${at}` : ""}.` : `Fijn dat je erbij bent! Het is ${soon} zover${at ? `: ${at}` : ""}.`;
+    button = en ? "View the invitation" : "Bekijk de uitnodiging";
+  } else if (kind === "event") {
+    subject = en ? `Will you be there? ${title}` : `Ben je erbij? ${title}`;
+    kicker = en ? "Reminder" : "Herinnering";
+    lead = en ? `${host} would love to know whether you're coming. It's ${soon}${at ? `: ${at}` : ""}.` : `${host} hoort graag of je komt. Het is ${soon} zover${at ? `: ${at}` : ""}.`;
+    button = en ? "Let them know" : "Laat het weten";
+  } else {
+    subject = en ? `Reminder: ${title}` : `Herinnering: ${title}`;
+    kicker = en ? "Reminder" : "Herinnering";
+    lead = en ? `${host} sent you an invitation${at ? ` for ${at}` : ""} and would love to know whether you're coming.` : `${host} heeft je uitgenodigd${at ? ` voor ${at}` : ""} en hoort graag of je komt.`;
+    button = en ? "Open your invitation" : "Open je uitnodiging";
+  }
+  const calLabel = en ? "Add to your calendar" : "Zet in je agenda";
+  const calText = icsLink ? `\n${calLabel}: ${icsLink}${googleLink ? `\nGoogle ${en ? "Calendar" : "Agenda"}: ${googleLink}` : ""}\n` : "";
+  const calHtml = icsLink ? `<span style="font-family:Arial,sans-serif;font-size:14px"><a href="${esc(icsLink)}" style="color:#CBAE72">${calLabel}</a>${googleLink ? ` &nbsp;·&nbsp; <a href="${esc(googleLink)}" style="color:#CBAE72">Google ${en ? "Calendar" : "Agenda"}</a>` : ""}</span>` : "";
+  return {
+    to: null, replyTo, fromName: `${host} via Mimo`,
+    subject,
+    text: `${hi}\n\n${lead}${place ? `\n${place}` : ""}\n\n${button}:\n${link}\n${calText}`,
+    html: layout({
+      en, kicker, title,
+      paragraphs: [esc(hi), esc(lead), ...(place ? [`<span style="color:#A8A392">${esc(place)}</span>`] : []), ...(calHtml ? [calHtml] : [])],
+      button: { href: link, label: button },
+      footer: en ? `Sent by ${esc(host)} with Mimo. If you reply to this email, your message goes to ${esc(host)}.` : `Verstuurd door ${esc(host)} met Mimo. Beantwoord je deze mail, dan komt je bericht bij ${esc(host)} terecht.`,
+    }),
+  };
+}

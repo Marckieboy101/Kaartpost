@@ -1,4 +1,5 @@
 import { baseUrl, fail, handle, rateLimited, readBody, send } from "../../_lib/http.js";
+import { ensureGuests, guestLink } from "../../_lib/guests.js";
 import { loadInvite } from "../../_lib/invites.js";
 import { mailMode, sendMails, validEmail } from "../../_lib/mail.js";
 import { invitationMail } from "../../_lib/mails.js";
@@ -50,8 +51,10 @@ export default handle({
     const base = baseUrl(req), name = slug(row.data?.h);
     const inline = preview ? [{ cid: `kaart-${row.id}@mimo`, filename: `${name}.jpg`, type: "image/jpeg", data: preview }] : [];
     const attachments = pdf ? [{ filename: `${name}.pdf`, type: "application/pdf", data: pdf }] : [];
+    // each guest gets a personal link with their own code, so the maker can see who opened it and who still has to reply
+    const known = await ensureGuests(row.id, guests);
     const results = await sendMails(guests.map((g) => ({
-      ...invitationMail({ invite: row, guestName: g.name, link: `${base}/u/${row.id}${g.name ? "?voor=" + encodeURIComponent(g.name) : ""}`, replyTo: row.owner_email || undefined, previewCid: inline[0]?.cid, withPdf: !!pdf }),
+      ...invitationMail({ invite: row, guestName: g.name, link: guestLink(base, row.id, { name: g.name, code: known.get(g.email)?.id }), replyTo: row.owner_email || undefined, previewCid: inline[0]?.cid, withPdf: !!pdf }),
       inline, attachments,
       to: g.email,
     })));

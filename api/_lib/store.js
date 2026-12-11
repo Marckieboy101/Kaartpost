@@ -8,7 +8,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 
 const now = () => new Date().toISOString();
-/** A guest Mimo emailed: opened_at is set when they open their personal link, rsvp_id/coming once they reply. */
+/** A guest Pixelgroet emailed: opened_at is set when they open their personal link, rsvp_id/coming once they reply. */
 const GUEST_DEFAULTS = { opened_at: null, rsvp_id: "", coming: null, replied_at: null, reminded_at: null, reminders: 0 };
 
 function localStore(file) {
@@ -86,7 +86,7 @@ function supabaseStore(url, key) {
 }
 
 function missingStore() {
-  const no = async () => { throw Object.assign(new Error("Supabase is not configured"), { status: 503, code: "no_database", publicMessage: "De database van Mimo is nog niet ingesteld. Probeer het later nog eens." }); };
+  const no = async () => { throw Object.assign(new Error("Supabase is not configured"), { status: 503, code: "no_database", publicMessage: "De database van Pixelgroet is nog niet ingesteld. Probeer het later nog eens." }); };
   return { kind: "missing", createInvite: no, getInvite: no, updateInvite: no, addRsvp: no, listRsvps: no, createPayment: no, getPayment: no, updatePayment: no, claimPaid: no, listPayments: no,
     addGuest: no, getGuest: no, listGuests: no, updateGuest: no, upcomingInvites: no, claimReminder: no };
 }

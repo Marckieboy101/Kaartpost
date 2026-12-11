@@ -39,7 +39,7 @@ before(async () => {
   smtp = fakeSmtp().listen(0); await new Promise((r) => smtp.once("listening", r));
   server = createApp().listen(0); await new Promise((r) => server.once("listening", r));
   base = `http://127.0.0.1:${server.address().port}`;
-  Object.assign(process.env, { SMTP_HOST: "127.0.0.1", SMTP_PORT: String(smtp.address().port), SMTP_SECURE: "false", PUBLIC_BASE_URL: "https://mimo.test", GMAIL_USER: "mimo@gmail.test", GMAIL_APP_PASSWORD: "goed" });
+  Object.assign(process.env, { SMTP_HOST: "127.0.0.1", SMTP_PORT: String(smtp.address().port), SMTP_SECURE: "false", PUBLIC_BASE_URL: "https://pixelgroet.test", GMAIL_USER: "pixelgroet@gmail.test", GMAIL_APP_PASSWORD: "goed" });
 });
 after(() => { server.close(); smtp.close(); delete process.env.PUBLIC_BASE_URL; delete process.env.CRON_SECRET; });
 beforeEach(() => { resetStore(); inbox = []; });
@@ -96,8 +96,8 @@ test("one button reminds those who opened but did not reply, and not twice in a 
   assert.deepEqual(inbox.map((m) => m.to), ["bas@voorbeeld.nl"]);
   assert.equal(subjectOf(inbox[0]), "Herinnering: Lotte wordt 30");
   const text = textOf(inbox[0]);
-  assert.ok(text.includes(`https://mimo.test/u/${id}?voor=Bas&g=${code("Bas")}`));
-  assert.ok(text.includes(`https://mimo.test/api/invites/${id}/agenda`));
+  assert.ok(text.includes(`https://pixelgroet.test/u/${id}?voor=Bas&g=${code("Bas")}`));
+  assert.ok(text.includes(`https://pixelgroet.test/api/invites/${id}/agenda`));
   assert.match(inbox[0].raw, /Reply-To: <lotte@voorbeeld.nl>/);
   const again = await api(`/api/invites/${id}/remind`, { method: "POST", token, body: { group: "opened" } });
   assert.equal(again.json.sent, 0, "Bas was just reminded");
@@ -120,8 +120,8 @@ test("the automatic reminder goes out once, a few days before, and skips guests 
   await api(`/api/invites/${id}/rsvp`, { method: "POST", body: { name: "Kim", coming: false, g: code("Kim") } });
   inbox = [];
   // four days before: not yet
-  assert.deepEqual(await runReminders({ base: "https://mimo.test", today: addDays(today, -1) }), []);
-  const report = await runReminders({ base: "https://mimo.test", today });
+  assert.deepEqual(await runReminders({ base: "https://pixelgroet.test", today: addDays(today, -1) }), []);
+  const report = await runReminders({ base: "https://pixelgroet.test", today });
   assert.deepEqual(report, [{ id, sent: 2 }]);
   const ria = inbox.find((m) => m.to === "ria@voorbeeld.nl"), bas = inbox.find((m) => m.to === "bas@voorbeeld.nl");
   assert.equal(subjectOf(ria), "Over 3 dagen: Lotte wordt 30");
@@ -129,7 +129,7 @@ test("the automatic reminder goes out once, a few days before, and skips guests 
   assert.ok(textOf(ria).includes("calendar.google.com"));
   assert.equal(inbox.some((m) => m.to === "kim@voorbeeld.nl"), false);
   inbox = [];
-  assert.deepEqual(await runReminders({ base: "https://mimo.test", today }), [], "only once");
+  assert.deepEqual(await runReminders({ base: "https://pixelgroet.test", today }), [], "only once");
 });
 
 test("the owner can turn the automatic reminder off or change the days", async () => {
@@ -139,10 +139,10 @@ test("the owner can turn the automatic reminder off or change the days", async (
   const put = (remindDays) => api(`/api/invites/${id}`, { method: "PUT", token, body: { theme: inv.theme, data: inv.data, remindDays } });
   assert.equal((await put(5)).status, 400);
   assert.equal((await put(0)).json.remindDays, 0);
-  assert.deepEqual(await runReminders({ base: "https://mimo.test", today }), []);
+  assert.deepEqual(await runReminders({ base: "https://pixelgroet.test", today }), []);
   await put(1);
-  assert.deepEqual(await runReminders({ base: "https://mimo.test", today }), [], "2 days left, reminder at 1 day");
-  assert.equal((await runReminders({ base: "https://mimo.test", today: addDays(today, 1) }))[0].sent, 3);
+  assert.deepEqual(await runReminders({ base: "https://pixelgroet.test", today }), [], "2 days left, reminder at 1 day");
+  assert.equal((await runReminders({ base: "https://pixelgroet.test", today: addDays(today, 1) }))[0].sent, 3);
 });
 
 test("the cron endpoint needs Vercel's secret", async () => {
@@ -169,7 +169,7 @@ test("add to calendar: an .ics file in Dutch time and a Google Calendar link", a
   assert.equal(eventTimes({ d: "2027-12-31", u: "22:30" }).end, "20280101T013000");
   assert.equal(eventTimes({ d: "" }), null);
   assert.equal(icsFor({ id: "x", data: { h: "x" } }), null);
-  const g = new URL(googleCalendarLink({ id, data: { h: "Feest", d: "2027-06-12", u: "20:00" } }, "https://mimo.test/u/x"));
+  const g = new URL(googleCalendarLink({ id, data: { h: "Feest", d: "2027-06-12", u: "20:00" } }, "https://pixelgroet.test/u/x"));
   assert.equal(g.searchParams.get("dates"), "20270612T200000/20270612T230000");
   assert.equal(g.searchParams.get("ctz"), "Europe/Amsterdam");
 });

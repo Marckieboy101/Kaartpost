@@ -632,6 +632,29 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--sh-accen
 footer{font-weight:400;display:flex;align-items:center;gap:10px}
 footer .pxh{width:16px;height:14px}
 
+/* Festival band on the home page */
+.fest-link{display:inline-flex;align-items:center;gap:10px;margin-top:14px;color:var(--sh-fg);text-decoration:none;font-size:.95rem;border:1px solid var(--sh-line);border-radius:999px;padding:6px 14px 6px 6px;background:var(--sh-surface)}
+.fest-link b{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(100deg,#FF2A3D,#3CFFB4);color:#05060A;border-radius:999px;padding:3px 10px}
+.fest-link:hover{border-color:#3CFFB4}
+.fest{padding-bottom:56px}
+.fest-band{position:relative;overflow:hidden;border-radius:24px;padding:44px 36px 40px;background:radial-gradient(80% 60% at 15% 110%,rgba(255,42,61,.28),transparent 70%),radial-gradient(80% 60% at 85% 110%,rgba(60,255,180,.22),transparent 70%),#04050A;border:1px solid #1C2233}
+.fest-lasers{position:absolute;inset:0;pointer-events:none}
+.fest-lasers i{position:absolute;left:50%;bottom:-6%;width:2px;height:130%;transform-origin:50% 100%;transform:rotate(var(--a));opacity:.35;background:linear-gradient(to top,var(--c),transparent 80%);filter:drop-shadow(0 0 4px var(--c));animation:sweep 4s ease-in-out var(--d) infinite alternate}
+.fest-head{position:relative;max-width:56ch;margin-bottom:28px}
+.fest-head h2{font-family:"Russo One",var(--f-display);font-weight:400;font-style:italic;font-size:clamp(2.6rem,7vw,4.2rem);line-height:1;margin:0 0 12px;letter-spacing:.02em;color:#fff;text-shadow:0 0 18px rgba(255,42,61,.7),0 0 36px rgba(60,255,180,.35)}
+.fest-head .kicker{color:#3CFFB4}
+.fest-head p:not(.kicker){color:#C9D1E8;margin:0;font-weight:300;font-size:1.05rem}
+.fest-cards{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.fest-card{display:grid;grid-template-columns:auto 1fr;align-items:center;background:rgba(10,12,20,.82);border:1px solid color-mix(in srgb,var(--fc) 55%,transparent);border-radius:18px;overflow:hidden;box-shadow:0 0 30px -12px var(--fc)}
+.fest-stage{display:grid;place-items:center;padding:20px;align-self:stretch}
+.fest-body{padding:20px 22px;display:grid;gap:8px;min-width:0}
+.fest-body .occ{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fc)}
+.fest-body h3{font-family:"Russo One",var(--f-display);font-weight:400;font-size:1.7rem;margin:0;line-height:1.1;color:#fff}
+.fest-body p{margin:0;color:var(--sh-muted);font-size:.93rem;font-weight:300}
+.fest-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+@media (max-width:980px){ .fest-cards{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:620px){ .fest-band{padding:30px 16px 18px;border-radius:18px} .fest-card{grid-template-columns:minmax(0,1fr)} .fest-stage{padding:18px 0 4px} .fest-btns .btn{flex:1 1 100%} }
+@media (prefers-reduced-motion: reduce){ .fest-lasers i{animation:none} }
 /* phone: logo and language on one line, the menu as big tap targets below it */
 @media (max-width:720px){
   .top{padding-block:10px 12px}
@@ -916,7 +939,7 @@ const THEMES_EN = {
 /** A design in the given language (Dutch is how THEMES is written). */
 function loc(t,lg=LANG){ const x=lg==="en"&&THEMES_EN[t.id]; return x? {...t,...x,d:{...t.d,...x.d}} : t; }
 const themes=(lg=LANG)=>THEMES.map(t=>loc(t,lg));
-const cats=()=>[["alle",L("Alle","All")],["liefde",L("Liefde","Love")],["verjaardag",L("Verjaardag","Birthday")],["kind",L("Baby & kind","Baby & kids")],["feest",L("Feestdagen","Holidays")],["mijlpaal",L("Mijlpalen","Milestones")],["party",L("Party & festival","Party & festival")]];
+const cats=()=>[["alle",L("Alle","All")],["liefde",L("Liefde","Love")],["verjaardag",L("Verjaardag","Birthday")],["kind",L("Baby & kind","Baby & kids")],["feest",L("Feestdagen","Holidays")],["mijlpaal",L("Mijlpalen","Milestones")],["party","Festival"]];
 const byId = (id,lg=LANG) => loc(THEMES.find(t=>t.id===id) || THEMES[0], lg);
 
 /* ---------- helpers ---------- */
@@ -1667,10 +1690,12 @@ function renderGallery(){
         <p>${L("Kies een ontwerp, vul je verhaal in en stuur één link. Je gasten breken het zegel, de envelop gaat open en er rolt een complete uitnodiging tevoorschijn: met kalender, aftelklok, programma, dresscode en een plek om te laten weten of ze komen.","Pick a design, add your story and send one link. Your guests break the seal, the envelope opens and out comes a complete invitation: with a calendar, countdown, programme, dress code and a place to let you know whether they're coming.")}</p>
         <div class="row"><a class="btn big" href="#kaarten">${L("Maak een uitnodiging","Make an invitation")} →</a><button class="btn ghost big" type="button" data-demo>▶ ${L("Bekijk een voorbeeld","See an example")}</button></div>
         <p class="lead-note">${L("Geen account nodig · Gratis ontwerpen en bekijken · Betalen met iDEAL","No account needed · Design and preview for free · Pay with iDEAL")}</p>
+        <a class="fest-link" href="#festival"><b>${L("Nieuw","New")}</b>${L("Festivalkaarten: hardstyle en techno","Festival cards: hardstyle and techno")}&nbsp;→</a>
       </div>
       <div class="lead-phone">${phone(siteHTML(demo,demo.d,{heroOnly:true}),.72)}</div>
     </section>
     <section class="wrap how" aria-label="${L("Zo werkt het","How it works")}">${stepsHTML(0)}</section>
+    ${festivalHTML()}
     <section class="wrap" id="kaarten">
       <div class="sec-head"><h2>${L("Ontwerpen","Designs")}</h2><span>${L(`${TH.length} stijlen, elk met een eigen animatie`,`${TH.length} styles, each with its own animation`)}</span></div>
       <div class="switch" role="group" aria-label="${L("Gelegenheid","Occasion")}">${cats().map(([k,l])=>`<button type="button" data-cat="${k}" aria-pressed="${k===current.cat}">${l}</button>`).join("")}</div>
@@ -1689,9 +1714,24 @@ function renderGallery(){
   config().then(c=>applyPrices(app,c));
   app.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>{ current.tid=b.dataset.pick; renderEditor(); scrollTo(0,0); }));
   $("[data-demo]",app).addEventListener("click",()=>openPreview(demo,demo.d));
+  app.querySelectorAll("[data-fest-demo]").forEach(b=>b.addEventListener("click",()=>{ const t=byId(b.dataset.festDemo); openPreview(t,t.d); }));
   app.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>{ current.cat=b.dataset.cat;
     app.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed",x===b));
     app.querySelectorAll("[data-tcat]").forEach(x=>x.hidden= current.cat!=="alle" && x.dataset.tcat!==current.cat); }));
+}
+/** Festival: its own band on the home page for the club cards (hardstyle, techno), dark with lasers like the cards themselves. */
+function festivalHTML(){
+  const FT=themes().filter(t=>t.cat==="party"); if(!FT.length) return "";
+  return `<section class="wrap fest" id="festival" aria-labelledby="fest-h">
+    <div class="fest-band"><div class="fest-lasers" aria-hidden="true">${[-30,-14,14,30].map((a,i)=>`<i style="--a:${a}deg;--d:${i*.4}s;--c:${i%2?"#3CFFB4":"#FF2A3D"}"></i>`).join("")}</div>
+      <div class="fest-head"><p class="kicker">${L("Nieuw · Party & rave","New · Party & rave")}</p><h2 id="fest-h">Festival</h2>
+        <p>${L("Voor een verjaardag, pre-party of rave: een kaart die dreunt. Je gasten breken het zegel en de lasers gaan aan, op de beat van de muziek.","For a birthday, pre-party or rave: a card that pounds. Your guests break the seal and the lasers switch on, to the beat.")}</p></div>
+      <div class="fest-cards">${FT.map(t=>`<article class="fest-card" style="--fc:${t.c.accent}">
+        <div class="fest-stage" style="background:var(--noise),${t.c.bgDeep}">${phone(siteHTML(t,t.d,{heroOnly:true}),.46)}</div>
+        <div class="fest-body"><span class="occ">${esc(t.occ)} · ${t.id==="hardstyle"?"150":"130"}&nbsp;BPM</span><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p>
+          <div class="fest-btns"><button class="btn ghost small" type="button" data-fest-demo="${t.id}">▶ ${L("Bekijk de opening","Watch it open")}</button><button class="btn small" type="button" data-pick="${t.id}">${L("Kies dit ontwerp","Choose this design")} →</button></div></div>
+      </article>`).join("")}</div></div>
+  </section>`;
 }
 function bindShell(){
   app.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.lang!==LANG){ setLang(b.dataset.lang); rerender(); } }));
@@ -2110,8 +2150,8 @@ async function route(){
   document.title="Pixelgroet"; document.body.style.background="";
   if(h==="mijn"){ renderMine(); scrollTo(0,0); return; }
   if(h==="bewerken"&&$("#form")) return;
-  if((h==="kaarten"||h==="prijzen")&&$("#"+h)){ $("#"+h).scrollIntoView({behavior:"smooth"}); return; }
-  renderGallery(); if(h==="kaarten"||h==="prijzen") $("#"+h)?.scrollIntoView(); else scrollTo(0,0);
+  if((h==="kaarten"||h==="prijzen"||h==="festival")&&$("#"+h)){ $("#"+h).scrollIntoView({behavior:"smooth"}); return; }
+  renderGallery(); if(h==="kaarten"||h==="prijzen"||h==="festival") $("#"+h)?.scrollIntoView(); else scrollTo(0,0);
 }
 addEventListener("popstate",route);
 

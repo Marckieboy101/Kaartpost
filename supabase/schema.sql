@@ -1,4 +1,4 @@
--- Mimo database. Run once in the Supabase SQL editor.
+-- Pixelgroet database. Run once in the Supabase SQL editor.
 -- The site talks to these tables only from the server (api/), with the service role key.
 -- Row level security is on with no policies, so the public anon key can read or write nothing.
 
@@ -34,7 +34,7 @@ create table if not exists payments (
   created_at  timestamptz not null default now()
 );
 
--- guests Mimo emailed, so the maker can see who opened the invitation and who still has to reply
+-- guests Pixelgroet emailed, so the maker can see who opened the invitation and who still has to reply
 create table if not exists guests (
   id           text primary key,          -- also the code in the guest's personal link (?g=...)
   invite_id    text not null references invites(id) on delete cascade,

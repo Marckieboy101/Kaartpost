@@ -19,7 +19,7 @@ export default handle({
   async POST(req, res) {
     const row = await loadInvite(req, res, { owner: true });
     if (!row) return;
-    if (mailMode() === "off") return fail(res, 503, "mail_off", "Mailen vanaf Mimo staat nog uit.");
+    if (mailMode() === "off") return fail(res, 503, "mail_off", "Mailen vanaf Pixelgroet staat nog uit.");
     if (!isPaid(row.plan)) return fail(res, 402, "not_active", "Kies eerst losse kaarten of een pakket, dan kun je herinneringen sturen.");
     if (rateLimited(`remind:${row.id}`, 10, 10 * 60 * 1000)) return fail(res, 429, "rate_limited", "Je hebt net veel herinneringen verstuurd. Probeer het over tien minuten opnieuw.");
     const { group = "opened" } = await readBody(req, 2000);

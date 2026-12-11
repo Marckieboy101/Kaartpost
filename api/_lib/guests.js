@@ -1,5 +1,5 @@
 /**
- * Guests that Mimo emailed. Each gets a personal link with a code (?g=...), so the maker can see who opened the
+ * Guests that Pixelgroet emailed. Each gets a personal link with a code (?g=...), so the maker can see who opened the
  * invitation and who still has to reply. Older databases without the guests table keep working: then the
  * links simply have no code and the overview stays empty.
  */

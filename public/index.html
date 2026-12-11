@@ -12,7 +12,7 @@
 <meta property="og:image" content="/pixelgroet-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&family=Great+Vibes&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Marcellus&family=Jost:wght@300;400;500&family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&family=Great+Vibes&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Marcellus&family=Jost:wght@300;400;500&family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Russo+One&family=Unbounded:wght@500;700&family=Space+Grotesk:wght@400;500;600&display=swap">
 <style>
 /* Layout: a dark velvet counter (the app shell) on which invitations are shown as phones.
    Each invitation is a tall, mobile-first page: envelope intro, arch hero, paper panels on a rich ground. */
@@ -294,6 +294,37 @@ html[lang="en"] .preview-wm{background-image:url("data:image/svg+xml,%3Csvg xmln
 .site[data-orn="lace"] .arch-top,.site[data-orn="lace"] .pill{border-radius:10px}
 .site[data-orn="confetti"] .tl-dot{background:var(--accent);width:14px;height:14px}
 .site[data-orn="confetti"] .tl::before{border-left:2px dashed var(--accent);background:none;width:0;opacity:.8}
+/* hardstyle (laser) and techno (grid): dark club, neon edges, lasers in the hero */
+.rave{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rave .beam{position:absolute;bottom:-4%;width:3px;height:125%;margin-left:-1.5px;transform-origin:50% 100%;transform:rotate(var(--a));opacity:.5;mix-blend-mode:screen;
+  background:linear-gradient(to top,#fff 0,var(--accent) 6%,color-mix(in srgb,var(--accent) 40%,transparent) 55%,transparent 92%);filter:drop-shadow(0 0 5px var(--accent));animation:sweep 3.2s ease-in-out var(--d) infinite alternate}
+.rave .beam.bl{left:6%}.rave .beam.br{left:94%}
+.rave .beam.tc{left:50%;top:-4%;bottom:auto;transform-origin:50% 0;width:2px;background:linear-gradient(to bottom,#fff 0,var(--accent) 5%,color-mix(in srgb,var(--accent) 35%,transparent) 50%,transparent 88%);animation-duration:3.7s}
+@keyframes sweep{from{transform:rotate(calc(var(--a) - 9deg))}to{transform:rotate(calc(var(--a) + 9deg))}}
+.rave .heat{position:absolute;left:-10%;right:-10%;bottom:-12%;height:42%;background:radial-gradient(60% 70% at 50% 100%,color-mix(in srgb,var(--accent) 55%,transparent),transparent 70%);animation:kick .4s cubic-bezier(.2,0,.4,1) infinite}
+@keyframes kick{0%{opacity:1;transform:scaleY(1.08)}60%,100%{opacity:.55;transform:scaleY(1)}}
+.rave .floor{position:absolute;left:-60%;right:-60%;bottom:0;height:38%;transform:perspective(260px) rotateX(62deg);transform-origin:50% 100%;opacity:.42;
+  background:linear-gradient(var(--accent) 1.5px,transparent 1.5px) 0 0/100% 34px,linear-gradient(90deg,var(--accent) 1.5px,transparent 1.5px) 50% 0/34px 100%;
+  -webkit-mask-image:linear-gradient(to top,#000 10%,transparent);mask-image:linear-gradient(to top,#000 10%,transparent);animation:floor .923s linear infinite}
+@keyframes floor{to{background-position:0 34px,50% 0}}
+.rave .eq{position:absolute;left:8%;right:8%;bottom:16px;height:46px;display:flex;align-items:flex-end;gap:5px;opacity:.75}
+.rave .eq b{flex:1;height:var(--h);background:linear-gradient(to top,var(--accent),#2EE6FF);border-radius:2px 2px 0 0;box-shadow:0 0 8px var(--accent);transform-origin:50% 100%;animation:eq .4615s ease-out var(--d) infinite}
+@keyframes eq{0%{transform:scaleY(1)}70%,100%{transform:scaleY(.35)}}
+.site:is([data-orn="laser"],[data-orn="grid"]) .arch{border-radius:0;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 70%,transparent))}
+.site:is([data-orn="laser"],[data-orn="grid"]) .arch::before{border-radius:0}
+.site:is([data-orn="laser"],[data-orn="grid"]) .big-caps,.site:is([data-orn="laser"],[data-orn="grid"]) h2.script{text-shadow:0 0 14px color-mix(in srgb,var(--accent) 80%,transparent),0 0 2px #fff}
+.site[data-orn="laser"] .big-caps{font-style:italic;letter-spacing:.02em}
+.site[data-orn="grid"] .big-caps{font-weight:700;letter-spacing:.04em}
+.site[data-orn="grid"] .script{font-weight:500;letter-spacing:.02em}
+.site:is([data-orn="laser"],[data-orn="grid"]) .paper{box-shadow:inset 0 0 0 1px var(--accp),inset 0 0 34px -12px var(--accp)}
+.site[data-orn="laser"] .paper:is(.arch-top,.pill,.card-p){border-radius:0;clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 22px,100% calc(100% - 22px),calc(100% - 22px) 100%,22px 100%,0 calc(100% - 22px),0 22px)}
+.site[data-orn="grid"] .paper:is(.arch-top,.pill){border-radius:6px}
+.site:is([data-orn="laser"],[data-orn="grid"]) .tl-dot{background:var(--accent);box-shadow:0 0 8px var(--accent);border:0}
+.site:is([data-orn="laser"],[data-orn="grid"]) .tl-time{font-family:var(--f-caps)}
+.intro:is([data-orn="laser"],[data-orn="grid"]) .env-back{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 70%,transparent),0 0 34px -4px color-mix(in srgb,var(--accent) 60%,transparent),0 22px 40px -22px #000}
+.intro:is([data-orn="laser"],[data-orn="grid"]) .env-shadow{background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 45%,transparent),transparent)}
+.intro:is([data-orn="laser"],[data-orn="grid"]) .script{text-shadow:0 0 16px color-mix(in srgb,var(--accent) 75%,transparent)}
+.site:is([data-orn="laser"],[data-orn="grid"]) .cd b{font-size:1.7rem;font-family:var(--f-big);text-shadow:0 0 12px color-mix(in srgb,var(--accent) 70%,transparent)}
 
 /* scroll reveal: only where supported; content is always visible otherwise */
 @supports (animation-timeline: view()){
@@ -381,7 +412,7 @@ html[lang="en"] .preview-wm{background-image:url("data:image/svg+xml,%3Csvg xmln
    only the endless background loops stop. The opening and the celebration are the card itself and start only when
    someone breaks the seal, so they still play. */
 @media (prefers-reduced-motion: reduce){
-  .intro .seal,.scroll-hint svg,.sparkles svg{animation:none!important}
+  .intro .seal,.scroll-hint svg,.sparkles svg,.rave *{animation:none!important}
 }
 /* server-backed pages */
 .owner-box{display:grid;gap:8px;border-top:1px solid var(--sh-line);padding-top:12px}
@@ -790,6 +821,26 @@ const THEMES = [
        p:"16:00 Ontvangst\n16:30 Speeches\n17:30 Borrel en hapjes",
        c:"Gewoon zoals altijd.",k:"#4C4A6E,#E8C9A6,#9C7A5A,#F7F4F1",
        w:"Ik spaar voor een fietsvakantie naar Italië.",r:"twee weken vooraf",n:"",f:"Henk",s:"LCTPDWR"} },
+  { id:"hardstyle", cat:"party", name:"Hardstyle", occ:"Feest of verjaardag", blurb:"Pikzwart met laserrood. Na het openen dreunt de kick: rode lasers, vuurstralen en een schokgolf op elke beat.",
+    orn:"laser", hero:"caps", fx:"hardstyle", fxLabel:"Lasers + kicks", fxCols:["#FF2A3D","#FF7A1A","#FFD23F","#FFFFFF"],
+    c:{bg:"#12060A",bgDeep:"#070205",panel:"#1A0B11",ink:"#FFEDE8",ink2:"#D99AA1",accent:"#FF2A3D",accP:"#FF4A3A",onbg:"#FFF1EC",e1:"#2C1019",e2:"#3A1622",e3:"#461B2A",s0:"#FF9A7A",s1:"#FF2A3D",s2:"#8E0B1C",s3:"#2A0308"},
+    f:{script:"'Russo One'",serif:"'Space Grotesk'",caps:"'Russo One'",big:"'Russo One'",sc:.72},
+    d:{e:"wordt 25 en dat gaat hard",h:"Daan 25",a:"raver",m:"Vijfentwintig jaar en nog steeds niet doof. Zaterdag gaat de bas omhoog, de lampen uit en de kicks op 150 BPM. Oordopjes liggen bij de deur, neem jij je beste moves mee?",
+       d:isoAfter(35,6),u:"21:00",v:"De Bunker",l:"Industrieweg 15, Eindhoven",
+       p:"21:00 Deuren open, warming-up\n22:00 Euphoric classics\n23:30 Raw hour, alleen voor doorzetters\n01:00 Verjaardagsdrop met confetti\n03:00 Laatste kick",
+       c:"Zwart met een vleug rood. Festivalbandjes om, zonnebril mag binnen.",k:"#0B0507,#FF2A3D,#FF7A1A,#FFFFFF",
+       w:"Een krat energiedrank, of een bijdrage aan mijn volgende festivalticket.",
+       r:"een week van tevoren",n:"",f:"Daan",s:"LCTPDWR"} },
+  { id:"techno", cat:"party", name:"Techno", occ:"Rave of verjaardag", blurb:"Donker als een loods, met neongroene lasers, een strobe en een vloer die meebeweegt op 130 BPM.",
+    orn:"grid", hero:"caps", fx:"techno", fxLabel:"Strobe + lasers", fxCols:["#3CFFB4","#2EE6FF","#B46CFF","#FFFFFF"],
+    c:{bg:"#07090D",bgDeep:"#020305",panel:"#0D1218",ink:"#E8FFF5",ink2:"#86B3A3",accent:"#3CFFB4",accP:"#3CFFB4",onbg:"#EAFBF4",e1:"#141C26",e2:"#1B2531",e3:"#212D3B",s0:"#B8FFE4",s1:"#3CFFB4",s2:"#0F7A55",s3:"#03140D"},
+    f:{script:"'Unbounded'",serif:"'Space Grotesk'",caps:"'Space Grotesk'",big:"'Unbounded'",sc:.62},
+    d:{e:"viert haar dertigste in de loods",h:"Sanne 30",a:"dansvloer",m:"Geen slingers, geen taart met kaarsjes. Wel een donkere loods, een rookmachine en tot zonsopgang strakke beats op 130 BPM. Dans je mee?",
+       d:isoAfter(42,6),u:"22:00",v:"Loods 6",l:"Van Diemenstraat 410, Amsterdam",
+       p:"22:00 Deuren open\n23:00 Warm-up, deep en hypnotisch\n00:30 Peak time\n03:00 Verrassingsset\n05:30 Zonsopgang op het dak",
+       c:"Alles in zwart. Eén felle kleur als accent mag.",k:"#07090D,#3CFFB4,#2EE6FF,#B46CFF",
+       w:"Oordopjes voor jezelf, een fles bubbels voor mij.",
+       r:"twee weken van tevoren",n:"",f:"Sanne",s:"LCTPDWR"} },
 ];
 /* The same designs in English: name, occasion, description and the example text. Dates, colours and the rest come from THEMES. */
 const THEMES_EN = {
@@ -853,11 +904,19 @@ const THEMES_EN = {
     d:{e:"Retiring after 38 years",h:"Farewell, Henk",a:"colleagues",m:"After 38 years, some nine thousand cups of coffee and countless meetings, I'm saying goodbye. I would love to celebrate that with you.",
        v:"The Canteen, head office",p:"16:00 Welcome\n16:30 Speeches\n17:30 Drinks and nibbles",
        c:"Just as always.",w:"I'm saving up for a cycling holiday to Italy.",r:"two weeks before"}},
+  hardstyle:{name:"Hardstyle",occ:"Party or birthday",blurb:"Pitch black with laser red. Once opened the kick hits: red lasers, flame jets and a shockwave on every beat.",fxLabel:"Lasers + kicks",
+    d:{e:"turns 25 and it's going to be loud",a:"raver",m:"Twenty-five and still not deaf. On Saturday the bass goes up, the lights go out and the kicks hit 150 BPM. Earplugs are waiting at the door, will you bring your best moves?",
+       p:"21:00 Doors open, warm-up\n22:00 Euphoric classics\n23:30 Raw hour, only for the brave\n01:00 Birthday drop with confetti\n03:00 Last kick",
+       c:"Black with a touch of red. Festival wristbands on, sunglasses allowed indoors.",w:"A crate of energy drinks, or a contribution to my next festival ticket.",r:"a week before"}},
+  techno:{name:"Techno",occ:"Rave or birthday",blurb:"Dark as a warehouse, with neon green lasers, a strobe and a floor that moves at 130 BPM.",fxLabel:"Strobe + lasers",
+    d:{e:"celebrates her thirtieth in the warehouse",a:"dance floor",m:"No bunting, no cake with candles. Just a dark warehouse, a smoke machine and tight beats at 130 BPM until sunrise. Will you dance?",
+       v:"Warehouse 6",p:"22:00 Doors open\n23:00 Warm-up, deep and hypnotic\n00:30 Peak time\n03:00 Surprise set\n05:30 Sunrise on the roof",
+       c:"All black. One bright colour as an accent is fine.",w:"Earplugs for yourself, a bottle of bubbly for me.",r:"two weeks before"}},
 };
 /** A design in the given language (Dutch is how THEMES is written). */
 function loc(t,lg=LANG){ const x=lg==="en"&&THEMES_EN[t.id]; return x? {...t,...x,d:{...t.d,...x.d}} : t; }
 const themes=(lg=LANG)=>THEMES.map(t=>loc(t,lg));
-const cats=()=>[["alle",L("Alle","All")],["liefde",L("Liefde","Love")],["verjaardag",L("Verjaardag","Birthday")],["kind",L("Baby & kind","Baby & kids")],["feest",L("Feestdagen","Holidays")],["mijlpaal",L("Mijlpalen","Milestones")]];
+const cats=()=>[["alle",L("Alle","All")],["liefde",L("Liefde","Love")],["verjaardag",L("Verjaardag","Birthday")],["kind",L("Baby & kind","Baby & kids")],["feest",L("Feestdagen","Holidays")],["mijlpaal",L("Mijlpalen","Milestones")],["party",L("Party & festival","Party & festival")]];
 const byId = (id,lg=LANG) => loc(THEMES.find(t=>t.id===id) || THEMES[0], lg);
 
 /* ---------- helpers ---------- */
@@ -912,6 +971,8 @@ function heroOrn(t){
   if(t.orn==="confetti") return `<div class="dots-bg"></div>${bunting()}`;
   if(t.orn==="pearls") return pearlSwag();
   if(t.orn==="lace") return `<div class="sprigs" aria-hidden="true">${sprigSVG("tl0")}${sprigSVG("br0")}</div>`;
+  if(t.orn==="laser") return `<div class="rave" aria-hidden="true"><div class="heat"></div>${[-34,-22,-10,10,22,34].map((a,i)=>`<i class="beam ${i<3?"bl":"br"}" style="--a:${a+(i<3?18:-18)}deg;--d:${(i%3)*.35}s"></i>`).join("")}</div>`;
+  if(t.orn==="grid") return `<div class="rave" aria-hidden="true"><div class="floor"></div>${[-40,-24,-8,8,24,40].map((a,i)=>`<i class="beam tc" style="--a:${a}deg;--d:${i*.2}s"></i>`).join("")}<div class="eq">${Array.from({length:14},(_,i)=>`<b style="--d:${((i*7)%10)/10*.46}s;--h:${30+((i*37)%60)}%"></b>`).join("")}</div></div>`;
   return "";
 }
 const panelTop = t => t.orn==="botanical"||t.orn==="lace" ? WREATH : t.orn==="pearls" ? `<div class="pearls-h"></div>` : "";
@@ -1038,7 +1099,7 @@ setInterval(tickCountdowns, 1000);
 /* ---------- envelope intro ---------- */
 function introHTML(t,data){
   const seal = sealSVG(t, initials(data.h)), v=(nl,en)=>V(data.lg||LANG,nl,en);
-  return `<div class="intro" style="${themeVars(t)}" role="dialog" aria-label="${v("Envelop","Envelope")}">
+  return `<div class="intro" data-orn="${t.orn}" style="${themeVars(t)}" role="dialog" aria-label="${v("Envelop","Envelope")}">
     <div><p class="caps">${v("Voor","For")} ${esc(data.a||v("jou","you"))}</p></div>
     <p class="script">${v("Je hebt post","You've got mail")}</p>
     <div class="env">
@@ -1059,7 +1120,7 @@ function introHTML(t,data){
 function letterNames(t,h){ const p=String(h||"").split(/\s+&\s+/);
   return t.hero==="script"&&p.length===2 ? `<span data-n>${esc(p[0])}</span> <span data-n>&amp;</span> <span data-n>${esc(p[1])}</span>` : esc(h); }
 function bindIntro(root, t, onOpen, lg=LANG){
-  const cheer=V(lg,"Proost!","Cheers!");
+  const cheer=t.fx==="hardstyle"?V(lg,"HARDER!","LOUDER!"):V(lg,"Proost!","Cheers!");
   const intro=$(".intro",root), env=$(".env",intro), seal=$(".seal",intro), letter=$(".letter",intro); let done=false;
   const flap=$(".flap",env), tipBox=$(".flap-tip",env), tip=$(".tip-in",env), shade=$(".flap-shade",env), sealBot=$(".seal-bot",env);
   const anim=(el,kf,o)=>el.animate(kf,{fill:"forwards",...o});
@@ -1339,6 +1400,16 @@ async function renderCardCanvas(t,d){
   if(t.orn==="pearls"){ for(let i=0;i<=40;i++){ const tt=i/40,x=60+tt*(W-120),y=40+Math.sin(tt*Math.PI)*150; const pg=ctx.createRadialGradient(x-5,y-6,1,x,y,17); pg.addColorStop(0,"#FFFFFF"); pg.addColorStop(.45,"#F1ECE4"); pg.addColorStop(1,"#A99F92"); ctx.fillStyle=pg; ctx.beginPath(); ctx.arc(x,y,15,0,6.283); ctx.fill(); } }
   if(t.orn==="confetti"){ const img=await svgImage(bunting().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="220" ')); ctx.drawImage(img,0,0,W,220);
     const cols=["#FFD36E","#FF8FA3","#FFFFFF","#9EE6C8"]; for(let i=0;i<40;i++){ ctx.globalAlpha=.55; ctx.fillStyle=cols[i%4]; ctx.beginPath(); ctx.arc(Math.random()*W,300+Math.random()*(H-300),4+Math.random()*10,0,6.283); ctx.fill(); } ctx.globalAlpha=1; }
+  if(t.orn==="laser"||t.orn==="grid"){ ctx.save(); ctx.globalCompositeOperation="lighter"; const L2=Math.hypot(W,H);
+    const beam=(x,y,ang,col)=>{ const ex=x+Math.sin(ang)*L2, ey=y-Math.cos(ang)*L2; ctx.strokeStyle=col; ctx.globalAlpha=.12; ctx.lineWidth=22; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(ex,ey); ctx.stroke(); ctx.globalAlpha=.6; ctx.lineWidth=3; ctx.stroke(); };
+    const cols=t.fxCols;
+    if(t.orn==="laser"){ for(let i=0;i<5;i++){ beam(0,H,.3+i*.17,cols[i%2]); beam(W,H,-.3-i*.17,cols[i%2]); }
+      g=ctx.createRadialGradient(W/2,H+80,0,W/2,H+80,W*.8); g.addColorStop(0,ink); g.addColorStop(1,"rgba(0,0,0,0)"); ctx.globalAlpha=.55; ctx.fillStyle=g; ctx.fillRect(0,H*.55,W,H*.45); }
+    else { for(let i=0;i<9;i++) beam(W/2,-10,Math.PI+(i-4)*.14,cols[i%2]);
+      ctx.globalAlpha=.35; ctx.strokeStyle=ink; ctx.lineWidth=2; const hz=H*.8; // the floor grid in perspective
+      for(let i=-14;i<=14;i++){ ctx.beginPath(); ctx.moveTo(W/2+i*18,hz); ctx.lineTo(W/2+i*150,H); ctx.stroke(); }
+      for(let j=1;j<=8;j++){ const y=hz+(H-hz)*Math.pow(j/8,1.8); ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); } }
+    ctx.restore(); ctx.globalAlpha=1; }
   // arch
   const ax0=170,ax1=W-170,ar=(ax1-ax0)/2,aTop=300,aBot=1500;
   const arch=(inset,alpha)=>{ ctx.globalAlpha=alpha; ctx.strokeStyle=ink; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(ax0+inset,aBot); ctx.lineTo(ax0+inset,aTop+ar); ctx.arc(W/2,aTop+ar,ar-inset,Math.PI,0); ctx.lineTo(ax1-inset,aBot); ctx.stroke(); ctx.globalAlpha=1; };
@@ -1429,7 +1500,7 @@ const draftFor=t=>({...t.d,lg:LANG,...(drafts[t.id]||{})});
 /* ---------- particles ---------- */
 const FX=(()=>{
   const cv=document.getElementById("fx"), ctx=cv.getContext("2d");
-  let parts=[],raf=0,t0=0,kind="",colors=[],W=0,H=0,spawnUntil=0,rockets=0,popped=false,cheer="Proost!";
+  let parts=[],raf=0,t0=0,kind="",colors=[],W=0,H=0,spawnUntil=0,rockets=0,popped=false,cheer="Proost!",beat=-1,flash=0;
   const R=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
   const rrect=(x,y,w,h,r)=>{ ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x,y,w,h,r); else ctx.rect(x,y,w,h); };
   function size(){ const dpr=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
@@ -1447,10 +1518,39 @@ const FX=(()=>{
     digit:(ch,x,delay,c)=>{ const size=Math.min(Math.min(W,480)*.46,240); parts.push({k:"d",ch,x,y:H+size*.6+delay,vy:-3.1,ph:R(0,6.3),c,size}); },
     mustard:()=>parts.push({k:"m",x:R(0,W),y:R(-120,-30),vy:R(3.2,5.2),vx:R(-.8,.8),s:R(22,32),rot:R(-.6,.6),vr:R(-.08,.08)}),
     rocket:()=>parts.push({k:"r",x:R(.15,.85)*W,y:H,ty:R(.12,.4)*H,vy:-R(9,12),c:pick(colors)}),
+    // hardstyle / techno: a shockwave ring on the kick, and flame jets from the stage floor
+    ring:(x,y,c,sp=9)=>parts.push({k:"w",x,y,r:12,sp,life:1,c}),
+    jet:x=>{ for(let i=0;i<22;i++) parts.push({k:"x",x:x+R(-8,8),y:H+10,vx:R(-1.1,1.1),vy:R(-19,-11)*Math.min(1,H/700+.25),s:R(3,7),life:R(.8,1)}); },
   };
+  /* The club light show behind the particles: lasers that sweep on the beat, and for techno a pumping equaliser.
+     Hardstyle runs at 150 BPM, techno at 130. A flash comes at most every other beat (slower than 3 per second),
+     and not at all when the visitor asked their device for less motion. */
+  function club(el,now){
+    const hard=kind==="hardstyle", BEAT=hard?400:60000/130, b=Math.floor(el/BEAT), ph=(el%BEAT)/BEAT, punch=1-Math.min(1,ph*1.6);
+    const fade=Math.max(0,Math.min(1,(spawnUntil-now)/900, el/250));
+    if(now<spawnUntil&&b>beat){ beat=b;
+      if(hard){ add.ring(W/2,H*.46,b%2?colors[1]:colors[0],11); add.jet(b%2?W*.18:W*.82); if(b%4===0){ add.jet(W*.5); } if(b%8===6) add.confetti(W/2,H*.5,50,9); }
+      else { add.ring(W/2,H*.92,colors[b%2],7); if(b%4===0) for(let i=0;i<10;i++) add.star(); }
+      if(!REDUCED&&b%2===0) flash=1;
+      try{ if(b<8) navigator.vibrate&&navigator.vibrate(hard?18:10); }catch(e){} }
+    if(fade<=0) return;
+    ctx.save(); ctx.globalCompositeOperation="lighter"; ctx.lineCap="round";
+    const len=Math.hypot(W,H)*1.1, beam=(x,y,ang,c,a)=>{ const ex=x+Math.sin(ang)*len, ey=y-Math.cos(ang)*len;
+      ctx.strokeStyle=c; ctx.globalAlpha=a*.16; ctx.lineWidth=10; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(ex,ey); ctx.stroke();
+      ctx.globalAlpha=a*.85; ctx.lineWidth=1.8; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(ex,ey); ctx.stroke(); };
+    if(hard){ // two banks low in the corners, criss-crossing over the middle
+      const sw=Math.sin(el/520)*.32;
+      for(let i=0;i<5;i++){ const a=fade*(.45+.55*punch); beam(0,H,.25+i*.16+sw,colors[i%2?1:0],a); beam(W,H,-.25-i*.16-sw,colors[i%2?1:0],a); } }
+    else { // a fan from the top, sweeping slowly left and right, plus a floor of equaliser bars
+      const sw=Math.sin(el/700)*.45;
+      for(let i=0;i<9;i++){ const ang=Math.PI+(i-4)*.13+sw; beam(W/2,-10,ang,colors[i%2],fade*(.4+.6*punch)); }
+      const n=Math.max(16,Math.round(W/26)), bw=W/n; ctx.globalAlpha=fade*.8;
+      for(let i=0;i<n;i++){ const h=(18+((i*53+b*31)%70))/100*H*.16*(.45+.55*punch); const g=ctx.createLinearGradient(0,H,0,H-h); g.addColorStop(0,colors[0]); g.addColorStop(1,colors[1]); ctx.fillStyle=g; ctx.fillRect(i*bw+2,H-h,bw-4,h); } }
+    ctx.restore(); ctx.globalAlpha=1;
+  }
   function explode(x,y,c){ for(let i=0;i<70;i++){ const a=i/70*6.283, sp=R(1.5,5.5); parts.push({k:"f",x,y,px:x,py:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,c:Math.random()<.25?"#FFFFFF":c,life:1}); } }
-  function start(k,cols,word){ cheer=word||"Proost!"; cancelAnimationFrame(raf); size(); parts=[]; kind=k; colors=cols; t0=performance.now()+(k==="newyear"?400:0); rockets=0; popped=false;
-    spawnUntil=t0+({petals:5500,stars:4000,fireworks:4300,snow:7000,balloons:0,newyear:6500,fifty:5200}[k]||0);
+  function start(k,cols,word){ cheer=word||"Proost!"; cancelAnimationFrame(raf); size(); parts=[]; kind=k; colors=cols; t0=performance.now()+(k==="newyear"?400:0); rockets=0; popped=false; beat=-1; flash=0;
+    spawnUntil=t0+({petals:5500,stars:4000,fireworks:4300,snow:7000,balloons:0,newyear:6500,fifty:5200,hardstyle:6400,techno:7400}[k]||0);
     if(k==="fifty"){ add.confetti(W/2,H*.62,110,9); // on a computer the invitation is a column in the middle: the balloons float beside its centre, not at the window edges
       const cw=Math.min(W,480); add.digit("5",W/2-cw*.19,0,cols[0]); add.digit("0",W/2+cw*.19,70,cols[2]||cols[0]); }
     if(k==="confetti"){ add.confetti(W/2,H*.55,140,9); setTimeout(()=>{ add.confetti(W*.08,H*.9,60,6); add.confetti(W*.92,H*.9,60,6); },350); }
@@ -1462,6 +1562,7 @@ const FX=(()=>{
     const el=now-t0; ctx.clearRect(0,0,W,H);
     if(now<spawnUntil){ if(kind==="petals"&&Math.random()<.4) add.petal(); if(kind==="stars"&&Math.random()<.55) add.star(); if(kind==="fireworks"&&el>rockets*620){ add.rocket(); rockets++; } if(kind==="snow"&&Math.random()<.7) add.flake();
       if(kind==="fifty"&&el>500&&Math.random()<.07) add.mustard(); }
+    if(kind==="hardstyle"||kind==="techno") club(el,now);
     // oud en nieuw: 3, 2, 1, the cork pops, then fireworks, bubbles and a shower of oliebollen
     if(kind==="newyear"){
       if(el>1350&&!popped){ popped=true; add.confetti(W/2,H*.5,130,10); for(let i=0;i<40;i++) add.bubble(W/2+R(-70,70),H*.5+R(-30,30)); try{ navigator.vibrate&&navigator.vibrate([20,40,20]); }catch(e){} }
@@ -1510,10 +1611,20 @@ const FX=(()=>{
         ctx.fillStyle="#B88400"; ctx.font=`600 ${s*.44}px Fredoka, sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("M",0,s*.14);
         ctx.restore(); keep=p.y<H+40; }
       else if(p.k==="r"){ p.y+=p.vy; p.vy*=.985; ctx.fillStyle=p.c; ctx.fillRect(p.x-1.5,p.y,3,10); if(p.y<=p.ty||p.vy>-2){ explode(p.x,p.y,p.c); keep=false; } }
+      else if(p.k==="w"){ p.r+=p.sp; p.sp*=.97; p.life-=.028; ctx.globalAlpha=Math.max(0,p.life)*.8; ctx.strokeStyle=p.c; ctx.lineWidth=2+5*p.life; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.283); ctx.stroke(); ctx.globalAlpha=1; keep=p.life>0; }
+      else if(p.k==="x"){ p.vy*=.955; p.vx*=.98; p.x+=p.vx; p.y+=p.vy; p.life-=.024; const l=Math.max(0,p.life);
+        ctx.save(); ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=l*.6; ctx.fillStyle=l>.75?"#FFD25A":l>.45?"#FF6A12":"#D81428"; ctx.beginPath(); ctx.ellipse(p.x,p.y,p.s*(.5+l*.6),p.s*(1.2+l*1.4),Math.atan2(p.vx,-p.vy),0,6.283); ctx.fill(); ctx.restore(); keep=p.life>0; }
       else if(p.k==="f"){ p.px=p.x; p.py=p.y; p.vx*=.97; p.vy=p.vy*.97+.06; p.x+=p.vx; p.y+=p.vy; p.life-=.011;
         ctx.globalAlpha=Math.max(0,p.life); ctx.strokeStyle=p.c; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(p.px-p.vx*2,p.py-p.vy*2); ctx.lineTo(p.x,p.y); ctx.stroke(); ctx.globalAlpha=1; keep=p.life>0; }
       if(keep) next.push(p); }
     parts=next; ctx.globalAlpha=1;
+    if(flash>0){ ctx.globalAlpha=flash*(kind==="techno"?.2:.16); ctx.fillStyle=kind==="techno"?"#FFFFFF":colors[0]; ctx.fillRect(0,0,W,H); ctx.globalAlpha=1; flash=Math.max(0,flash-.3); }
+    if(kind==="hardstyle"&&el>=0&&el<2000){ // "HARDER!" punches in on the first kicks
+      const ph=(el%400)/400, q=el/2000, sc=(.7+Math.min(1,el/250)*.35)*(1+(1-ph)*.06), a=q<.75?1:1-(q-.75)/.25;
+      ctx.save(); ctx.translate(W/2,H*.44); ctx.rotate(-.06); ctx.scale(sc,sc); ctx.globalAlpha=Math.max(0,a);
+      ctx.font=`italic 400 ${Math.min(W*.19,H*.16,130)}px "Russo One", Fredoka, sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.shadowColor=colors[0]; ctx.shadowBlur=30; ctx.lineJoin="round"; ctx.lineWidth=8; ctx.strokeStyle="rgba(0,0,0,.55)"; ctx.strokeText(cheer,0,0);
+      ctx.fillStyle="#FFFFFF"; ctx.fillText(cheer,0,0); ctx.shadowBlur=0; ctx.globalAlpha*=.55; ctx.fillStyle=colors[0]; ctx.fillText(cheer,0,0); ctx.restore(); ctx.globalAlpha=1; }
     if(kind==="newyear"&&el>=0&&el<2700){ // the countdown, big over the invitation
       const step=Math.floor(el/450), ph=(el%450)/450, txt=step<3?String(3-step):cheer, q=step<3?ph:Math.min(1,(el-1350)/1350);
       const sc=step<3?.55+ph*.6:Math.min(1,.4+q*3)*(1+q*.08), a=step<3?1-ph*ph:(q<.7?1:1-(q-.7)/.3);
